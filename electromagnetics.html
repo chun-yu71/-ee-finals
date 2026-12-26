@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<title>電磁學｜期末考互動學習網站</title>
+<style>
+  :root {
+    --pri: #047857;
+    --dark: #064E3B;
+    --light: #ECFDF5;
+    --bdr: #6EE7B7;
+    --acc: #065F46;
+    --bg: #F8FAFC;
+    --card: #FFFFFF;
+    --ink: #0F172A;
+    --muted: #475569;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+    background: var(--bg); color: var(--ink); font-size: 15px; line-height: 1.65;
+    padding-bottom: 84px;
+  }
+  .mono { font-family: ui-monospace, SFMono-Regular, Consolas, "Microsoft JhengHei", monospace; }
+  /* TOP HEADER */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: linear-gradient(135deg, var(--dark), var(--pri));
+    color: #FFF; padding: 12px 16px; box-shadow: 0 3px 12px rgba(15,23,42,0.16);
+  }
+  .topbar-inner { max-width: 1020px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .brand-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .home-btn {
+    color: #FFF; text-decoration: none; font-weight: 800; font-size: 13px;
+    background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.4);
+    padding: 7px 12px; border-radius: 999px; min-height: 44px; display: inline-flex; align-items: center;
+  }
+  .site-title { margin: 0; font-size: 19px; font-weight: 900; letter-spacing: 0.5px; }
+  .calc-badge { background: #FEF08A; color: #1E293B; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; }
+
+  .controls-bar {
+    background: #FFFFFF; border-bottom: 2px solid var(--bdr); padding: 10px 16px;
+  }
+  .controls-inner { max-width: 1020px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+  .toggle-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  .btn-toggle, .btn-sm {
+    min-height: 44px; padding: 8px 14px; border-radius: 10px; border: 1.5px solid var(--bdr);
+    background: #FFFFFF; color: var(--dark); font-weight: 800; font-size: 13.5px; cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .btn-toggle.active, .btn-sm.active { background: var(--pri); color: #FFFFFF; border-color: var(--pri); }
+  .btn-mask.active { background: #DC2626; color: #FFFFFF; border-color: #DC2626; }
+
+  /* DESKTOP TABS + MOBILE BOTTOM NAV */
+  .nav-tabs {
+    max-width: 1020px; margin: 12px auto 0; padding: 0 16px;
+    display: flex; gap: 8px; flex-wrap: wrap;
+  }
+  .tab-btn {
+    flex: 1; min-width: 130px; min-height: 46px; border: 1.5px solid var(--bdr);
+    background: #FFFFFF; color: var(--dark); border-radius: 12px; font-size: 14.5px; font-weight: 800; cursor: pointer;
+  }
+  .tab-btn.active { background: var(--pri); color: #FFFFFF; border-color: var(--pri); box-shadow: 0 3px 10px rgba(0,0,0,0.12); }
+
+  main { max-width: 1020px; margin: 14px auto; padding: 0 16px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* CARDS & PROBLEM BLOCKS */
+  .info-banner {
+    background: var(--light); border: 1.5px solid var(--bdr); border-left: 5px solid var(--pri);
+    border-radius: 12px; padding: 12px 15px; margin-bottom: 14px;
+  }
+  .info-banner summary { font-weight: 800; color: var(--dark); cursor: pointer; min-height: 36px; display: flex; align-items: center; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .chip {
+    min-height: 40px; padding: 6px 12px; border-radius: 999px; border: 1.5px solid #CBD5E1;
+    background: #FFF; color: #334155; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .chip.active { background: var(--dark); color: #FFF; border-color: var(--dark); }
+
+  .prob-card {
+    background: var(--card); border: 1.5px solid #CBD5E1; border-radius: 14px;
+    margin-bottom: 16px; overflow: hidden; box-shadow: 0 2px 6px rgba(15,23,42,0.05);
+  }
+  .prob-head {
+    background: var(--dark); color: #FFF; padding: 11px 15px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .prob-title { margin: 0; font-size: 15.5px; font-weight: 800; }
+  .prob-meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .tag-pill { background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+
+  .orig-sec { padding: 13px 15px; background: #FFF; border-bottom: 1.5px dashed #CBD5E1; }
+  .sec-tag { font-size: 12px; font-weight: 800; color: #475569; margin-bottom: 5px; }
+  .orig-en { font-weight: 700; color: #0F172A; margin-bottom: 5px; }
+  .orig-zh { color: #334155; font-size: 14.5px; }
+  .svg-holder { margin-top: 8px; overflow-x: auto; }
+
+  .prob-actions {
+    padding: 10px 15px; background: #F8FAFC; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+  }
+  .mastery-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  .m-btn {
+    min-height: 44px; padding: 6px 12px; border-radius: 9px; border: 1.5px solid #CBD5E1;
+    background: #FFF; font-weight: 700; font-size: 13px; cursor: pointer;
+  }
+  .m-btn.sel-good { background: #059669; color: #FFF; border-color: #059669; }
+  .m-btn.sel-mid { background: #D97706; color: #FFF; border-color: #D97706; }
+  .m-btn.sel-bad { background: #DC2626; color: #FFF; border-color: #DC2626; }
+
+  .sol-panel { padding: 14px 15px; background: #FAFCFF; border-top: 1px solid #E2E8F0; }
+  .step-ol { margin: 6px 0 10px; padding-left: 20px; }
+  .step-ol li { margin-bottom: 8px; }
+  .assist-wrap { border: 1.5px solid var(--bdr); background: var(--light); border-radius: 10px; padding: 10px; margin: 10px 0; overflow-x: auto; }
+  .ans-red {
+    border: 2px solid #DC2626; background: #FEF2F2; color: #991B1B;
+    border-radius: 10px; padding: 10px 13px; font-weight: 800; font-size: 15px; margin-top: 8px;
+    cursor: pointer;
+  }
+  body.mask-on .maskable {
+    background: #1E293B !important; color: transparent !important; user-select: none; border-color: #334155 !important;
+  }
+  body.mask-on .maskable.peeked {
+    background: #FEF2F2 !important; color: #991B1B !important; border-color: #DC2626 !important;
+  }
+  .err-banner { margin-top: 8px; padding: 8px 12px; background: #FFFBEB; border-left: 4px solid #D97706; color: #92400E; font-size: 13.5px; border-radius: 4px; }
+  .pit-banner { margin-top: 8px; padding: 8px 12px; background: #FFF1F2; border-left: 4px solid #E11D48; color: #9F1239; font-size: 13.5px; border-radius: 4px; }
+
+  /* FLASHCARD COMMUTE MODE (iPhone 1-hand UX) */
+  .flash-wrap { max-width: 560px; margin: 0 auto; text-align: center; }
+  .flash-card {
+    min-height: 240px; background: #FFF; border: 2.5px solid var(--pri); border-radius: 18px;
+    padding: 24px 18px; display: flex; flex-direction: column; justify-content: center; align-items: center;
+    cursor: pointer; box-shadow: 0 8px 24px rgba(15,23,42,0.08); margin: 12px 0;
+  }
+  .flash-cat { background: var(--light); color: var(--dark); border: 1px solid var(--bdr); padding: 4px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 800; margin-bottom: 12px; }
+  .flash-text { font-size: 17px; font-weight: 800; white-space: pre-line; }
+  .flash-hint { margin-top: 14px; font-size: 12.5px; color: var(--muted); }
+  .flash-rate { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 10px; }
+
+  /* QUIZ & TIMED MOCK EXAM */
+  .quiz-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 12px; background: #FFF; padding: 12px; border-radius: 12px; border: 1.5px solid var(--bdr); }
+  .timer-pill { font-size: 16px; font-weight: 900; color: #DC2626; background: #FEF2F2; padding: 6px 12px; border-radius: 999px; border: 1.5px solid #FCA5A5; }
+  .q-card { background: #FFF; border: 1.5px solid #CBD5E1; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+  .opt-btn {
+    display: block; width: 100%; text-align: left; min-height: 46px; padding: 10px 14px; margin-top: 7px;
+    border: 1.5px solid #CBD5E1; border-radius: 10px; background: #FFF; font-size: 14.5px; cursor: pointer; font-weight: 600;
+  }
+  .opt-btn.picked { border-color: var(--pri); background: var(--light); color: var(--dark); font-weight: 800; }
+  .opt-btn.correct { border-color: #059669; background: #ECFDF5; color: #065F46; }
+  .opt-btn.wrong { border-color: #DC2626; background: #FEF2F2; color: #991B1B; }
+
+  /* TOOLS */
+  .tool-panel { background: #FFF; border: 1.5px solid var(--bdr); border-radius: 14px; padding: 16px; margin-bottom: 16px; }
+  .panel-h3 { margin: 0 0 12px; color: var(--dark); font-size: 16px; }
+  .slider-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 10px; }
+  .slider-box { display: flex; flex-direction: column; gap: 6px; background: #F8FAFC; padding: 10px; border-radius: 10px; border: 1px solid #E2E8F0; }
+  .slider-head { display: flex; justify-content: space-between; font-size: 13.5px; }
+  .slider-box input[type="range"] { width: 100%; min-height: 32px; accent-color: var(--pri); }
+  .inline-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  .metrics-strip { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  .metric-pill { background: var(--light); color: var(--dark); border: 1px solid var(--bdr); padding: 4px 10px; border-radius: 8px; font-weight: 800; font-size: 13px; }
+  .sim-canvas { width: 100%; height: auto; border-radius: 10px; border: 1px solid #CBD5E1; display: block; margin: 8px 0; }
+  .mini-calc { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: var(--light); padding: 10px; border-radius: 10px; margin-top: 8px; }
+  .num-inp { width: 84px; min-height: 40px; padding: 6px 8px; border: 1.5px solid var(--bdr); border-radius: 8px; font-size: 15px; font-weight: 700; }
+  .routh-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-bottom: 10px; }
+  .routh-cell { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; }
+  .routh-out { background: #F8FAFC; border: 1.5px solid var(--bdr); padding: 10px 12px; border-radius: 10px; font-weight: 700; font-size: 14px; }
+  .coord-info { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .coord-row { background: #F8FAFC; padding: 8px 10px; border-radius: 8px; border-left: 4px solid var(--pri); font-size: 14px; }
+  .drill-q { font-weight: 800; font-size: 15.5px; margin-bottom: 8px; }
+  .drill-hint { background: #FFFBEB; padding: 8px 10px; border-radius: 8px; margin-top: 6px; color: #92400E; font-weight: 700; }
+  .drill-ans { background: #ECFDF5; padding: 8px 10px; border-radius: 8px; margin-top: 6px; color: #065F46; font-weight: 800; }
+
+  /* FLOATING NOTES DRAWER */
+  .note-fab {
+    position: fixed; right: 16px; bottom: 78px; z-index: 50;
+    min-height: 48px; padding: 10px 16px; border-radius: 999px; border: none;
+    background: var(--dark); color: #FFF; font-weight: 800; font-size: 14px; cursor: pointer;
+    box-shadow: 0 6px 18px rgba(15,23,42,0.28);
+  }
+  .note-drawer {
+    position: fixed; right: 16px; bottom: 132px; width: 340px; max-width: calc(100vw - 24px);
+    background: #FFF; border: 2px solid var(--pri); border-radius: 16px; z-index: 60;
+    box-shadow: 0 12px 32px rgba(15,23,42,0.24); display: none; flex-direction: column; overflow: hidden;
+  }
+  .note-drawer.open { display: flex; }
+  .note-head { background: var(--pri); color: #FFF; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; font-weight: 800; }
+  .note-body { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .note-body textarea { width: 100%; min-height: 110px; border: 1.5px solid #CBD5E1; border-radius: 10px; padding: 8px; font-size: 14px; font-family: inherit; }
+  .note-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  /* MODAL & TOAST */
+  .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 80; display: none; align-items: center; justify-content: center; padding: 16px; }
+  .modal-bg.open { display: flex; }
+  .modal-box { background: #FFF; border-radius: 16px; max-width: 480px; width: 100%; padding: 18px; border: 2px solid var(--pri); }
+  .toast {
+    position: fixed; left: 50%; transform: translateX(-50%); bottom: 86px; z-index: 90;
+    background: #0F172A; color: #FFF; padding: 10px 18px; border-radius: 999px; font-weight: 700; font-size: 13.5px;
+    display: none; box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+  }
+  .toast.show { display: block; }
+
+  footer {
+    max-width: 1020px; margin: 24px auto 12px; padding: 12px 16px; text-align: center;
+    font-size: 12.5px; color: #64748B; border-top: 1px solid #CBD5E1;
+  }
+
+  /* MOBILE BOTTOM TAB BAR (iPhone UX) */
+  @media (max-width: 768px) {
+    .nav-tabs {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; margin: 0; padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      background: #FFFFFF; border-top: 2px solid var(--bdr); box-shadow: 0 -4px 12px rgba(15,23,42,0.08);
+    }
+    .tab-btn { min-width: 0; font-size: 13px; padding: 6px 4px; border-radius: 10px; }
+    .note-drawer { left: 8px; right: 8px; bottom: 72px; width: auto; max-width: none; }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-row">
+        <a class="home-btn" href="index.html">← 全科首頁</a>
+        <h1 class="site-title">電磁學</h1>
+        <span class="calc-badge">❌ 嚴禁計算機純手算</span>
+      </div>
+      <div id="progSummary" style="font-size:13px;font-weight:700;"></div>
+    </div>
+  </header>
+
+  <div class="controls-bar">
+    <div class="controls-inner">
+      <div class="toggle-group">
+        <button id="btnFull" class="btn-toggle active" type="button">📘 零基礎保母詳解</button>
+        <button id="btnCompact" class="btn-toggle" type="button">⚡ 考場精簡骨架</button>
+        <button id="btnMask" class="btn-toggle btn-mask" type="button">🙈 考前遮蔽：關</button>
+      </div>
+      <button id="btnSyncOpen" class="btn-sm" type="button">🔄 跨裝置同步 / 匯出入</button>
+    </div>
+  </div>
+
+  <nav class="nav-tabs" aria-label="功能切換">
+    <button class="tab-btn active" data-tab="bank" type="button">📚 分章題庫</button>
+    <button class="tab-btn" data-tab="flash" type="button">⚡ 5分快刷</button>
+    <button class="tab-btn" data-tab="quiz" type="button">⏱️ 仿真模考</button>
+    <button class="tab-btn" data-tab="tools" type="button">🛠️ 互動工具</button>
+  </nav>
+
+  <main>
+    <section id="tab-bank" class="panel active"></section>
+    <section id="tab-flash" class="panel"></section>
+    <section id="tab-quiz" class="panel"></section>
+    <section id="tab-tools" class="panel"></section>
+  </main>
+
+  <button id="noteFab" class="note-fab" type="button">📝 筆記</button>
+  <aside id="noteDrawer" class="note-drawer" aria-label="浮動筆記">
+    <div class="note-head">
+      <span id="noteSlotTitle">本頁筆記</span>
+      <button id="noteClose" class="btn-sm" style="min-height:32px;padding:2px 10px;" type="button">✕</button>
+    </div>
+    <div class="note-body">
+      <textarea id="noteInput" placeholder="在這裡記下易錯點、計算機步驟或老師提醒..."></textarea>
+      <div class="note-btns">
+        <button id="btnCopyNote" class="btn-sm" type="button">複製本則</button>
+        <button id="btnExportJson" class="btn-sm" type="button">匯出 JSON</button>
+        <button id="btnExportMd" class="btn-sm" type="button">匯出 MD</button>
+      </div>
+    </div>
+  </aside>
+
+  <div id="syncModal" class="modal-bg" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <h3 style="margin-top:0;color:var(--dark);">🔄 iPad ↔ iPhone 學習進度與筆記同步</h3>
+      <p style="font-size:13.5px;color:#475569;margin-top:0;">把下方同步碼複製貼到另一台裝置（或匯入 .json 檔），即可保留所有筆記、熟練度與錯題本！</p>
+      <textarea id="syncText" style="width:100%;height:110px;border:1.5px solid #CBD5E1;border-radius:10px;padding:8px;font-family:monospace;font-size:12px;"></textarea>
+      <div class="inline-actions">
+        <button id="btnCopySync" class="btn-sm active" type="button">複製目前同步碼</button>
+        <button id="btnApplySync" class="btn-sm" type="button">合併匯入貼上內容</button>
+        <button id="btnCloseSync" class="btn-sm" type="button">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <footer>僅供電機工程學習、公式驗證與考前複習參考；實際電路實作與高壓電力設備請遵守電機安全規範與實測數據。</footer>
+
+<script>
+'use strict';
+const DATA = {"id":"em","slug":"electromagnetics","name":"電磁學","enName":"Electromagnetics (Ulaby 8/e \u0026 Cheng)","scopeLabel":"Ch.3 Problems+HW#4 (11題) ＋ Ch.4 Ex/Exc+Problems+HW#5 (18題) ＋ Ch.5 Ex/Exc 全精華 (13題) ＝ 精兵 42 題","calcMode":"❌ 嚴禁工程計算機（純手算解析約分專版）","calcShort":"❌ 嚴禁計算機純手算","cheatSheet90s":[{"title":"Ch.3 三座標微元與兩大定理","formula":"圓柱 dv=r dr dφ dz，(∇×A)z=(1/r)[∂r(rAφ)−∂φAr]；球 dv=R²sinθ dR dθ dφ，(∇×A)R=(1/Rsinθ)[∂θ(Aφsinθ)−∂φAθ]；散度 ∮D·ds=∫(∇·D)dv；史托克 ∮A·dl=∫(∇×A)·ds；Solenoidal⇔∇·=0；Conservative⇔∇×=0"},{"title":"Ch.4 靜電場、邊界與電容","formula":"E=(1/4πε₀)∫dqR/R³；V=(1/4πε₀)∫dq/R；偶極子 V=pcosθ/(4πε₀R²)；∮D·ds=Qenc；切 E 連續、法 D 跳 ρs；Ccoax=2πεL/ln(b/a)；we=½εE²；接定電壓受力 Fe=+dWe/dx"},{"title":"Ch.5 靜磁場、邊界與電感","formula":"Fm=qu×B=Il×B，Tmax=NIAB；直導線 H=φ̂[I/(4πr)](sinα₂−sinα₁)；圓環軸 H=ẑIa²/[2(a²+z²)^(3/2)]；∮H·dl=Ienc；電流面 H=½Js×n̂；法 B 連續、切 H 連續(Js=0)；長螺線管中點 μnI、端點 ½μnI；L'=(μ/2π)ln(b/a)；L'C'=με"},{"title":"純手算神級約分常數＆4大積分","formula":"ε₀ = 8.85×10⁻¹² ≈ 10⁻⁹/(36π)（見 35.4 除 8.85 秒得 4！見 π 用 1/(36π) 秒約 π！）；1/(4πε₀)≈9×10⁹；μ₀=4π×10⁻⁷；∫dz/(r²+z²)^(3/2)=z/(r²√(r²+z²))；∫dz/√(b²+z²)=ln(z+√(b²+z²))；∫₀²π cos²φ dφ=π"}],"calcTips":["❌ 本科嚴禁計算機！答案盡量保留分數、π、√2、ln(3) 等精確解析形式，絕對比手按錯小數高分！","ε₀ 雙切換心法：算式有 π 時換 10⁻⁹/(36π) 直接消 π（如 4.60）；出現 3.54×10⁻¹¹ 時換 8.85×10⁻¹² 秒除得 4（如 4.48）！","純手算 3 秒自我驗算：L→∞ 極限法、−∂V/∂b = E 微分法、L'C' = με 乘積法、均勻磁場封閉迴路淨力 = 0！","所有向量場答案 E, D, H, B, F, T 必寫單位向量（x̂, r̂, φ̂, R̂, ẑ）與單位，漏掉直接扣一半！"],"errataSummary":[{"id":"Ulaby 3.9* (原書 App. E)","wrong":"課本附錄 E 錯印成 −ẑ2","right":"由 P(1,y,−2) 指向原點 O(0,0,0)：O−P = −x̂ − ŷy + ẑ2（負負得正是 +ẑ2！）"},{"id":"Ulaby Ex 4-13 (p.202)","wrong":"8/e 原書排版斷行錯置","right":"原意為 E₁ = x̂E₁x + ŷE₁y + ẑE₁z，無電荷介面得 E₂z=(ε₁/ε₂)E₁z、tanθ₁/tanθ₂ = ε₁/ε₂。"},{"id":"Ulaby *4.63 (原書 App. E)","wrong":"附錄 E 漏係數 2 印成 πε₀/ln[(2d/a)−1]","right":"精確鏡像解 C' = 2πε₀ / cosh⁻¹(d/a)（軸心近似為 2πε₀ / ln[(2d/a)−1]，分子必有 2！）。"},{"id":"Exc 5-4 磁浮方向更正","wrong":"舊筆記曾筆誤寫 −ŷ 0.49 T","right":"電流 +x̂、向上抗重力 +ẑ：由 x̂ × (+ŷ) = +ẑ，經程式外積驗算正確為 B = +ŷ 0.49 T！"},{"id":"Exc 5-5 / 5-8 / 5-11 網路錯答","wrong":"網路常誤寫 0.8 A / 22.5 A/m / 60 A","right":"經獨立驗算與 4 份新檔雙重確認：Exc 5-5 = 8 mA、Exc 5-8 = −ẑ 25√2/π ≈ −11.25 A/m、Exc 5-11 = 30 A！"}],"toolbox":[{"title":"1. 圓柱 r vs. 球 R 座標系微元防呆總表（絕對禁止混寫！）","analogy":"圓柱座標像「飲料罐」（離中心軸的水平距離 r、角度 φ、高度 z）；球座標像「地球儀」（離球心的半徑 R、天頂角 θ、經度角 φ）。","formula":"直角：dl = x̂dx+ŷdy+ẑdz, dv = dxdydz ｜ 圓柱：dl = r̂dr+φ̂r dφ+ẑdz, dv = r dr dφ dz ｜ 球：dl = R̂dR+θ̂R dθ+φ̂Rsinθ dφ, dv = R²sinθ dR dθ dφ","steps":"考試記牢：線電荷/同軸線/圓盤用圓柱 r；點電荷/球殼/偶極子用球 R！圓柱面積分常漏 r，球體積分常漏 R²sinθ！"},{"title":"2. 靜電 vs. 靜磁「雙胞胎邊界條件」8 字口訣","analogy":"光線過水面會折射，電場與磁場過兩種材料介面也會折彎！記住 8 個字就永遠不會搞反誰連續、誰跳躍。","formula":"靜電：「切 E 連續，法 D 跳 ρs」（E₁t=E₂t, D₁n−D₂n=ρs） ｜ 靜磁：「法 B 連續，切 H 跳 Js」（B₁n=B₂n, n̂₂×(H₁−H₂)=Js）","steps":"無自由電荷/面電流時，折射角公式長得幾乎一樣：靜電 tanθ₁/tanθ₂ = ε₁/ε₂；靜磁 tanθ₁/tanθ₂ = μ₁/μ₂（θ 皆為與法線夾角！）。"}],"chapters":[{"id":"ch3","title":"考區一：Ch.3 向量分析（HW#4 全 6 題 ＋ 精選 5 題代表習題 ＝ 11 題）","badge":"Ch.3 Problems+HW#4","problems":[{"id":"e-3-basic","code":"Ulaby 3.1*, 3.3*, 3.9*(勘誤)","title":"向量代數精選三連發：單位向量、外積面積與 3.9* 附錄勘誤","tags":["Ch.3 星號題","⚠️ App. E 勘誤"],"en":"3.1*: Unit vector from (1,−1,−3) to (2,−1,0).  3.3*: Area of triangle with vertices P₁(0,4,4), P₂(4,−4,4), P₃(2,2,−4).  3.9*: Unit vector pointing toward origin from arbitrary point on line x=1, z=−2.","zh":"3.1* 求兩點間單位向量；3.3* 求空間三頂點構成之三角形面積；3.9* 求直線 x=1, z=−2 上任一點指向原點之單位向量。","origSvg":"","assistSvg":"","babySteps":["【3.1*】終點減起點：A = (2−1)x̂ + (−1+1)ŷ + (0+3)ẑ = x̂ + 3ẑ ⇒ |A| = √(1+9) = √10 ⇒ â = (x̂ + 3ẑ)/√10。","【3.3*】先做兩邊向量：R₁₂ = P₂−P₁ = (4, −8, 0)、R₁₃ = P₃−P₁ = (2, −2, −8)。做外積 R₁₂ × R₁₃ = ( (−8)(−8)−0, 0−4(−8), 4(−2)−(−8)(2) ) = (64, 32, 8) = 8(8, 4, 1)。面積 = ½|R₁₂×R₁₃| = 4√(64+16+1) = 4√81 = 36！（超漂亮純手算整數 36！）","【3.9*（⚠️ 原書附錄 E 勘誤！）】線上點 P = (1, y, −2)，終點為原點 O = (0, 0, 0)。終點減起點：R = O − P = (0−1)x̂ + (0−y)ŷ + (0−(−2))ẑ = −x̂ − yŷ + 2ẑ（負負得正為 +2ẑ！原書 App. E 誤印 −2ẑ！），長度 √(1+y²+4) = √(5+y²)，故 r̂ = (−x̂ − yŷ + 2ẑ)/√(5+y²)。"],"compactSteps":["3.1*：A = x̂+3ẑ ⇒ â = (x̂+3ẑ)/√10","3.3*：R₁₂×R₁₃ = (64,32,8) = 8(8,4,1) ⇒ Area = ½·8·9 = 36","3.9*：R = O−P = −x̂−yŷ+2ẑ ⇒ r̂ = (−x̂−yŷ+2ẑ)/√(5+y²)（非附錄 E 誤印之 −2ẑ）"],"finalAnswer":"3.1*: (x̂+3ẑ)/√10 ｜ 3.3*: 36 ｜ 3.9*: (−x̂−yŷ+2ẑ)/√(5+y²)","erratum":"⚠️ 勘誤核對：Ulaby 8/e Appendix E p.463 在 3.9* 錯印 −ẑ2，正確為 +ẑ2。","pitfalls":["🟠 警戒：算指向原點的向量永遠是「0 − P」，小心 z = −2 變號成 +2！"]},{"id":"e-342","code":"HW#4 Ulaby 3.42* (=8/e 3.43*)","title":"球座標純量場沿徑向 R̂ 之方向導數","tags":["HW#4 #1","球座標梯度"],"en":"For the scalar function U = (1/R)sin²θ, determine its directional derivative along the range direction R̂ and evaluate it at P = (5, π/4, π/2).","zh":"針對球座標純量場 U=(1/R)sin²θ，求其沿徑向 R̂ 之方向導數並計算於點 P(5, π/4, π/2) 之值。","origSvg":"","assistSvg":"","babySteps":["【步驟 1】沿 R̂ 的方向導數即 ∇U · R̂ = ∂U/∂R（把 θ, φ 當常數只對 R 偏微！）。","【步驟 2】d(R⁻¹)/dR = −R⁻² ⇒ dU/dl = −(1/R²)sin²θ。","【步驟 3：純手算代入】R=5 ⇒ R²=25；θ=π/4 ⇒ sin(π/4)=√2/2 ⇒ sin²(π/4)=1/2。故 dU/dl = −(1/25)(1/2) = −1/50 = −0.02。"],"compactSteps":["dU/dl = ∇U·R̂ = ∂U/∂R = −(1/R²)sin²θ","代 P(5, π/4, π/2)：−(1/25)(1/2) = −1/50 = −0.02"],"finalAnswer":"dU/dl = −(1/R²)sin²θ ； 於 P 點為 −1/50 (−0.02)","erratum":"","pitfalls":["🟠 警戒：若題目改問沿 θ̂ 方向，球座標梯度 θ̂ 分量記得除以 R：(1/R)∂U/∂θ！"]},{"id":"e-355","code":"HW#4 Ulaby 3.55 (=8/e 3.57)","title":"第二象限四分之一圓路徑驗證史托克定理 (Fig. P3.55)","tags":["HW#4 #2","史托克定理","L₃ 符號陷阱"],"en":"Verify Stokes's theorem for the vector field B = r̂cosφ + φ̂sinφ by evaluating (a) ∮ B·dl around the Q2 quarter-circle (r=3) in Fig. P3.55, and (b) ∫(∇×B)·ds over the surface.","zh":"對向量場 B=r̂cosφ+φ̂sinφ 沿圖 P3.55 第二象限四分之一圓(r=3)逆時針驗證史托克定理：(a) 計算環路積分；(b) 計算旋度面積分。","origSvg":"\u003csvg viewBox=\"0 0 360 170\" width=\"100%\" style=\"max-width:340px;display:block;margin:6px auto;\" xmlns=\"http://www.w3.org/2000/svg\"\u003e\n  \u003crect width=\"360\" height=\"170\" fill=\"#FFFFFF\" rx=\"6\" stroke=\"#E2E8F0\"/\u003e\n  \u003cdefs\u003e\u003cmarker id=\"arrEM\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\"\u003e\u003cpath d=\"M0,1 L8,5 L0,9 z\" fill=\"#1E293B\"/\u003e\u003c/marker\u003e\u003c/defs\u003e\n  \u003cline x1=\"25\" y1=\"138\" x2=\"320\" y2=\"138\" stroke=\"#64748B\" stroke-width=\"1.4\" marker-end=\"url(#arrEM)\"/\u003e\n  \u003cline x1=\"210\" y1=\"158\" x2=\"210\" y2=\"18\" stroke=\"#64748B\" stroke-width=\"1.4\" marker-end=\"url(#arrEM)\"/\u003e\n  \u003ctext x=\"326\" y=\"142\" font-size=\"12\" font-weight=\"700\"\u003ex\u003c/text\u003e\n  \u003ctext x=\"216\" y=\"24\" font-size=\"12\" font-weight=\"700\"\u003ey\u003c/text\u003e\n  \u003cpath d=\"M210,138 L210,38 A100,100 0 0,0 110,138 Z\" fill=\"#ECFDF5\" stroke=\"#047857\" stroke-width=\"2.2\"/\u003e\n  \u003ctext x=\"220\" y=\"42\" font-size=\"12\" font-weight=\"700\"\u003e(0, 3)\u003c/text\u003e\n  \u003ctext x=\"82\" y=\"155\" font-size=\"12\" font-weight=\"700\"\u003e(−3, 0)\u003c/text\u003e\n  \u003ctext x=\"220\" y=\"92\" font-size=\"12\" font-weight=\"700\" fill=\"#064E3B\"\u003eL₁\u003c/text\u003e\n  \u003ctext x=\"155\" y=\"154\" font-size=\"12\" font-weight=\"700\" fill=\"#064E3B\"\u003eL₃\u003c/text\u003e\n  \u003ctext x=\"72\" y=\"58\" font-size=\"11\" font-weight=\"700\" fill=\"#064E3B\"\u003eArc (r=3)\u003c/text\u003e\n\u003c/svg\u003e","assistSvg":"","babySteps":["【(a) 三段環路積分】\n• L₁ (φ=π/2, r:0→3, dl=r̂dr)：∫₀³ cos(π/2) dr = 0。\n• 圓弧 (r=3, φ:π/2→π, dl=φ̂ 3dφ)：∫_{π/2}^π 3sinφ dφ = 3[−cosφ]_{π/2}^π = 3(1−0) = +3。\n• L₃ (φ=π, r:3→0, dl=r̂dr ⚠️ 陷阱！)：方向寫 +r̂dr，把「往原點走」交給上下限 3→0 處理！∫₃⁰ cos(π) dr = ∫₃⁰ (−1) dr = −[0 − 3] = +3！\n• 總和 = 0 + 3 + 3 = 6。","【(b) 圓柱旋度面積分】(∇×B)z = (1/r)[∂(r·sinφ)/∂r − ∂(cosφ)/∂φ] = (1/r)[sinφ − (−sinφ)] = (2sinφ)/r。配面積元 ds = +ẑ r dr dφ，r 完美約掉！∫_{π/2}^π ∫₀³ (2sinφ/r)·r dr dφ = 2·3·[−cosφ]_{π/2}^π = 6 ✔ 兩邊完全相等！"],"compactSteps":["(a) L₁: 0；Arc: ∫_{π/2}^π 3sinφ dφ = +3；L₃: ∫₃⁰ (−1)dr = +3 ⇒ ∮ B·dl = 6","(b) (∇×B)z = (2sinφ)/r ⇒ ∫_{π/2}^π ∫₀³ (2sinφ/r)(r dr dφ) = 6 ✔"],"finalAnswer":"∮ B·dl = ∫(∇×B)·ds = 6（兩邊相等，驗證成立）","erratum":"","pitfalls":["🔴 高危：L₃ 段若同時寫 −r̂dr 又把積分上下限寫 3→0 會負負得錯算出 −3，導致總和變 0！"]},{"id":"e-356","code":"HW#4 Ulaby 3.56 (=8/e 3.58)","title":"Solenoidal (無源 ∇·=0) 與 Conservative (保守 ∇×=0) 四型判別","tags":["HW#4 #3","3.56(c) 最大陷阱"],"en":"Determine whether each field is solenoidal (∇·F=0), conservative (∇×F=0), both, or neither: (a) A=x²x̂−2xyŷ; (b) B=x²x̂−y²ŷ+2zẑ; (c) C=(sinφ/r²)r̂+(cosφ/r²)φ̂; (d) D=R̂/R.","zh":"計算散度與旋度，判別上述四組向量場為無源場、保守場、兩者皆是或皆非。","origSvg":"","assistSvg":"","babySteps":["【(a) A = x²x̂ − 2xyŷ】∇·A = 2x − 2x = 0；(∇×A)z = ∂(−2xy)/∂x − 0 = −2y ≠ 0 ⇒ 僅 Solenoidal。","【(b) B = x²x̂ − y²ŷ + 2zẑ】∇·B = 2x−2y+2 ≠ 0；各分量只依賴自身座標 ⇒ ∇×B = 0 ⇒ 僅 Conservative。","【(c) C = (sinφ/r²)r̂ + (cosφ/r²)φ̂（🔥 超級陷阱！）】\n• 散度 ∇·C = (1/r)∂(r·sinφ/r²)/∂r + (1/r)∂(cosφ/r²)/∂φ = (1/r)(−sinφ/r²) + (1/r)(−sinφ/r²) = −2sinφ/r³ ≠ 0（兩個負號相加變 −2，沒有抵消！）。\n• 旋度 (∇×C)z = (1/r)[∂(cosφ/r)/∂r − ∂(sinφ/r²)/∂φ] = (1/r)[−cosφ/r² − cosφ/r²] = −2cosφ/r³ ≠ 0。\n• 結論：Neither（兩者皆非！）。","【(d) D = R̂/R】球散度 ∇·D = (1/R²)∂(R²·1/R)/∂R = 1/R² ≠ 0；僅有 R̂ 且只依賴 R ⇒ ∇×D = 0 ⇒ 僅 Conservative。"],"compactSteps":["(a) ∇·=0, ∇×=−2yẑ ⇒ Solenoidal only ｜ (b) ∇·≠0, ∇×=0 ⇒ Conservative only","(c) ∇·=−2sinφ/r³, ∇×=−2cosφ/r³ẑ ⇒ Neither（皆非！） ｜ (d) ∇·=1/R², ∇×=0 ⇒ Conservative only"],"finalAnswer":"(a) Solenoidal ｜ (b) Conservative ｜ (c) Neither ｜ (d) Conservative","erratum":"","pitfalls":["🔴 高危：3.56(c) 是考卷最愛抓人的陷阱，一定要套圓柱完整公式，兩項同號相加為 −2 絕不為 0！"]},{"id":"e-p232","code":"HW#4 Cheng P.2-32 \u0026 Ulaby 3.50*","title":"球殼散度定理驗證（⚠️內球殼外法線指向圓心 −aR！）","tags":["HW#4 #4","散度定理","內殼負號陷阱"],"en":"Verify the divergence theorem for D = a_R (cos²φ)/R³ over the spherical shell 1 ≤ R ≤ 2.","zh":"針對球座標向量場 D = a_R(cos²φ)/R³，在球殼區間 1 ≤ R ≤ 2 驗證散度定理。","origSvg":"","assistSvg":"","babySteps":["【LHS 封閉面積分（包含外球 R=2 與內球 R=1 兩層！）】\n• 外球 R=2（外法線 +a_R）：ds = +a_R (4 sinθ dθ dφ) ⇒ ∫ (cos²φ/8)·4 sinθ dθ dφ = (1/2) · [∫₀^π sinθ dθ = 2] · [∫₀²π cos²φ dφ = π] = +π。\n• 內球 R=1（⚠️ 外法線朝向體積外＝指向圓心 −a_R！）：ds = −a_R (1 sinθ dθ dφ) ⇒ −(1)(2)(π) = −2π。\n• 總通量 ∮ D·ds = π − 2π = −π。","【RHS 散度體積分】球散度 ∇·D = (1/R²)∂(R²·cos²φ/R³)/∂R = (1/R²)(−cos²φ/R²) = −cos²φ/R⁴。配體元 dv = R²sinθ dR dθ dφ ⇒ ∫₁² (−1/R²)dR · (2)(π) = [1/R]₁² · 2π = (1/2 − 1)·2π = −π ✔！"],"compactSteps":["LHS：外球 R=2 (+aR) 得 +π；內球 R=1 (−aR) 得 −2π ⇒ ∮ = −π","RHS：∇·D = −cos²φ/R⁴ ⇒ ∫₁²(−1/R²)dR · (2)(π) = (−½)(2π) = −π ✔"],"finalAnswer":"∮ D·ds = ∫(∇·D)dv = −π（兩邊相等，驗證成立）","erratum":"","pitfalls":["🔴 高危：忘記內球殼法向量是 −a_R 會算出 +3π，立刻跟體積分 −π 對不起來！"]},{"id":"e-p236-239","code":"HW#4 Cheng P.2-36 \u0026 P.2-39","title":"半球面史托克定理 (P.2-36) ＋ 無旋無源係數與純量位反求 (P.2-39)","tags":["HW#4 #5 \u0026 #6","球面旋度","反求位函數"],"en":"P.2-36: Verify Stokes's theorem for A = a_φ sin(φ/2) on hemisphere R=b (0≤θ≤π/2).  P.2-39: F = a_x(x+c₁z)+a_y(c₂x−3z)+a_z(x+c₃y+c₄z). Find c₁..c₄ for conservative \u0026 solenoidal, then find V (F=−∇V).","zh":"P.2-36 在半徑 b 上半球面驗證 A=a_φ sin(φ/2) 之史托克定理；P.2-39 求使 F 保守且無源之常數 c₁～c₄ 並求純量位 V（滿足 F=−∇V）。","origSvg":"\u003csvg viewBox=\"0 0 360 170\" width=\"100%\" style=\"max-width:340px;display:block;margin:6px auto;\" xmlns=\"http://www.w3.org/2000/svg\"\u003e\n  \u003crect width=\"360\" height=\"170\" fill=\"#FFFFFF\" rx=\"6\" stroke=\"#E2E8F0\"/\u003e\n  \u003cdefs\u003e\u003cmarker id=\"arr236\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\"\u003e\u003cpath d=\"M0,1 L8,5 L0,9 z\" fill=\"#1E293B\"/\u003e\u003c/marker\u003e\u003c/defs\u003e\n  \u003cline x1=\"180\" y1=\"125\" x2=\"180\" y2=\"18\" stroke=\"#64748B\" stroke-width=\"1.4\" marker-end=\"url(#arr236)\"/\u003e\n  \u003cline x1=\"180\" y1=\"125\" x2=\"310\" y2=\"125\" stroke=\"#64748B\" stroke-width=\"1.4\" marker-end=\"url(#arr236)\"/\u003e\n  \u003cline x1=\"180\" y1=\"125\" x2=\"105\" y2=\"158\" stroke=\"#64748B\" stroke-width=\"1.4\" marker-end=\"url(#arr236)\"/\u003e\n  \u003ctext x=\"188\" y=\"24\" font-size=\"12\" font-weight=\"700\"\u003ez\u003c/text\u003e\n  \u003ctext x=\"316\" y=\"129\" font-size=\"12\" font-weight=\"700\"\u003ey\u003c/text\u003e\n  \u003ctext x=\"92\" y=\"162\" font-size=\"12\" font-weight=\"700\"\u003ex\u003c/text\u003e\n  \u003cpath d=\"M95,125 A85,85 0 0,1 265,125\" fill=\"#ECFDF5\" fill-opacity=\"0.7\" stroke=\"#047857\" stroke-width=\"2.2\"/\u003e\n  \u003cellipse cx=\"180\" cy=\"125\" rx=\"85\" ry=\"22\" fill=\"none\" stroke=\"#047857\" stroke-width=\"2\"/\u003e\n  \u003ctext x=\"252\" y=\"54\" font-size=\"12\" font-weight=\"700\" fill=\"#064E3B\"\u003eS (半球面 R=b)\u003c/text\u003e\n  \u003ctext x=\"272\" y=\"142\" font-size=\"11\" font-weight=\"700\" fill=\"#064E3B\"\u003eC (赤道圓)\u003c/text\u003e\n\u003c/svg\u003e","assistSvg":"","babySteps":["【P.2-36 零跳步】\n• LHS 赤道邊界 (R=b, θ=π/2, dl=a_φ b dφ)：∫₀²π sin(φ/2)·b dφ = b[−2cos(φ/2)]₀²π = b[−2(−1) − (−2)(1)] = 4b。\n• RHS 球面旋度 (∇×A)R = [1/(b sinθ)]∂(sinθ·sin(φ/2))/∂θ = [cosθ sin(φ/2)]/(b sinθ)。乘以 ds = a_R b² sinθ dθ dφ（sinθ 約掉！）：∫₀²π sin(φ/2) dφ · ∫₀^{π/2} b cosθ dθ = 4 · b(1) = 4b ✔！","【P.2-39 零跳步】\n• (a) 無旋 ∇×F = 0：x 分量 c₃−(−3)=0 ⇒ c₃=−3；y 分量 c₁−1=0 ⇒ c₁=1；z 分量 c₂−0=0 ⇒ c₂=0。\n• (b) 無源 ∇·F = 1 + 0 + c₄ = 0 ⇒ c₄ = −1。得 F = (x+z)a_x − 3z a_y + (x−3y−z)a_z。\n• (c) 由 F = −∇V（⚠️ 別漏負號！）：∂V/∂x = −x−z ⇒ V = −½x² − xz + g(y,z)；對 y 偏微得 +3z ⇒ 加 +3yz；對 z 偏微 −x+3y+h'(z) = −x+3y+z ⇒ h(z) = +½z² + C₀。"],"compactSteps":["P.2-36：LHS = ∫₀²π b sin(φ/2)dφ = 4b；RHS = ∫₀²π∫₀^{π/2} b cosθ sin(φ/2)dθdφ = 4b ✔","P.2-39：c₁=1, c₂=0, c₃=−3, c₄=−1；V = −½x² − xz + 3yz + ½z² + C₀"],"finalAnswer":"P.2-36: 4b = 4b ✔ ｜ P.2-39: c₁=1, c₂=0, c₃=−3, c₄=−1；V = −½x² − xz + 3yz + ½z² + C₀","erratum":"","pitfalls":["🟠 警戒：P.2-39 是 F = −∇V（有負號！），求完後對 x, y, z 取負梯度驗回原 F 必得滿分！"]}]},{"id":"ch4","title":"考區二：Ch.4 靜電學（HW#5 全 7 題 ＋ 課內 Ex/Exc 精萃 ＋ 代表 Problems ＝ 18 題）","badge":"Ch.4 HW#5+課內必考","problems":[{"id":"e-416-434","code":"HW#5 Ulaby 4.16 \u0026 4.34*","title":"有限長線電荷之電場 E (4.16) 與電位 V (4.34*)（梯度交叉互驗！）","tags":["HW#5 #1 \u0026 #3","必考積分","E=−∇V 互驗"],"en":"4.16: Uniform line charge ρl on z∈[−L/2, L/2]. Find E in x-y plane and limit L→∞.  4.34*: Find potential V(b) at radial distance b in x-y plane for line length l.","zh":"4.16 求均勻有限長線電荷 z∈[−L/2, L/2] 在 xy 平面電場 E 並驗 L→∞ 極限；4.34* 求距線徑向距離 b 處之電位 V(b)。","origSvg":"","assistSvg":"","babySteps":["【4.16 電場推導】距離向量 R' = r̂r − ẑz'，因對稱 [−L/2, L/2] 中 z' 為奇函數，ẑ 分量抵消為 0！剩 r̂ 分量套積分 ① ∫dz'/(r²+z'²)^(3/2) = z'/[r²√(r²+z'²)]：\nE = r̂ (ρl r / 4πε₀) · [ 2(L/2) / (r²√(r²+L²/4)) ] = r̂ ρl L / [2πε₀ r √(4r² + L²)]。當 L→∞，上下同除 L 得 r̂ ρl/(2πε₀r) ✔！","【4.34* 電位推導（考場必考有理化）】套積分 ② ∫dz'/√(b²+z'²) = ln(z'+√(b²+z'²))：\nV(b) = (ρl / 4πε₀) ln[ (l/2 + √(b²+l²/4)) / (−l/2 + √(b²+l²/4)) ]。分子分母同乘 (√ + l/2) 有理化，分母變 (b²+l²/4)−l²/4 = b²，分子變完全平方提出指數 2 與 4 約分 ⇒ V(b) = (ρl / 2πε₀) ln[ (l + √(l²+4b²)) / (2b) ]！","【神級交叉驗算】對 4.34* 取 −∂V/∂b，化簡後與 4.16 的 E 完全一模一樣 ✔！"],"compactSteps":["4.16：奇函數消 ẑ ⇒ E = r̂ ρlL / [2πε₀r√(4r²+L²)]；L→∞ 得 r̂ ρl/(2πε₀r)","4.34*：有理化提指數 2 ⇒ V(b) = (ρl / 2πε₀) ln[(l + √(l²+4b²)) / (2b)]"],"finalAnswer":"4.16: E = r̂ ρlL / [2πε₀r√(4r²+L²)] ｜ 4.34*: V(b) = (ρl/2πε₀) ln[(l+√(l²+4b²))/(2b)]","erratum":"","pitfalls":["🟠 警戒：4.34* 沒做分母有理化前係數是 4πε₀，有理化提出平方後才變成 2πε₀！"]},{"id":"e-424-ex","code":"HW#5 Ulaby 4.24 ＋ 課內核心 Ex/Exc","title":"同心雙球殼高斯定律 (4.24) ＋ 課內高頻靜電速查群 (Ex 4-1~4-17)","tags":["HW#5 #2","高斯定律","偶極子/鏡像"],"en":"4.24: Concentric spherical shells (a, Q₁; b, Q₂). Find E in all 3 regions. Plus core Ulaby Ch.4 Examples \u0026 Exercises (Ex 4-2, 4-9 dipole, 4-11/4-12/4-16, Exc 4-3/4-8/4-9/4-11/4-19).","zh":"4.24 求同心雙球殼三區電場 E；並整合課本 Ch.4 高頻課內例題與隨堂練習（偶極子、導體球殼球心電位、滑動介電板定電壓受力、鏡像法）。","origSvg":"","assistSvg":"","babySteps":["【HW#5 4.24 同心雙球殼】畫半徑 R 的同心高斯球面 4πR²·ε₀E = Qenc：\n• R \u003c a：Qenc = 0 ⇒ E = 0\n• a \u003c R \u003c b：Qenc = Q₁ ⇒ E = R̂ Q₁/(4πε₀R²)\n• R \u003e b：Qenc = Q₁+Q₂ ⇒ E = R̂ (Q₁+Q₂)/(4πε₀R²)。","【課內必背 6 大精華結論】\n1. Ex 4-2 圓盤 r∈[0,3cm], ρs=200r：Q = 2π∫200r² dr = 3.6π mC ≈ 11.31 mC。\n2. Exc 4-3 四顆 10μC 於 (±3,0,0),(0,±3,0) 推 (0,0,4) 之 20μC：R=5, cosθ=4/5 ⇒ F = ẑ (144/625) = ẑ 0.2304 N。\n3. Ex 4-9 電偶極子遠場：V = pcosθ/(4πε₀R²) ⇒ E = −∇V = [p/(4πε₀R³)](2cosθ R̂ + sinθ θ̂)。\n4. Exc 4-11 薄球殼球心：E(0) = 0，但電位 V(0) = ρs a / ε₀ ≠ 0！（⚠️ 絕不可寫 0！）。\n5. Ex 4-16 接「定電壓 V」滑動介電塊受力：電池會補電，故 Fe = +dWe/dx = +½(V²w/d)(ε−ε₀)（朝內吸！沒有負號！）。\n6. Ex 4-17 \u0026 4.61/4.62 鏡像法：單平面用 −Q；90° 雙接地平面用 3 顆像荷 (−Q, −Q, +Q)；垂直電流同向、水平電流反向。"],"compactSteps":["4.24：R\u003ca: 0 ｜ a\u003cR\u003cb: R̂Q₁/(4πε₀R²) ｜ R\u003eb: R̂(Q₁+Q₂)/(4πε₀R²)","偶極子 E=[p/(4πε₀R³)](2cosθR̂+sinθθ̂)；薄球殼中心 E=0 但 V=ρsa/ε₀；定壓板受力 Fe=+dWe/dx"],"finalAnswer":"4.24: 0 / R̂Q₁/(4πε₀R²) / R̂(Q₁+Q₂)/(4πε₀R²) ； 記牢薄球殼中心 V≠0 與定電壓 Fe=+dWe/dx！","erratum":"","pitfalls":["🔴 高危：薄球殼內部 E=0 不代表 V=0！電位是從無窮遠積到球面累積起來的常數 ρsa/ε₀。"]},{"id":"e-448","code":"HW#5 Ulaby 4.48* (+ Ex 4-13 勘誤)","title":"含自由面電荷之雙介電質邊界條件（純手算 35.4/8.85 = 4！）","tags":["HW#5 #4","純手算秒除","邊界條件"],"en":"Interface z=0 carries ρs = 3.54×10⁻¹¹ C/m² between medium 1 (z\u003e0, ε₁=2ε₀) and medium 2 (z\u003c0, ε₂=18ε₀). Given E₂ = 3x̂ − 2ŷ + 2ẑ (V/m), find E₁ and θ₂.","zh":"z=0 介面帶有面電荷 ρs=3.54×10⁻¹¹ C/m²，上方 ε₁=2ε₀、下方 ε₂=18ε₀。已知 E₂=3x̂−2ŷ+2ẑ，求 E₁ 與 E₂ 與法線夾角 θ₂。","origSvg":"","assistSvg":"","babySteps":["【步驟 1：切向 E 連續（x, y 分量照抄！）】E₁x = 3, E₁y = −2 V/m。","【步驟 2：法向 D 跳 ρs（外法線由 2 指 1 為 +ẑ）】D₁z − D₂z = ρs ⇒ ε₁E₁z = ε₂E₂z + ρs。兩邊同除以 ε₀：2E₁z = 18(2) + (3.54×10⁻¹¹)/(8.85×10⁻¹²)！","【純手算秒殺彩蛋】3.54×10⁻¹¹ = 35.4×10⁻¹²，而 35.4 ÷ 8.85 剛好整除等於 4！所以 2E₁z = 36 + 4 = 40 ⇒ E₁z = 20 V/m！","【步驟 3：求 θ₂】E₂ 法向為 2、總長 |E₂| = √(9+4+4) = √17 ⇒ θ₂ = cos⁻¹(2/√17)（純手算直接留 cos⁻¹(2/√17) 最滿分！）。"],"compactSteps":["切向：E₁x=3, E₁y=−2；法向：2E₁z = 18(2) + 35.4/8.85 = 36+4 = 40 ⇒ E₁z = 20","E₁ = 3x̂ − 2ŷ + 20ẑ V/m ； θ₂ = cos⁻¹(2/√17)"],"finalAnswer":"E₁ = 3x̂ − 2ŷ + 20ẑ (V/m) ； θ₂ = cos⁻¹(2/√17)","erratum":"⚠️ 核對 Ex 4-13：8/e p.202 無電荷邊界例題因原書印刷斷行錯置，其正確法向為 E₂z=(ε₁/ε₂)E₁z、折射律 tanθ₁/tanθ₂ = ε₁/ε₂。","pitfalls":["🟠 警戒：法向公式 n̂₂·(D₁−D₂)=ρs 中 n̂₂ 由區域 2 指往區域 1，順序寫反會把 +4 算成 −4！"]},{"id":"e-460-344","code":"HW#5 Ulaby 4.60, Cheng P.3-33, P.3-44 (+ *4.63 勘誤)","title":"雙介質對切同軸電容 (4.60/P.3-33) ＋ 部分填充儲能 (P.3-44)","tags":["HW#5 #5~#7","ε₀ 約分神技","App. E 勘誤"],"en":"4.60 / P.3-33: Split coaxial capacitor (half ε₁, half ε₂; a=2mm, b=6mm, l=4cm, εr1=2, εr2=4).  P.3-44: Partially filled parallel-plate capacitor (L, w, d, εr, V₀). Find E, D, ρs, and x for We1=We2.","zh":"4.60/P.3-33 推導並計算對半填兩種介電質之同軸電容；P.3-44 求部分填充平行板之場量、面電荷密度及兩區儲能相等時之插入長度 x。","origSvg":"\u003csvg viewBox=\"0 0 360 165\" width=\"100%\" style=\"max-width:340px;display:block;margin:6px auto;\" xmlns=\"http://www.w3.org/2000/svg\"\u003e\n  \u003crect width=\"360\" height=\"165\" fill=\"#FFFFFF\" rx=\"6\" stroke=\"#E2E8F0\"/\u003e\n  \u003c!-- Left half eps2, right half eps1 --\u003e\n  \u003cpath d=\"M180,22 A60,60 0 0,0 180,142 Z\" fill=\"#D1FAE5\" stroke=\"#047857\" stroke-width=\"1.8\"/\u003e\n  \u003cpath d=\"M180,22 A60,60 0 0,1 180,142 Z\" fill=\"#FEF3C7\" stroke=\"#047857\" stroke-width=\"1.8\"/\u003e\n  \u003ccircle cx=\"180\" cy=\"82\" r=\"20\" fill=\"#FFFFFF\" stroke=\"#1E293B\" stroke-width=\"2\"/\u003e\n  \u003cline x1=\"180\" y1=\"82\" x2=\"200\" y2=\"82\" stroke=\"#1E293B\" stroke-width=\"1.4\"/\u003e\n  \u003ctext x=\"188\" y=\"77\" font-size=\"11\" font-weight=\"700\"\u003ea\u003c/text\u003e\n  \u003cline x1=\"180\" y1=\"82\" x2=\"232\" y2=\"52\" stroke=\"#1E293B\" stroke-width=\"1.4\"/\u003e\n  \u003ctext x=\"214\" y=\"60\" font-size=\"11\" font-weight=\"700\"\u003eb\u003c/text\u003e\n  \u003ctext x=\"142\" y=\"86\" font-size=\"13\" font-weight=\"700\" fill=\"#065F46\"\u003eε₂\u003c/text\u003e\n  \u003ctext x=\"210\" y=\"96\" font-size=\"13\" font-weight=\"700\" fill=\"#92400E\"\u003eε₁\u003c/text\u003e\n  \u003ctext x=\"180\" y=\"158\" text-anchor=\"middle\" font-size=\"11\" fill=\"#475569\"\u003eFig. P4.60 對半雙介質同軸電容（並聯結構）\u003c/text\u003e\n\u003c/svg\u003e\u003csvg viewBox=\"0 0 380 150\" width=\"100%\" style=\"max-width:360px;display:block;margin:6px auto;\" xmlns=\"http://www.w3.org/2000/svg\"\u003e\n  \u003crect width=\"380\" height=\"150\" fill=\"#FFFFFF\" rx=\"6\" stroke=\"#E2E8F0\"/\u003e\n  \u003crect x=\"65\" y=\"42\" width=\"110\" height=\"62\" fill=\"#D1FAE5\" stroke=\"#047857\" stroke-width=\"1.6\"/\u003e\n  \u003crect x=\"175\" y=\"42\" width=\"145\" height=\"62\" fill=\"#F8FAFC\" stroke=\"#94A3B8\" stroke-dasharray=\"4,3\" stroke-width=\"1.4\"/\u003e\n  \u003cline x1=\"60\" y1=\"42\" x2=\"325\" y2=\"42\" stroke=\"#1E293B\" stroke-width=\"3.2\"/\u003e\n  \u003cline x1=\"60\" y1=\"104\" x2=\"325\" y2=\"104\" stroke=\"#1E293B\" stroke-width=\"3.2\"/\u003e\n  \u003ctext x=\"120\" y=\"78\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#065F46\"\u003eεᵣ (長 x)\u003c/text\u003e\n  \u003ctext x=\"247\" y=\"78\" text-anchor=\"middle\" font-size=\"12\" fill=\"#475569\"\u003e空氣 ε₀ (長 L−x)\u003c/text\u003e\n  \u003ctext x=\"336\" y=\"77\" font-size=\"12\" font-weight=\"700\"\u003ed\u003c/text\u003e\n  \u003ctext x=\"22\" y=\"76\" font-size=\"11\" font-weight=\"700\"\u003e+ V₀ −\u003c/text\u003e\n  \u003ctext x=\"190\" y=\"132\" text-anchor=\"middle\" font-size=\"11\" fill=\"#475569\"\u003eCheng P.3-44 部分填充平行板電容 (總長 L, 寬 w, 間距 d)\u003c/text\u003e\n\u003c/svg\u003e","assistSvg":"","babySteps":["【4.60 \u0026 P.3-33（並聯！兩個半圓各佔一半 π）】電場純徑向平行於分介面，上下同電壓 ⇒ 兩個半圓同軸電容並聯！C₁ = πε₁l/ln(b/a)、C₂ = πε₂l/ln(b/a) ⇒ C = C₁+C₂ = π(ε₁+ε₂)l / ln(b/a)。","【純手算消 π 絕招】題給 εr1+εr2 = 6, l = 0.04 m, b/a = 3。看到分子有 π，立刻把 ε₀ 寫成 10⁻⁹/(36π)！C = [π·6·(10⁻⁹/36π)·0.04] / ln3 = [(6/36)·0.04×10⁻⁹] / ln3 = (0.04/6)×10⁻⁹ / ln3 = 20 / (3 ln 3) pF ≈ 6.07 pF！完全不用計算機！","【Cheng P.3-44】兩區共用同電壓 V₀ 與間距 d ⇒ E₁ = E₂ = −a_y V₀/d；D₁ = −a_y εrε₀V₀/d、D₂ = −a_y ε₀V₀/d；上極板 ρs1 = εrε₀V₀/d、ρs2 = ε₀V₀/d。令儲能相等 We1 = We2 ⇒ ½εrε₀(V₀/d)²(xwd) = ½ε₀(V₀/d)²((L−x)wd) ⇒ εrx = L − x ⇒ x = L / (1 + εr)！","【順帶抓包 Ulaby *4.63 勘誤】接地平板上方高度 d、半徑 a 圓柱導線之精確電容為 C' = 2πε₀ / cosh⁻¹(d/a)（遠距近似 2πε₀/ln(2d/a)，原書附錄 E 漏寫分子 2！）。"],"compactSteps":["4.60：並聯 C = π(ε₁+ε₂)l / ln(b/a)；代 ε₀=10⁻⁹/(36π) 得 20/(3 ln 3) pF ≈ 6.07 pF","P.3-44：E₁=E₂=−ayV₀/d；We1=We2 ⇒ εrx = L−x ⇒ x = L/(1+εr)"],"finalAnswer":"4.60: C = π(ε₁+ε₂)l/ln(b/a) = 20/(3 ln3) pF ≈ 6.07 pF ｜ P.3-44: x = L / (1 + εr)","erratum":"⚠️ 勘誤核對：Ulaby 8/e *4.63 Appendix E 漏寫係數 2，正確為 2πε₀/cosh⁻¹(d/a)。","pitfalls":["🟠 警戒：對半切是「並聯」(加起來)；如果是內外層同心雙介質才是「串聯」(倒數相加)！"]}]},{"id":"ch5","title":"考區三：Ch.5 靜磁學（只考章節內 Examples 5-1~5-10 \u0026 Exercises 5-1~5-14 ＝ 13 題精萃）","badge":"Ch.5 僅考課內 Ex/Exc","problems":[{"id":"e-5-force","code":"Ex 5-1 ＋ Exc 5-1 ～ Exc 5-5","title":"勞侖茲磁力、速度選擇器、磁浮導線（⚠️更正 +ŷ 0.49T！）與線圈力矩 (8 mA)","tags":["Ch.5 課內必考","🔴 勘誤更正"],"en":"Ex 5-1: Semicircular closed loop in uniform B=ŷB₀ (net force=0).  Exc 5-1: Electron +x deflected −z ⇒ B?  Exc 5-2: Proton u=2×10⁶, B=2.5T, F=4×10⁻¹³N ⇒ θ?  Exc 5-3: E=x̂E, B=ŷB ⇒ u for F=0?  Exc 5-4: m'=0.2 kg/m, I=4A(+x), lift upward ⇒ B?  Exc 5-5: N=100, 0.5m square, B=0.2T, Tmax=0.04 ⇒ I?","zh":"整合 Ch.5 磁力與力矩全套課內題：半圓閉合迴路淨力、電子偏轉、質子夾角、速度選擇器、導線磁浮與多匝線圈力矩。","origSvg":"","assistSvg":"","babySteps":["【Ex 5-1 半圓閉合迴路】直邊 F₁ = +ẑ 2IrB₀；半圓弧 F₂ = −ẑ 2IrB₀ ⇒ 均勻磁場內任意閉合迴路淨磁力 F₁+F₂ = 0！","【Exc 5-1（電子帶負電！）】−ẑ = (−e)(x̂×B) ⇒ x̂×B = +ẑ ⇒ B 指向 +ŷ。","【Exc 5-2（勿漏補角！）】sinθ = (4×10⁻¹³) / (1.6×10⁻¹⁹·2×10⁶·2.5) = 4/8 = 0.5 ⇒ θ = 30° 或 150°。","【Exc 5-3 速度選擇器】E + u×B = x̂(E−uzB) + ẑ(uxB) = 0 ⇒ ux=0, uz=E/B（uy 任意）⇒ 主解 u = ẑ(E/B)。","【Exc 5-4 磁浮導線（⚠️ 特別更正舊筆記！）】重力向下 −ẑ 1.96 N/m，所以磁力要向上 +ẑ 1.96 N/m。由 Fm' = I(x̂×B) = +ẑ 1.96，因為 x̂ × (+ŷ) = +ẑ，故 B = +ŷ (1.96/4) = +ŷ 0.49 T！（經程式外積 100% 驗證！）","【Exc 5-5 線圈最大力矩（破除網路 0.8 A 錯答！）】A = 0.5² = 0.25 m²；I = Tmax/(NAB) = 0.04 / (100×0.25×0.2) = 0.04 / 5 = 0.008 A = 8 mA！"],"compactSteps":["Ex 5-1: F₁=+ẑ2IrB₀, F₂=−ẑ2IrB₀ (淨力=0) ｜ Exc 5-1: B=+ŷ ｜ Exc 5-2: 30° or 150°","Exc 5-3: u=ẑ(E/B) ｜ Exc 5-4: B = +ŷ 0.49 T ｜ Exc 5-5: I = 0.04/5 = 8 mA"],"finalAnswer":"5-1: +ŷ ｜ 5-2: 30°/150° ｜ 5-3: ẑ(E/B) ｜ 5-4: +ŷ 0.49 T ｜ 5-5: 8 mA","erratum":"⚠️ 核對修正：Exc 5-4 正確方向為 +ŷ 0.49 T（已更正舊檔 −ŷ 筆誤）；Exc 5-5 正確為 8 mA（非網路錯答 0.8 A）。","pitfalls":["🔴 高危：電子 q=−e 要翻號；導線電流 I 已經是正電荷流向，直接用右手比 I×B！"]},{"id":"e-5-bs","code":"Ex 5-2, 5-3 ＋ Exc 5-6 ～ Exc 5-9","title":"畢奧-沙伐定律：半無限導線、圓環反求半徑、正方形中心磁場 (Exc 5-8)","tags":["Ch.5 課內必考","正方形中心超高頻"],"en":"Exc 5-6: Semi-infinite wire z∈[0,∞) ⇒ H in x-y plane.  Exc 5-7: Circular loop I=4A, center H=20 A/m ⇒ radius a for N=1, 10.  Exc 5-8: Square loop l=40 cm, I=5 A CW in x-y plane ⇒ H at center.  Exc 5-9: Rotate I₂ ∥ x-axis ⇒ F₂?","zh":"半無限長直導線磁場、圓環圓心反推半徑、邊長 40cm 順時針正方形迴路中心磁場（高頻必考）、正交導線受力判別。","origSvg":"\u003csvg viewBox=\"0 0 340 165\" width=\"100%\" style=\"max-width:320px;display:block;margin:6px auto;\" xmlns=\"http://www.w3.org/2000/svg\"\u003e\n  \u003crect width=\"340\" height=\"165\" fill=\"#FFFFFF\" rx=\"6\" stroke=\"#E2E8F0\"/\u003e\n  \u003cdefs\u003e\u003cmarker id=\"arrSq\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\"\u003e\u003cpath d=\"M0,1 L8,5 L0,9 z\" fill=\"#047857\"/\u003e\u003c/marker\u003e\u003c/defs\u003e\n  \u003cline x1=\"60\" y1=\"82\" x2=\"280\" y2=\"82\" stroke=\"#CBD5E1\" stroke-width=\"1.2\"/\u003e\n  \u003cline x1=\"170\" y1=\"150\" x2=\"170\" y2=\"14\" stroke=\"#CBD5E1\" stroke-width=\"1.2\"/\u003e\n  \u003crect x=\"110\" y=\"22\" width=\"120\" height=\"120\" fill=\"none\" stroke=\"#047857\" stroke-width=\"2.4\"/\u003e\n  \u003cline x1=\"150\" y1=\"22\" x2=\"188\" y2=\"22\" stroke=\"#047857\" stroke-width=\"2.4\" marker-end=\"url(#arrSq)\"/\u003e\n  \u003cline x1=\"230\" y1=\"62\" x2=\"230\" y2=\"100\" stroke=\"#047857\" stroke-width=\"2.4\" marker-end=\"url(#arrSq)\"/\u003e\n  \u003cline x1=\"190\" y1=\"142\" x2=\"152\" y2=\"142\" stroke=\"#047857\" stroke-width=\"2.4\" marker-end=\"url(#arrSq)\"/\u003e\n  \u003cline x1=\"110\" y1=\"102\" x2=\"110\" y2=\"64\" stroke=\"#047857\" stroke-width=\"2.4\" marker-end=\"url(#arrSq)\"/\u003e\n  \u003ccircle cx=\"170\" cy=\"82\" r=\"4\" fill=\"#1E293B\"/\u003e\n  \u003ctext x=\"242\" y=\"86\" font-size=\"11\" font-weight=\"700\"\u003eI = 5A (順時針)\u003c/text\u003e\n  \u003ctext x=\"170\" y=\"160\" text-anchor=\"middle\" font-size=\"11\" fill=\"#475569\"\u003eExc 5-8 正方形迴路 (邊長 l = 40 cm)\u003c/text\u003e\n\u003c/svg\u003e","assistSvg":"","babySteps":["【Ex 5-2 \u0026 Exc 5-6 半無限導線】有限導線通式 H = φ̂[I/(4πr)](sinθ₂−sinθ₁)。半無限從 0 到 ∞ 對應 θ₁=0°, θ₂=90° ⇒ H = φ̂ I/(4πr)（剛好是無限長 I/(2πr) 的一半！）。","【Ex 5-3 \u0026 Exc 5-7 圓環】軸上 H = ẑ NIa²/[2(a²+z²)^(3/2)]；圓心 z=0 得 H = NI/(2a) ⇒ a = NI/(2H)。N=1 得 4/40 = 0.1 m (10cm)；N=10 得 1.0 m。","【Exc 5-8 正方形中心磁場（⚠️ 破除 22.5 A/m 錯答！）】每邊長 l = 0.4 m，中心到單邊垂直距離 r = l/2 = 0.2 m，張角 ±45°。單邊貢獻 H₁ = [I/(4πr)](sin45°−sin(−45°)) = [5/(4π·0.2)]·√2 = 25√2/(4π)。四邊順時針方向全部射入紙面 (−ẑ)，乘以 4 得 H = −ẑ (25√2 / π) A/m ≈ −ẑ 11.25 A/m！","【Exc 5-9】導線旋轉後平行於磁場 B₁（皆沿 x 軸），外積 x̂×(−x̂) = 0 ⇒ F₂ = 0！"],"compactSteps":["Exc 5-6: H = φ̂ I/(4πr) ｜ Exc 5-7: a = NI/(2H) ⇒ 0.1 m (N=1), 1.0 m (N=10)","Exc 5-8: H = 4·(−ẑ)[I/(4π·l/2)]√2 = −ẑ 25√2/π ≈ −ẑ 11.25 A/m ｜ Exc 5-9: F₂ = 0"],"finalAnswer":"5-6: φ̂ I/(4πr) ｜ 5-7: 0.1m / 1.0m ｜ 5-8: −ẑ 25√2/π (≈−11.25 A/m) ｜ 5-9: 0","erratum":"⚠️ 網路錯答抓包：Exc 5-8 正確為 −ẑ 25√2/π ≈ −11.25 A/m（常有人漏除 r=l/2 或多乘 2 算成 22.5）。","pitfalls":["🟠 警戒：Exc 5-8 順時針看清楚右手拇指指向 −ẑ（射入紙面），漏掉負號會扣分！"]},{"id":"e-5-ampere-ind","code":"Ex 5-4~5-10 ＋ Exc 5-10 ~ Exc 5-14","title":"安培定律、超導鈮線 (30A)、磁邊界折射、長螺線管端點=½、同軸電感與互感","tags":["Ch.5 課內必考","8/e 完整對齊"],"en":"Ex 5-4/5-5/5-6: Solid wire, Toroid, Current sheet. Exc 5-10: Coaxial outer H=0. Exc 5-11: Nb superconductor d=0.1mm, Bmax=0.12T ⇒ Imax. Exc 5-12: Spin moment \u0026 Fe magnetization. Exc 5-13: H₂=3x̂+2ẑ, μr1=2, μr2=8 ⇒ θ₁. Exc 5-14: Long solenoid end-point B. Ex 5-8/5-9/5-10: Coax L', Mutual M₁₂, Magnetic energy Wm.","zh":"整合安培環路定律全部經典幾何、同軸屏蔽、超導鈮線臨界電流、自旋磁矩、磁邊界折射、長螺線管端點、電感與磁能。","origSvg":"","assistSvg":"","babySteps":["【安培四大幾何（背完直接送分）】\n• 實心導線 (Ex 5-4)：r≤a 為 φ̂Ir/(2πa²)，r≥a 為 φ̂I/(2πr)。\n• 環形螺線圈 Toroid (Ex 5-5)：內部 a\u003cr\u003cb 為 φ̂ NI/(2πr)，內空與外部皆為 0。\n• 無限電流片 (Ex 5-6)：H = ½(Js × n̂)（與距離無關！）。\n• 同軸電纜外部 (Exc 5-10)：淨包圍電流 Ienc = (+I)+(−I) = 0 ⇒ H = 0（完美磁屏蔽）。","【Exc 5-11 超導鈮線（⚠️ 直徑必除 2！）】直徑 0.1 mm ⇒ 半徑 a = 0.05 mm = 5×10⁻⁵ m！表面 Bmax = μ₀Imax/(2πa) ⇒ Imax = 2π(5×10⁻⁵)(0.12) / (4π×10⁻⁷) = (5×10⁻⁵×0.12) / (2×10⁻⁷) = 30 A！（2π 跟 4π 秒約剩 2，不用計算機！）。","【Exc 5-12 鐵磁自旋】波耳磁元 ms = eℏ/(2me) ≈ 9.32×10⁻²⁴ A·m²；磁化強度 M = N·ms = (8.5×10²⁸)(9.32×10⁻²⁴) ≈ 7.92×10⁵ A/m。","【Exc 5-13 磁邊界折射】切向 H 連續 H₁x = 3；法向 B 連續 μ₁H₁z = μ₂H₂z ⇒ H₁z = (8/2)(2) = 8 A/m ⇒ θ₁ = tan⁻¹(3/8) ≈ 20.6°（純手算寫 tan⁻¹(3/8)！）。","【Exc 5-14 長螺線管端點】由 Eq. (5.89) B = ẑ(μnI/2)(sinθ₂−sinθ₁)：中點 (−90°→90°) 得 μnI；端點 (0°→90°) 得 ½μnI（剛好是中點的一半！）。","【Ex 5-8/5-9/5-10 電感與磁能】同軸外電感 L' = (μ/2π)ln(b/a)（驗算 L'C' = με ✔！）；直線與矩形迴路互感 M₁₂ = Φ₂₁/I₁ = (μ₀b/2π)ln[(a+w)/a]；磁能 Wm = ½LI² = ½∫μH² dv。"],"compactSteps":["Exc 5-10: H=0 (Ienc=0) ｜ Exc 5-11: a=5×10⁻⁵m ⇒ Imax = 30 A ｜ Exc 5-12: ms=9.3×10⁻²⁴, M=7.9×10⁵ A/m","Exc 5-13: H₁=3x̂+8ẑ ⇒ θ₁=tan⁻¹(3/8)≈20.6° ｜ Exc 5-14: Bend = ½μnI (中點一半)","Ex 5-8: L'=(μ/2π)ln(b/a) (L'C'=με) ｜ Ex 5-9: M₁₂=N₂Φ₂₁/I₁ ｜ Ex 5-10: Wm=½LI²"],"finalAnswer":"5-10: 0 ｜ 5-11: 30 A ｜ 5-13: tan⁻¹(3/8) ｜ 5-14: ½μnI ｜ L'=(μ/2π)ln(b/a)","erratum":"⚠️ 8/e 題號核對：超導鈮線在 8/e 為 Exc 5-11（部分舊版寫 5-10），本講義已 100% 對齊 Ulaby 8/e 與四份新檔！","pitfalls":["🔴 高危：Exc 5-11 給的是「直徑 0.1 mm」，沒除以 2 會算出錯的 60 A！"]}]}],"vocab45":[],"sentences14":[],"quiz":[{"id":"eq1","level":"HW#4 陷阱 (3.56c)","q":"向量場 C = (sinφ/r²)r̂ + (cosφ/r²)φ̂ 屬於下列哪一種場？","opts":["僅無源場 (Solenoidal)","僅保守場 (Conservative)","兩者皆是 (Both)","兩者皆非 (Neither)"],"ans":3,"exp":"圓柱座標散度 = −2sinφ/r³ ≠ 0、旋度 = −2cosφ/r³ ẑ ≠ 0，兩項同號相加並不抵消，故為 Neither！"},{"id":"eq2","level":"Ch.3 勘誤題 (3.9*)","q":"由直線 x=1, z=−2 上任一點 P(1, y, −2) 指向原點 O(0,0,0) 之位移向量為？","opts":["−x̂ − yŷ − 2ẑ","−x̂ − yŷ + 2ẑ","+x̂ + yŷ − 2ẑ","+x̂ − yŷ + 2ẑ"],"ans":1,"exp":"終點減起點 O − P = (0−1, 0−y, 0−(−2)) = −x̂ − yŷ + 2ẑ（原書附錄 E 誤印 −2ẑ）。"},{"id":"eq3","level":"HW#4 經典 (P.2-32)","q":"在球殼區間 1 ≤ R ≤ 2 驗證散度定理時，內球殼 R=1 的面積微元法向量方向應指向何方？","opts":["+a_R（向外）","−a_R（指向圓心）","+a_θ","+a_φ"],"ans":1,"exp":"封閉曲面的法向量永遠指向「體積外部」，對空心球殼而言內殼 R=1 的外部即圓心方向 −a_R！"},{"id":"eq4","level":"Ch.4 必考觀念 (Exc 4-11)","q":"半徑為 a、均勻面電荷密度 ρs 之薄球殼，在正球心 (R=0) 處的電場 E 與電位 V 分別為何？","opts":["E=0, V=0","E=0, V=ρsa/ε₀","E=ρs/ε₀, V=0","E=ρs/(2ε₀), V=ρsa/(2ε₀)"],"ans":1,"exp":"球殼內部高斯包圍電荷為 0 故 E=0，但電位由無窮遠積分至球面保持等位常數 V = ρsa/ε₀ ≠ 0！"},{"id":"eq5","level":"HW#5 純手算 (4.48*)","q":"介面 z=0 帶 ρs=3.54×10⁻¹¹ C/m²，ε₁=2ε₀, ε₂=18ε₀，已知 E₂z=2 V/m，純手算 E₁z 為何？","opts":["16 V/m","18 V/m","20 V/m","40 V/m"],"ans":2,"exp":"2E₁z = 18(2) + 35.4/8.85 = 36 + 4 = 40 ⇒ E₁z = 20 V/m。"},{"id":"eq6","level":"HW#5 純手算 (4.60)","q":"對半填 ε₁ 與 ε₂ 之雙介質同軸電容器，其等效結構與總電容公式為何？","opts":["串聯，C = 2πε₁ε₂l/[(ε₁+ε₂)ln(b/a)]","並聯，C = π(ε₁+ε₂)l / ln(b/a)","並聯，C = 2π(ε₁+ε₂)l / ln(b/a)","串聯，C = π(ε₁+ε₂)l / ln(b/a)"],"ans":1,"exp":"電場平行介面、兩半共享同一電壓，屬並聯結構，每半圓佔角 π 故 C = π(ε₁+ε₂)l / ln(b/a)。"},{"id":"eq7","level":"Ch.5 勘誤更正 (Exc 5-4)","q":"水平導線沿 +x 載流 4A，單位長度質量 0.2 kg/m，欲以磁場垂直向上 (+z) 磁浮抵抗重力，最小磁場 B 為何？","opts":["−ŷ 0.49 T","+ŷ 0.49 T","+ẑ 0.49 T","−x̂ 0.49 T"],"ans":1,"exp":"Fm' = I(x̂×B) = +ẑ 1.96 ⇒ 因 x̂×(+ŷ)=+ẑ，故 B = +ŷ (1.96/4) = +ŷ 0.49 T！"},{"id":"eq8","level":"Ch.5 防雷 (Exc 5-5)","q":"100 匝、邊長 0.5m 方形線圈置於 0.2T 磁場中，最大力矩 4×10⁻² N·m，線圈電流 I 為何？","opts":["8 mA","80 mA","0.8 A","8 A"],"ans":0,"exp":"I = Tmax/(NAB) = 0.04 / (100 × 0.25 × 0.2) = 0.04/5 = 0.008 A = 8 mA。"},{"id":"eq9","level":"Ch.5 超高頻 (Exc 5-8)","q":"邊長 40cm 正方形迴路於 xy 平面載順時針 5A 電流，正中心磁場強度 H 約為何？","opts":["+ẑ 11.25 A/m","−ẑ 11.25 A/m","−ẑ 22.5 A/m","−ẑ 5.63 A/m"],"ans":1,"exp":"順時針由右手定則朝 −ẑ，H = −ẑ 4·[I/(4π·l/2)]√2 = −ẑ 25√2/π ≈ −ẑ 11.25 A/m。"},{"id":"eq10","level":"Ch.5 防雷 (Exc 5-11 \u0026 5-14)","q":"直徑 0.1mm 超導鈮線 (Bmax=0.12T) 最大電流 Imax，以及極長螺線管端點磁場與中點比值分別為何？","opts":["60 A 與 1/2","30 A 與 1/2","30 A 與 1/4","60 A 與 1"],"ans":1,"exp":"直徑除 2 得半徑 a=5×10⁻⁵ m ⇒ Imax = 2πaB/μ₀ = 30 A；長螺線管端點磁場為 ½μnI，剛好是中點的一半！"}],"flashcards":[{"cat":"核心公式","front":"Ch.3 三座標微元與兩大定理","back":"圓柱 dv=r dr dφ dz，(∇×A)z=(1/r)[∂r(rAφ)−∂φAr]；球 dv=R²sinθ dR dθ dφ，(∇×A)R=(1/Rsinθ)[∂θ(Aφsinθ)−∂φAθ]；散度 ∮D·ds=∫(∇·D)dv；史托克 ∮A·dl=∫(∇×A)·ds；Solenoidal⇔∇·=0；Conservative⇔∇×=0"},{"cat":"核心公式","front":"Ch.4 靜電場、邊界與電容","back":"E=(1/4πε₀)∫dqR/R³；V=(1/4πε₀)∫dq/R；偶極子 V=pcosθ/(4πε₀R²)；∮D·ds=Qenc；切 E 連續、法 D 跳 ρs；Ccoax=2πεL/ln(b/a)；we=½εE²；接定電壓受力 Fe=+dWe/dx"},{"cat":"核心公式","front":"Ch.5 靜磁場、邊界與電感","back":"Fm=qu×B=Il×B，Tmax=NIAB；直導線 H=φ̂[I/(4πr)](sinα₂−sinα₁)；圓環軸 H=ẑIa²/[2(a²+z²)^(3/2)]；∮H·dl=Ienc；電流面 H=½Js×n̂；法 B 連續、切 H 連續(Js=0)；長螺線管中點 μnI、端點 ½μnI；L'=(μ/2π)ln(b/a)；L'C'=με"},{"cat":"核心公式","front":"純手算神級約分常數＆4大積分","back":"ε₀ = 8.85×10⁻¹² ≈ 10⁻⁹/(36π)（見 35.4 除 8.85 秒得 4！見 π 用 1/(36π) 秒約 π！）；1/(4πε₀)≈9×10⁹；μ₀=4π×10⁻⁷；∫dz/(r²+z²)^(3/2)=z/(r²√(r²+z²))；∫dz/√(b²+z²)=ln(z+√(b²+z²))；∫₀²π cos²φ dφ=π"},{"cat":"勘誤防雷","front":"⚠️ Ulaby 3.9* (原書 App. E) 常見錯誤：課本附錄 E 錯印成 −ẑ2","back":"✅ 正確核對：由 P(1,y,−2) 指向原點 O(0,0,0)：O−P = −x̂ − ŷy + ẑ2（負負得正是 +ẑ2！）"},{"cat":"勘誤防雷","front":"⚠️ Ulaby Ex 4-13 (p.202) 常見錯誤：8/e 原書排版斷行錯置","back":"✅ 正確核對：原意為 E₁ = x̂E₁x + ŷE₁y + ẑE₁z，無電荷介面得 E₂z=(ε₁/ε₂)E₁z、tanθ₁/tanθ₂ = ε₁/ε₂。"},{"cat":"勘誤防雷","front":"⚠️ Ulaby *4.63 (原書 App. E) 常見錯誤：附錄 E 漏係數 2 印成 πε₀/ln[(2d/a)−1]","back":"✅ 正確核對：精確鏡像解 C' = 2πε₀ / cosh⁻¹(d/a)（軸心近似為 2πε₀ / ln[(2d/a)−1]，分子必有 2！）。"},{"cat":"勘誤防雷","front":"⚠️ Exc 5-4 磁浮方向更正 常見錯誤：舊筆記曾筆誤寫 −ŷ 0.49 T","back":"✅ 正確核對：電流 +x̂、向上抗重力 +ẑ：由 x̂ × (+ŷ) = +ẑ，經程式外積驗算正確為 B = +ŷ 0.49 T！"},{"cat":"勘誤防雷","front":"⚠️ Exc 5-5 / 5-8 / 5-11 網路錯答 常見錯誤：網路常誤寫 0.8 A / 22.5 A/m / 60 A","back":"✅ 正確核對：經獨立驗算與 4 份新檔雙重確認：Exc 5-5 = 8 mA、Exc 5-8 = −ẑ 25√2/π ≈ −11.25 A/m、Exc 5-11 = 30 A！"},{"cat":"Ch.3 Problems+HW#4","front":"Ulaby 3.1*, 3.3*, 3.9*(勘誤)：向量代數精選三連發：單位向量、外積面積與 3.9* 附錄勘誤\n3.1* 求兩點間單位向量；3.3* 求空間三頂點構成之三角形面積；3.9* 求直線 x=1, z=−2 上任一點指向原點之單位向量。","back":"🎯 答案：3.1*: (x̂+3ẑ)/√10 ｜ 3.3*: 36 ｜ 3.9*: (−x̂−yŷ+2ẑ)/√(5+y²)\n📝 骨架：3.1*：A = x̂+3ẑ ⇒ â = (x̂+3ẑ)/√10"},{"cat":"Ch.3 Problems+HW#4","front":"HW#4 Ulaby 3.42* (=8/e 3.43*)：球座標純量場沿徑向 R̂ 之方向導數\n針對球座標純量場 U=(1/R)sin²θ，求其沿徑向 R̂ 之方向導數並計算於點 P(5, π/4, π/2) 之值。","back":"🎯 答案：dU/dl = −(1/R²)sin²θ ； 於 P 點為 −1/50 (−0.02)\n📝 骨架：dU/dl = ∇U·R̂ = ∂U/∂R = −(1/R²)sin²θ"},{"cat":"Ch.3 Problems+HW#4","front":"HW#4 Ulaby 3.55 (=8/e 3.57)：第二象限四分之一圓路徑驗證史托克定理 (Fig. P3.55)\n對向量場 B=r̂cosφ+φ̂sinφ 沿圖 P3.55 第二象限四分之一圓(r=3)逆時針驗證史托克定理：(a) 計算環路積分；(b) 計算旋度面積分。","back":"🎯 答案：∮ B·dl = ∫(∇×B)·ds = 6（兩邊相等，驗證成立）\n📝 骨架：(a) L₁: 0；Arc: ∫_{π/2}^π 3sinφ dφ = +3；L₃: ∫₃⁰ (−1)dr = +3 ⇒ ∮ B·dl = 6"},{"cat":"Ch.3 Problems+HW#4","front":"HW#4 Ulaby 3.56 (=8/e 3.58)：Solenoidal (無源 ∇·=0) 與 Conservative (保守 ∇×=0) 四型判別\n計算散度與旋度，判別上述四組向量場為無源場、保守場、兩者皆是或皆非。","back":"🎯 答案：(a) Solenoidal ｜ (b) Conservative ｜ (c) Neither ｜ (d) Conservative\n📝 骨架：(a) ∇·=0, ∇×=−2yẑ ⇒ Solenoidal only ｜ (b) ∇·≠0, ∇×=0 ⇒ Conservative only"},{"cat":"Ch.3 Problems+HW#4","front":"HW#4 Cheng P.2-32 \u0026 Ulaby 3.50*：球殼散度定理驗證（⚠️內球殼外法線指向圓心 −aR！）\n針對球座標向量場 D = a_R(cos²φ)/R³，在球殼區間 1 ≤ R ≤ 2 驗證散度定理。","back":"🎯 答案：∮ D·ds = ∫(∇·D)dv = −π（兩邊相等，驗證成立）\n📝 骨架：LHS：外球 R=2 (+aR) 得 +π；內球 R=1 (−aR) 得 −2π ⇒ ∮ = −π"},{"cat":"Ch.3 Problems+HW#4","front":"HW#4 Cheng P.2-36 \u0026 P.2-39：半球面史托克定理 (P.2-36) ＋ 無旋無源係數與純量位反求 (P.2-39)\nP.2-36 在半徑 b 上半球面驗證 A=a_φ sin(φ/2) 之史托克定理；P.2-39 求使 F 保守且無源之常數 c₁～c₄ 並求純量位 V（滿足 F=−∇V）。","back":"🎯 答案：P.2-36: 4b = 4b ✔ ｜ P.2-39: c₁=1, c₂=0, c₃=−3, c₄=−1；V = −½x² − xz + 3yz + ½z² + C₀\n📝 骨架：P.2-36：LHS = ∫₀²π b sin(φ/2)dφ = 4b；RHS = ∫₀²π∫₀^{π/2} b cosθ sin(φ/2)dθdφ = 4b ✔"},{"cat":"Ch.4 HW#5+課內必考","front":"HW#5 Ulaby 4.16 \u0026 4.34*：有限長線電荷之電場 E (4.16) 與電位 V (4.34*)（梯度交叉互驗！）\n4.16 求均勻有限長線電荷 z∈[−L/2, L/2] 在 xy 平面電場 E 並驗 L→∞ 極限；4.34* 求距線徑向距離 b 處之電位 V(b)。","back":"🎯 答案：4.16: E = r̂ ρlL / [2πε₀r√(4r²+L²)] ｜ 4.34*: V(b) = (ρl/2πε₀) ln[(l+√(l²+4b²))/(2b)]\n📝 骨架：4.16：奇函數消 ẑ ⇒ E = r̂ ρlL / [2πε₀r√(4r²+L²)]；L→∞ 得 r̂ ρl/(2πε₀r)"},{"cat":"Ch.4 HW#5+課內必考","front":"HW#5 Ulaby 4.24 ＋ 課內核心 Ex/Exc：同心雙球殼高斯定律 (4.24) ＋ 課內高頻靜電速查群 (Ex 4-1~4-17)\n4.24 求同心雙球殼三區電場 E；並整合課本 Ch.4 高頻課內例題與隨堂練習（偶極子、導體球殼球心電位、滑動介電板定電壓受力、鏡像法）。","back":"🎯 答案：4.24: 0 / R̂Q₁/(4πε₀R²) / R̂(Q₁+Q₂)/(4πε₀R²) ； 記牢薄球殼中心 V≠0 與定電壓 Fe=+dWe/dx！\n📝 骨架：4.24：R\u003ca: 0 ｜ a\u003cR\u003cb: R̂Q₁/(4πε₀R²) ｜ R\u003eb: R̂(Q₁+Q₂)/(4πε₀R²)"},{"cat":"Ch.4 HW#5+課內必考","front":"HW#5 Ulaby 4.48* (+ Ex 4-13 勘誤)：含自由面電荷之雙介電質邊界條件（純手算 35.4/8.85 = 4！）\nz=0 介面帶有面電荷 ρs=3.54×10⁻¹¹ C/m²，上方 ε₁=2ε₀、下方 ε₂=18ε₀。已知 E₂=3x̂−2ŷ+2ẑ，求 E₁ 與 E₂ 與法線夾角 θ₂。","back":"🎯 答案：E₁ = 3x̂ − 2ŷ + 20ẑ (V/m) ； θ₂ = cos⁻¹(2/√17)\n📝 骨架：切向：E₁x=3, E₁y=−2；法向：2E₁z = 18(2) + 35.4/8.85 = 36+4 = 40 ⇒ E₁z = 20"},{"cat":"Ch.4 HW#5+課內必考","front":"HW#5 Ulaby 4.60, Cheng P.3-33, P.3-44 (+ *4.63 勘誤)：雙介質對切同軸電容 (4.60/P.3-33) ＋ 部分填充儲能 (P.3-44)\n4.60/P.3-33 推導並計算對半填兩種介電質之同軸電容；P.3-44 求部分填充平行板之場量、面電荷密度及兩區儲能相等時之插入長度 x。","back":"🎯 答案：4.60: C = π(ε₁+ε₂)l/ln(b/a) = 20/(3 ln3) pF ≈ 6.07 pF ｜ P.3-44: x = L / (1 + εr)\n📝 骨架：4.60：並聯 C = π(ε₁+ε₂)l / ln(b/a)；代 ε₀=10⁻⁹/(36π) 得 20/(3 ln 3) pF ≈ 6.07 pF"},{"cat":"Ch.5 僅考課內 Ex/Exc","front":"Ex 5-1 ＋ Exc 5-1 ～ Exc 5-5：勞侖茲磁力、速度選擇器、磁浮導線（⚠️更正 +ŷ 0.49T！）與線圈力矩 (8 mA)\n整合 Ch.5 磁力與力矩全套課內題：半圓閉合迴路淨力、電子偏轉、質子夾角、速度選擇器、導線磁浮與多匝線圈力矩。","back":"🎯 答案：5-1: +ŷ ｜ 5-2: 30°/150° ｜ 5-3: ẑ(E/B) ｜ 5-4: +ŷ 0.49 T ｜ 5-5: 8 mA\n📝 骨架：Ex 5-1: F₁=+ẑ2IrB₀, F₂=−ẑ2IrB₀ (淨力=0) ｜ Exc 5-1: B=+ŷ ｜ Exc 5-2: 30° or 150°"},{"cat":"Ch.5 僅考課內 Ex/Exc","front":"Ex 5-2, 5-3 ＋ Exc 5-6 ～ Exc 5-9：畢奧-沙伐定律：半無限導線、圓環反求半徑、正方形中心磁場 (Exc 5-8)\n半無限長直導線磁場、圓環圓心反推半徑、邊長 40cm 順時針正方形迴路中心磁場（高頻必考）、正交導線受力判別。","back":"🎯 答案：5-6: φ̂ I/(4πr) ｜ 5-7: 0.1m / 1.0m ｜ 5-8: −ẑ 25√2/π (≈−11.25 A/m) ｜ 5-9: 0\n📝 骨架：Exc 5-6: H = φ̂ I/(4πr) ｜ Exc 5-7: a = NI/(2H) ⇒ 0.1 m (N=1), 1.0 m (N=10)"},{"cat":"Ch.5 僅考課內 Ex/Exc","front":"Ex 5-4~5-10 ＋ Exc 5-10 ~ Exc 5-14：安培定律、超導鈮線 (30A)、磁邊界折射、長螺線管端點=½、同軸電感與互感\n整合安培環路定律全部經典幾何、同軸屏蔽、超導鈮線臨界電流、自旋磁矩、磁邊界折射、長螺線管端點、電感與磁能。","back":"🎯 答案：5-10: 0 ｜ 5-11: 30 A ｜ 5-13: tan⁻¹(3/8) ｜ 5-14: ½μnI ｜ L'=(μ/2π)ln(b/a)\n📝 骨架：Exc 5-10: H=0 (Ienc=0) ｜ Exc 5-11: a=5×10⁻⁵m ⇒ Imax = 30 A ｜ Exc 5-12: ms=9.3×10⁻²⁴, M=7.9×10⁵ A/m"}]};
+const STORE_KEY = 'ee_study_v1_' + DATA.id;
+const MAX_IMPORT_BYTES = 262144;
+
+function el(tag, cls, txt) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (txt !== undefined) n.textContent = txt;
+  return n;
+}
+
+// Safe storage with memory fallback
+let memFallback = null;
+function loadState() {
+  const def = { schemaVersion: 1, topic: DATA.id, mastery: {}, notes: {}, mistakes: [] };
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return memFallback || def;
+    const parsed = JSON.parse(raw);
+    return sanitizeImport(parsed, def);
+  } catch (_) {
+    return memFallback || def;
+  }
+}
+function saveState(st) {
+  memFallback = st;
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(st)); } catch (_) {}
+  updateProgressSummary();
+}
+function sanitizeImport(obj, base) {
+  if (!obj || typeof obj !== 'object') return base;
+  const out = { schemaVersion: 1, topic: DATA.id, mastery: { ...base.mastery }, notes: { ...base.notes }, mistakes: Array.isArray(base.mistakes) ? [...base.mistakes] : [] };
+  const bad = new Set(['__proto__', 'constructor', 'prototype']);
+  if (obj.mastery && typeof obj.mastery === 'object') {
+    for (const k of Object.keys(obj.mastery)) {
+      if (!bad.has(k) && ['good', 'mid', 'bad'].includes(obj.mastery[k])) out.mastery[k] = obj.mastery[k];
+    }
+  }
+  if (obj.notes && typeof obj.notes === 'object') {
+    for (const k of Object.keys(obj.notes)) {
+      if (!bad.has(k) && typeof obj.notes[k] === 'string') out.notes[k] = obj.notes[k].slice(0, 4000);
+    }
+  }
+  if (Array.isArray(obj.mistakes)) {
+    const set = new Set(out.mistakes);
+    obj.mistakes.forEach((m) => { if (typeof m === 'string' && !bad.has(m)) set.add(m); });
+    out.mistakes = Array.from(set);
+  }
+  return out;
+}
+
+let state = loadState();
+let viewMode = 'full'; // 'full' | 'compact'
+let activeChapter = 'all';
+let activeMasteryFilter = 'all';
+let activeNoteSlot = 'general';
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(showToast._tid);
+  showToast._tid = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+function copyText(txt, okMsg) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => showToast(okMsg)).catch(() => fallbackCopy(txt, okMsg));
+  } else fallbackCopy(txt, okMsg);
+}
+function fallbackCopy(txt, okMsg) {
+  const ta = document.createElement('textarea');
+  ta.value = txt; document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); showToast(okMsg); } catch (_) { showToast('請手動複製內容'); }
+  document.body.removeChild(ta);
+}
+function downloadFile(name, content, mime) {
+  try {
+    const blob = new Blob([content], { type: mime });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    showToast('已匯出 ' + name);
+  } catch (_) {
+    copyText(content, '下載受限，已改為複製到剪貼簿');
+  }
+}
+
+function updateProgressSummary() {
+  const allProbs = DATA.chapters.flatMap((c) => c.problems);
+  const done = allProbs.filter((p) => state.mastery[p.id] === 'good').length;
+  const bad = state.mistakes.length;
+  document.getElementById('progSummary').textContent = '熟悉 ' + done + '/' + allProbs.length + ' 題 ｜ 錯題本 ' + bad + ' 題';
+}
+
+// Safely attach static trusted SVG strings generated at build time (never user input)
+function mountStaticSvg(container, svgMarkup) {
+  if (!svgMarkup) return;
+  const parser = new DOMParser();
+  const doc = parser.parseFromString('<div xmlns="http://www.w3.org/1999/xhtml">' + svgMarkup + '</div>', 'text/html');
+  Array.from(doc.body.firstChild.childNodes).forEach((n) => container.appendChild(document.importNode(n, true)));
+}
+
+function renderBank() {
+  const root = document.getElementById('tab-bank');
+  root.textContent = '';
+
+  // Collapsible 90s cheat sheet + errata
+  const det = document.createElement('details');
+  det.className = 'info-banner';
+  const sum = document.createElement('summary');
+  sum.textContent = '📌 展開 90 秒核心公式總覽 ＋ 考場策略 ＋ 勘誤總表（共 ' + DATA.errataSummary.length + ' 處核對）';
+  det.appendChild(sum);
+  DATA.cheatSheet90s.forEach((c) => {
+    const d = el('div', '', '');
+    d.style.marginTop = '6px';
+    d.appendChild(el('strong', '', c.title + '：'));
+    d.appendChild(el('span', 'mono', c.formula));
+    det.appendChild(d);
+  });
+  DATA.errataSummary.forEach((e) => {
+    det.appendChild(el('div', 'err-banner', '⚠️ ' + e.id + '：' + e.right));
+  });
+  root.appendChild(det);
+
+  // Filters
+  const fBar = el('div', 'filter-bar');
+  const chOpts = [{ id: 'all', label: '全部章節' }, ...DATA.chapters.map((c) => ({ id: c.id, label: c.badge }))];
+  chOpts.forEach((o) => {
+    const b = el('button', 'chip' + (activeChapter === o.id ? ' active' : ''), o.label);
+    b.type = 'button';
+    b.addEventListener('click', () => { activeChapter = o.id; renderBank(); });
+    fBar.appendChild(b);
+  });
+  [
+    ['all', '全部狀態'], ['bad', '🔥 必錯'], ['mid', '🤔 模糊'], ['good', '✅ 熟悉']
+  ].forEach(([k, lbl]) => {
+    const b = el('button', 'chip' + (activeMasteryFilter === k ? ' active' : ''), lbl);
+    b.type = 'button';
+    b.addEventListener('click', () => { activeMasteryFilter = k; renderBank(); });
+    fBar.appendChild(b);
+  });
+  root.appendChild(fBar);
+
+  // Problems
+  DATA.chapters.forEach((ch) => {
+    if (activeChapter !== 'all' && activeChapter !== ch.id) return;
+    ch.problems.forEach((p) => {
+      const m = state.mastery[p.id] || '';
+      if (activeMasteryFilter !== 'all' && m !== activeMasteryFilter) return;
+
+      const card = el('article', 'prob-card');
+      const head = el('div', 'prob-head');
+      head.appendChild(el('h2', 'prob-title', p.code + '｜' + p.title));
+      const meta = el('div', 'prob-meta');
+      p.tags.forEach((tg) => meta.appendChild(el('span', 'tag-pill', tg)));
+      head.appendChild(meta);
+      card.appendChild(head);
+
+      // Pure original section (Rule 6)
+      const orig = el('div', 'orig-sec');
+      orig.appendChild(el('div', 'sec-tag', '📌 原題與純淨原圖（100% 原樣保留・零提前解題提示）'));
+      orig.appendChild(el('div', 'orig-en', p.en));
+      orig.appendChild(el('div', 'orig-zh', '【中文對照】' + p.zh));
+      if (p.origSvg) {
+        const sh = el('div', 'svg-holder');
+        mountStaticSvg(sh, p.origSvg);
+        orig.appendChild(sh);
+      }
+      card.appendChild(orig);
+
+      // Action bar
+      const acts = el('div', 'prob-actions');
+      const toggleSol = el('button', 'btn-sm active', '展開詳解 ▼');
+      toggleSol.type = 'button'; toggleSol.setAttribute('aria-expanded', 'false');
+
+      const mGroup = el('div', 'mastery-group');
+      [['good', '✅ 熟悉'], ['mid', '🤔 模糊'], ['bad', '🔥 必錯']].forEach(([val, lbl]) => {
+        const mb = el('button', 'm-btn' + (m === val ? ' sel-' + val : ''), lbl);
+        mb.type = 'button';
+        mb.addEventListener('click', () => {
+          state.mastery[p.id] = val;
+          if (val === 'bad' && !state.mistakes.includes(p.id)) state.mistakes.push(p.id);
+          if (val === 'good') state.mistakes = state.mistakes.filter((x) => x !== p.id);
+          saveState(state); renderBank();
+        });
+        mGroup.appendChild(mb);
+      });
+      const nBtn = el('button', 'm-btn', state.notes[p.id] ? '📝 有筆記' : '📝 記筆記');
+      nBtn.type = 'button';
+      nBtn.addEventListener('click', () => openNoteSlot(p.id, p.code + ' 筆記'));
+      mGroup.appendChild(nBtn);
+
+      acts.appendChild(toggleSol); acts.appendChild(mGroup);
+      card.appendChild(acts);
+
+      // Collapsible Solution Panel
+      const sol = el('div', 'sol-panel');
+      sol.hidden = true;
+      toggleSol.addEventListener('click', () => {
+        sol.hidden = !sol.hidden;
+        toggleSol.setAttribute('aria-expanded', String(!sol.hidden));
+        toggleSol.textContent = sol.hidden ? '展開詳解 ▼' : '收合詳解 ▲';
+      });
+
+      sol.appendChild(el('div', 'sec-tag', viewMode === 'full' ? '📘 保母級零跳步詳解' : '⚡ 考場滿分精簡骨架'));
+      const ol = el('ol', 'step-ol');
+      (viewMode === 'full' ? p.babySteps : p.compactSteps).forEach((st) => ol.appendChild(el('li', '', st)));
+      sol.appendChild(ol);
+
+      if (p.assistSvg) {
+        const aw = el('div', 'assist-wrap');
+        aw.appendChild(el('div', 'sec-tag', '🔎 【解題輔助標註圖】（與原題附圖完全分離）'));
+        mountStaticSvg(aw, p.assistSvg);
+        sol.appendChild(aw);
+      }
+
+      const ans = el('div', 'ans-red maskable', '🎯 標準答案：' + p.finalAnswer);
+      ans.title = '考前遮蔽模式下點擊揭曉';
+      ans.addEventListener('click', () => ans.classList.toggle('peeked'));
+      sol.appendChild(ans);
+
+      if (p.erratum) sol.appendChild(el('div', 'err-banner', p.erratum));
+      (p.pitfalls || []).forEach((pf) => sol.appendChild(el('div', 'pit-banner', pf)));
+
+      card.appendChild(sol);
+      root.appendChild(card);
+    });
+  });
+
+  // Control Systems Vocab & 14 Sentences Section
+  if (DATA.vocab45.length) {
+    const vDet = document.createElement('details');
+    vDet.className = 'info-banner';
+    const vSum = document.createElement('summary');
+    vSum.textContent = '🔤 考區四：英翻中必背 45 單字 ＋ 14 句老師 PPTX 原文定義句（點擊展開背誦）';
+    vDet.appendChild(vSum);
+    DATA.vocab45.forEach(([en, zh, ch]) => {
+      const row = el('div', 'coord-row');
+      row.appendChild(el('strong', '', '[' + ch + '] ' + en + '  ➜  '));
+      const z = el('span', 'maskable', zh);
+      z.style.padding = '2px 6px'; z.style.borderRadius = '4px'; z.style.cursor = 'pointer';
+      z.addEventListener('click', () => z.classList.toggle('peeked'));
+      row.appendChild(z);
+      vDet.appendChild(row);
+    });
+    DATA.sentences14.forEach(([src, en, zh]) => {
+      const row = el('div', 'coord-row');
+      row.appendChild(el('div', '', '[' + src + '] ' + en));
+      const z = el('div', 'maskable', '➜ ' + zh);
+      z.style.fontWeight = '700'; z.style.cursor = 'pointer';
+      z.addEventListener('click', () => z.classList.toggle('peeked'));
+      row.appendChild(z);
+      vDet.appendChild(row);
+    });
+    root.appendChild(vDet);
+  }
+}
+
+// MODE 2: iPhone 5-Minute Commute Flashcards
+let flashDeck = [];
+let flashIdx = 0;
+let flashFlipped = false;
+function initFlashDeck(count = 5) {
+  const pool = [...DATA.flashcards].sort(() => Math.random() - 0.5);
+  flashDeck = pool.slice(0, Math.min(count, pool.length));
+  flashIdx = 0; flashFlipped = false;
+  renderFlash();
+}
+function renderFlash() {
+  const root = document.getElementById('tab-flash');
+  root.textContent = '';
+  const wrap = el('div', 'flash-wrap');
+  const top = el('div', 'inline-actions');
+  top.style.justifyContent = 'center';
+  const b5 = el('button', 'btn-sm active', '⚡ 重新抽 5 張（5 分鐘通勤）');
+  b5.addEventListener('click', () => initFlashDeck(5));
+  const b15 = el('button', 'btn-sm', '抽 15 張加練');
+  b15.addEventListener('click', () => initFlashDeck(15));
+  top.appendChild(b5); top.appendChild(b15);
+  wrap.appendChild(top);
+
+  if (!flashDeck.length) initFlashDeck(5);
+  const c = flashDeck[flashIdx];
+  wrap.appendChild(el('div', 'sec-tag', '進度：第 ' + (flashIdx + 1) + ' / ' + flashDeck.length + ' 張（單手點擊卡片翻面）'));
+
+  const card = el('div', 'flash-card');
+  card.setAttribute('role', 'button'); card.tabIndex = 0;
+  card.appendChild(el('span', 'flash-cat', c.cat));
+  card.appendChild(el('div', 'flash-text', flashFlipped ? c.back : c.front));
+  card.appendChild(el('div', 'flash-hint', flashFlipped ? '👆 再點一次翻回題目' : '👆 點一下揭曉答案'));
+  const flip = () => { flashFlipped = !flashFlipped; renderFlash(); };
+  card.addEventListener('click', flip);
+  card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
+  wrap.appendChild(card);
+
+  const rate = el('div', 'flash-rate');
+  [['good', '✅ 熟悉下一張'], ['mid', '🤔 模糊下一張'], ['bad', '🔥 必錯收錄']].forEach(([val, lbl]) => {
+    const rb = el('button', 'm-btn', lbl);
+    rb.addEventListener('click', () => {
+      state.mastery['fc_' + c.front.slice(0, 18)] = val;
+      saveState(state);
+      flashIdx = (flashIdx + 1) % flashDeck.length;
+      flashFlipped = false;
+      showToast(val === 'bad' ? '已標記必錯加強！' : '已紀錄熟練度');
+      renderFlash();
+    });
+    rate.appendChild(rb);
+  });
+  wrap.appendChild(rate);
+  root.appendChild(wrap);
+}
+
+// MODE 3: High-Pressure Timed Mock Exam + Mistake Book
+let quizItems = [];
+let quizPicked = {};
+let quizSubmitted = false;
+let quizSec = 0;
+let quizTimerId = null;
+function startQuiz(minutes, onlyMistakes) {
+  clearInterval(quizTimerId);
+  const base = onlyMistakes ? DATA.quiz.filter((q) => state.mistakes.includes(q.id)) : DATA.quiz;
+  quizItems = (base.length ? base : DATA.quiz).slice().sort(() => Math.random() - 0.5);
+  quizPicked = {}; quizSubmitted = false;
+  quizSec = minutes * 60;
+  if (minutes > 0) {
+    quizTimerId = setInterval(() => {
+      quizSec--;
+      const tp = document.getElementById('quizTimer');
+      if (tp) tp.textContent = '⏱️ ' + formatSec(Math.max(0, quizSec));
+      if (quizSec <= 0) { clearInterval(quizTimerId); submitQuiz(); }
+    }, 1000);
+  }
+  renderQuiz();
+}
+function formatSec(s) {
+  return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+}
+function submitQuiz() {
+  clearInterval(quizTimerId);
+  quizSubmitted = true;
+  let score = 0;
+  quizItems.forEach((q) => {
+    if (quizPicked[q.id] === q.ans) {
+      score++;
+      state.mistakes = state.mistakes.filter((x) => x !== q.id);
+    } else if (!state.mistakes.includes(q.id)) {
+      state.mistakes.push(q.id);
+    }
+  });
+  saveState(state);
+  showToast('得分：' + score + ' / ' + quizItems.length + '（錯題已自動收進錯題本！）');
+  renderQuiz();
+}
+function renderQuiz() {
+  const root = document.getElementById('tab-quiz');
+  root.textContent = '';
+  if (!quizItems.length) quizItems = DATA.quiz.slice();
+
+  const head = el('div', 'quiz-head');
+  const btns = el('div', 'inline-actions');
+  [
+    ['不限時重抽', 0, false], ['30分模考', 30, false], ['60分模考', 60, false], ['🔥 只練錯題本', 0, true]
+  ].forEach(([lbl, m, onlyM]) => {
+    const b = el('button', 'btn-sm', lbl);
+    b.addEventListener('click', () => startQuiz(m, onlyM));
+    btns.appendChild(b);
+  });
+  head.appendChild(btns);
+  const tp = el('div', 'timer-pill mono', quizSec > 0 ? '⏱️ ' + formatSec(quizSec) : '⏱️ 自由練習');
+  tp.id = 'quizTimer';
+  head.appendChild(tp);
+  root.appendChild(head);
+
+  quizItems.forEach((q, idx) => {
+    const qc = el('div', 'q-card');
+    qc.appendChild(el('div', 'sec-tag', '第 ' + (idx + 1) + ' 題 ｜ ' + q.level));
+    qc.appendChild(el('div', 'orig-en', q.q));
+    q.opts.forEach((op, oi) => {
+      let cls = 'opt-btn';
+      if (!quizSubmitted && quizPicked[q.id] === oi) cls += ' picked';
+      if (quizSubmitted) {
+        if (oi === q.ans) cls += ' correct';
+        else if (quizPicked[q.id] === oi) cls += ' wrong';
+      }
+      const ob = el('button', cls, String.fromCharCode(65 + oi) + '. ' + op);
+      ob.type = 'button';
+      ob.disabled = quizSubmitted;
+      ob.addEventListener('click', () => { quizPicked[q.id] = oi; renderQuiz(); });
+      qc.appendChild(ob);
+    });
+    if (quizSubmitted) {
+      qc.appendChild(el('div', 'err-banner', '📖 詳解：' + q.exp));
+    }
+    root.appendChild(qc);
+  });
+
+  if (!quizSubmitted) {
+    const sub = el('button', 'btn-toggle active', '✅ 交卷批改並自動歸檔錯題');
+    sub.style.width = '100%';
+    sub.addEventListener('click', submitQuiz);
+    root.appendChild(sub);
+  }
+}
+
+
+  function renderTools(root) {
+    root.textContent = '';
+    // Tool 1: 3 Coordinate Systems Differential & Operator Quick Switcher
+    const card1 = el('div', 'tool-panel');
+    card1.appendChild(el('h3', 'panel-h3', '🧭 工具 1：三座標系（直角／圓柱 r／球 R）微分元與三大運算子防呆速查'));
+    const coords = {
+      cart: { name: '直角 (x, y, z)', dl: 'x̂dx + ŷdy + ẑdz', dv: 'dx dy dz', grad: 'x̂(∂V/∂x) + ŷ(∂V/∂y) + ẑ(∂V/∂z)', div: '∂Ax/∂x + ∂Ay/∂y + ∂Az/∂z', curl: 'det [x̂,ŷ,ẑ ; ∂x,∂y,∂z ; Ax,Ay,Az]', tip: '適用：立方體、平行板、直角邊界 (4.48, P.2-39, P.3-44)' },
+      cyl: { name: '圓柱 (r, φ, z)', dl: 'r̂dr + φ̂(r dφ) + ẑdz', dv: 'r dr dφ dz（⚠️ 別漏 r！）', grad: 'r̂(∂V/∂r) + φ̂(1/r)(∂V/∂φ) + ẑ(∂V/∂z)', div: '(1/r)∂(rAr)/∂r + (1/r)∂Aφ/∂φ + ∂Az/∂z', curl: 'ẑ分量最常考：(1/r)[∂(rAφ)/∂r − ∂Ar/∂φ]', tip: '適用：線電荷、圓盤、同軸電纜、圓柱導線 (3.55, 3.56c, 4.16, 4.34, 4.60, Exc 5-11)' },
+      sph: { name: '球座標 (R, θ, φ)', dl: 'R̂dR + θ̂(R dθ) + φ̂(R sinθ dφ)', dv: 'R² sinθ dR dθ dφ（⚠️ 別漏 R²sinθ！）', grad: 'R̂(∂V/∂R) + θ̂(1/R)(∂V/∂θ) + φ̂(1/(Rsinθ))(∂V/∂φ)', div: '(1/R²)∂(R²AR)/∂R + (1/(Rsinθ))∂(sinθ Aθ)/∂θ + ...', curl: 'R̂分量最常考：(1/(Rsinθ))[∂(Aφ sinθ)/∂θ − ∂Aθ/∂φ]', tip: '適用：點電荷、同心球殼、電偶極子、半球面 (3.42, P.2-32, P.2-36, 4.24, Ex 4-9)' }
+    };
+    const btnRow = el('div', 'inline-actions');
+    const infoBox = el('div', 'coord-info');
+    let cur = 'cyl';
+    const cBtns = Object.keys(coords).map((k) => {
+      const b = el('button', 'btn-sm' + (k === cur ? ' active' : ''), coords[k].name);
+      b.addEventListener('click', () => {
+        cur = k; cBtns.forEach((x) => x.classList.toggle('active', x === b)); showCoord();
+      });
+      btnRow.appendChild(b); return b;
+    });
+    card1.appendChild(btnRow); card1.appendChild(infoBox);
+    root.appendChild(card1);
+
+    function showCoord() {
+      const c = coords[cur];
+      infoBox.textContent = '';
+      [['線元 dl', c.dl], ['體元 dv', c.dv], ['梯度 ∇V', c.grad], ['散度 ∇·A', c.div], ['旋度 ∇×A', c.curl], ['🎯 適用考題', c.tip]].forEach(([k, v]) => {
+        const r = el('div', 'coord-row');
+        r.appendChild(el('strong', '', k + '：'));
+        r.appendChild(el('span', 'mono', v));
+        infoBox.appendChild(r);
+      });
+    }
+    showCoord();
+
+    // Tool 2: Pure Hand-Calculation Constant Cancellation Trainer
+    const card2 = el('div', 'tool-panel');
+    card2.appendChild(el('h3', 'panel-h3', '✍️ 工具 2：❌ 純手算常數秒約分實戰訓練（考場禁計算機必練！）'));
+    const drills = [
+      { q: '計算 (3.54 × 10⁻¹¹) ÷ ε₀（4.48 / Ex 4-17 必出）', hint: '選 ε₀ = 8.85 × 10⁻¹²，把分子改寫成 35.4 × 10⁻¹²！', ans: '35.4 ÷ 8.85 = 4（整數秒殺！）' },
+      { q: '計算 π · 6 · ε₀ · 0.04 ÷ ln(3)（4.60 同軸電容必出）', hint: '分子有 π！立刻切換 ε₀ ≈ 10⁻⁹ / (36π) 把 π 直接約光！', ans: '(6/36) × 0.04 × 10⁻⁹ / ln3 = 20 / (3 ln3) pF ≈ 6.07 pF' },
+      { q: '計算 2π(5 × 10⁻⁵)(0.12) ÷ μ₀（Exc 5-11 超導鈮線）', hint: '代入 μ₀ = 4π × 10⁻⁷，2π 與 4π 直接約成 1/2！', ans: '(5 × 10⁻⁵ × 0.12) / (2 × 10⁻⁷) = 6 × 10⁻⁶ / (2 × 10⁻⁷) = 30 A' },
+      { q: '計算 4 × [1/(4πε₀)] × (10⁻⁵ × 2×10⁻⁵ / 25) × (4/5)（Exc 4-3）', hint: '1/(4πε₀) ≈ 9 × 10⁹，先處理次方 10⁹ × 10⁻¹⁰ = 10⁻¹！', ans: '4 × 9 × 2 × 4 × 10⁻¹ / 125 = 28.8 / 125 = 144/625 = 0.2304 N' }
+    ];
+    let dIdx = 0;
+    const dQ = el('div', 'drill-q');
+    const dHint = el('div', 'drill-hint');
+    const dAns = el('div', 'drill-ans');
+    const dBtns = el('div', 'inline-actions');
+    const bReveal = el('button', 'btn-sm', '顯示心算步驟與答案');
+    const bNext = el('button', 'btn-sm', '下一題約分練習');
+    bReveal.addEventListener('click', () => { dHint.hidden = false; dAns.hidden = false; });
+    bNext.addEventListener('click', () => { dIdx = (dIdx + 1) % drills.length; showDrill(); });
+    dBtns.appendChild(bReveal); dBtns.appendChild(bNext);
+    card2.appendChild(dQ); card2.appendChild(dBtns); card2.appendChild(dHint); card2.appendChild(dAns);
+    root.appendChild(card2);
+
+    function showDrill() {
+      const d = drills[dIdx];
+      dQ.textContent = '題目 ' + (dIdx + 1) + '/' + drills.length + '：' + d.q;
+      dHint.textContent = '💡 約分口訣：' + d.hint; dHint.hidden = true;
+      dAns.textContent = '✅ 精確手算結果：' + d.ans; dAns.hidden = true;
+    }
+    showDrill();
+  }
+  
+
+// NOTES & SYNC
+function openNoteSlot(slot, label) {
+  activeNoteSlot = slot;
+  document.getElementById('noteSlotTitle').textContent = label;
+  document.getElementById('noteInput').value = state.notes[slot] || '';
+  document.getElementById('noteDrawer').classList.add('open');
+}
+document.getElementById('noteFab').addEventListener('click', () => {
+  const dr = document.getElementById('noteDrawer');
+  if (dr.classList.contains('open')) dr.classList.remove('open');
+  else openNoteSlot('general', DATA.name + ' 總筆記');
+});
+document.getElementById('noteClose').addEventListener('click', () => document.getElementById('noteDrawer').classList.remove('open'));
+document.getElementById('noteInput').addEventListener('input', (e) => {
+  state.notes[activeNoteSlot] = e.target.value;
+  saveState(state);
+});
+document.getElementById('btnCopyNote').addEventListener('click', () => copyText(state.notes[activeNoteSlot] || '', '已複製本則筆記'));
+document.getElementById('btnExportJson').addEventListener('click', () => {
+  downloadFile(DATA.slug + '_notes.json', JSON.stringify({ ...state, exportedAt: new Date().toISOString() }, null, 2), 'application/json');
+});
+document.getElementById('btnExportMd').addEventListener('click', () => {
+  const lines = ['# ' + DATA.name + ' 複習筆記', ''];
+  Object.keys(state.notes).forEach((k) => { if (state.notes[k]) lines.push('## [SLOT:' + k + ']', state.notes[k], ''); });
+  downloadFile(DATA.slug + '_notes.md', lines.join('\n'), 'text/markdown');
+});
+
+// Sync Modal
+document.getElementById('btnSyncOpen').addEventListener('click', () => {
+  const raw = JSON.stringify({ ...state, exportedAt: new Date().toISOString() });
+  document.getElementById('syncText').value = raw;
+  document.getElementById('syncModal').classList.add('open');
+});
+document.getElementById('btnCloseSync').addEventListener('click', () => document.getElementById('syncModal').classList.remove('open'));
+document.getElementById('btnCopySync').addEventListener('click', () => copyText(document.getElementById('syncText').value, '已複製同步碼！貼到另一台裝置即可合併'));
+document.getElementById('btnApplySync').addEventListener('click', () => {
+  const txt = document.getElementById('syncText').value.trim();
+  if (!txt || txt.length > MAX_IMPORT_BYTES) { showToast('同步內容無效或超過上限'); return; }
+  try {
+    const parsed = JSON.parse(txt);
+    if (parsed.schemaVersion !== 1 || parsed.topic !== DATA.id) {
+      showToast('匯入失敗：科目或 schemaVersion 不符'); return;
+    }
+    state = sanitizeImport(parsed, state);
+    saveState(state);
+    renderBank(); renderQuiz();
+    document.getElementById('syncModal').classList.remove('open');
+    showToast('✅ 已安全合併進度與筆記！');
+  } catch (_) {
+    showToast('JSON 格式解析失敗');
+  }
+});
+
+// Top Controls & Tab Switching
+document.getElementById('btnFull').addEventListener('click', () => {
+  viewMode = 'full';
+  document.getElementById('btnFull').classList.add('active');
+  document.getElementById('btnCompact').classList.remove('active');
+  renderBank();
+});
+document.getElementById('btnCompact').addEventListener('click', () => {
+  viewMode = 'compact';
+  document.getElementById('btnCompact').classList.add('active');
+  document.getElementById('btnFull').classList.remove('active');
+  renderBank();
+});
+document.getElementById('btnMask').addEventListener('click', () => {
+  const on = document.body.classList.toggle('mask-on');
+  const b = document.getElementById('btnMask');
+  b.classList.toggle('active', on);
+  b.textContent = '🙈 考前遮蔽：' + (on ? '開（點擊揭曉）' : '關');
+});
+
+document.querySelectorAll('.tab-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const target = btn.getAttribute('data-tab');
+    document.querySelectorAll('.tab-btn').forEach((x) => x.classList.toggle('active', x === btn));
+    document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('active', p.id === 'tab-' + target));
+    if (target === 'flash') renderFlash();
+    if (target === 'quiz') renderQuiz();
+    if (target === 'tools') renderTools(document.getElementById('tab-tools'));
+  });
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    document.getElementById('noteDrawer').classList.remove('open');
+    document.getElementById('syncModal').classList.remove('open');
+  }
+});
+
+// Boot
+updateProgressSummary();
+renderBank();
+renderTools(document.getElementById('tab-tools'));
+</script>
+</body>
+</html>

@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<title>電力電子學｜期末考互動學習網站</title>
+<style>
+  :root {
+    --pri: #D97706;
+    --dark: #9A3412;
+    --light: #FFFBEB;
+    --bdr: #FCD34D;
+    --acc: #B45309;
+    --bg: #F8FAFC;
+    --card: #FFFFFF;
+    --ink: #0F172A;
+    --muted: #475569;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+    background: var(--bg); color: var(--ink); font-size: 15px; line-height: 1.65;
+    padding-bottom: 84px;
+  }
+  .mono { font-family: ui-monospace, SFMono-Regular, Consolas, "Microsoft JhengHei", monospace; }
+  /* TOP HEADER */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: linear-gradient(135deg, var(--dark), var(--pri));
+    color: #FFF; padding: 12px 16px; box-shadow: 0 3px 12px rgba(15,23,42,0.16);
+  }
+  .topbar-inner { max-width: 1020px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .brand-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .home-btn {
+    color: #FFF; text-decoration: none; font-weight: 800; font-size: 13px;
+    background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.4);
+    padding: 7px 12px; border-radius: 999px; min-height: 44px; display: inline-flex; align-items: center;
+  }
+  .site-title { margin: 0; font-size: 19px; font-weight: 900; letter-spacing: 0.5px; }
+  .calc-badge { background: #FEF08A; color: #1E293B; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; }
+
+  .controls-bar {
+    background: #FFFFFF; border-bottom: 2px solid var(--bdr); padding: 10px 16px;
+  }
+  .controls-inner { max-width: 1020px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+  .toggle-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  .btn-toggle, .btn-sm {
+    min-height: 44px; padding: 8px 14px; border-radius: 10px; border: 1.5px solid var(--bdr);
+    background: #FFFFFF; color: var(--dark); font-weight: 800; font-size: 13.5px; cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .btn-toggle.active, .btn-sm.active { background: var(--pri); color: #FFFFFF; border-color: var(--pri); }
+  .btn-mask.active { background: #DC2626; color: #FFFFFF; border-color: #DC2626; }
+
+  /* DESKTOP TABS + MOBILE BOTTOM NAV */
+  .nav-tabs {
+    max-width: 1020px; margin: 12px auto 0; padding: 0 16px;
+    display: flex; gap: 8px; flex-wrap: wrap;
+  }
+  .tab-btn {
+    flex: 1; min-width: 130px; min-height: 46px; border: 1.5px solid var(--bdr);
+    background: #FFFFFF; color: var(--dark); border-radius: 12px; font-size: 14.5px; font-weight: 800; cursor: pointer;
+  }
+  .tab-btn.active { background: var(--pri); color: #FFFFFF; border-color: var(--pri); box-shadow: 0 3px 10px rgba(0,0,0,0.12); }
+
+  main { max-width: 1020px; margin: 14px auto; padding: 0 16px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* CARDS & PROBLEM BLOCKS */
+  .info-banner {
+    background: var(--light); border: 1.5px solid var(--bdr); border-left: 5px solid var(--pri);
+    border-radius: 12px; padding: 12px 15px; margin-bottom: 14px;
+  }
+  .info-banner summary { font-weight: 800; color: var(--dark); cursor: pointer; min-height: 36px; display: flex; align-items: center; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .chip {
+    min-height: 40px; padding: 6px 12px; border-radius: 999px; border: 1.5px solid #CBD5E1;
+    background: #FFF; color: #334155; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .chip.active { background: var(--dark); color: #FFF; border-color: var(--dark); }
+
+  .prob-card {
+    background: var(--card); border: 1.5px solid #CBD5E1; border-radius: 14px;
+    margin-bottom: 16px; overflow: hidden; box-shadow: 0 2px 6px rgba(15,23,42,0.05);
+  }
+  .prob-head {
+    background: var(--dark); color: #FFF; padding: 11px 15px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .prob-title { margin: 0; font-size: 15.5px; font-weight: 800; }
+  .prob-meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .tag-pill { background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+
+  .orig-sec { padding: 13px 15px; background: #FFF; border-bottom: 1.5px dashed #CBD5E1; }
+  .sec-tag { font-size: 12px; font-weight: 800; color: #475569; margin-bottom: 5px; }
+  .orig-en { font-weight: 700; color: #0F172A; margin-bottom: 5px; }
+  .orig-zh { color: #334155; font-size: 14.5px; }
+  .svg-holder { margin-top: 8px; overflow-x: auto; }
+
+  .prob-actions {
+    padding: 10px 15px; background: #F8FAFC; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+  }
+  .mastery-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  .m-btn {
+    min-height: 44px; padding: 6px 12px; border-radius: 9px; border: 1.5px solid #CBD5E1;
+    background: #FFF; font-weight: 700; font-size: 13px; cursor: pointer;
+  }
+  .m-btn.sel-good { background: #059669; color: #FFF; border-color: #059669; }
+  .m-btn.sel-mid { background: #D97706; color: #FFF; border-color: #D97706; }
+  .m-btn.sel-bad { background: #DC2626; color: #FFF; border-color: #DC2626; }
+
+  .sol-panel { padding: 14px 15px; background: #FAFCFF; border-top: 1px solid #E2E8F0; }
+  .step-ol { margin: 6px 0 10px; padding-left: 20px; }
+  .step-ol li { margin-bottom: 8px; }
+  .assist-wrap { border: 1.5px solid var(--bdr); background: var(--light); border-radius: 10px; padding: 10px; margin: 10px 0; overflow-x: auto; }
+  .ans-red {
+    border: 2px solid #DC2626; background: #FEF2F2; color: #991B1B;
+    border-radius: 10px; padding: 10px 13px; font-weight: 800; font-size: 15px; margin-top: 8px;
+    cursor: pointer;
+  }
+  body.mask-on .maskable {
+    background: #1E293B !important; color: transparent !important; user-select: none; border-color: #334155 !important;
+  }
+  body.mask-on .maskable.peeked {
+    background: #FEF2F2 !important; color: #991B1B !important; border-color: #DC2626 !important;
+  }
+  .err-banner { margin-top: 8px; padding: 8px 12px; background: #FFFBEB; border-left: 4px solid #D97706; color: #92400E; font-size: 13.5px; border-radius: 4px; }
+  .pit-banner { margin-top: 8px; padding: 8px 12px; background: #FFF1F2; border-left: 4px solid #E11D48; color: #9F1239; font-size: 13.5px; border-radius: 4px; }
+
+  /* FLASHCARD COMMUTE MODE (iPhone 1-hand UX) */
+  .flash-wrap { max-width: 560px; margin: 0 auto; text-align: center; }
+  .flash-card {
+    min-height: 240px; background: #FFF; border: 2.5px solid var(--pri); border-radius: 18px;
+    padding: 24px 18px; display: flex; flex-direction: column; justify-content: center; align-items: center;
+    cursor: pointer; box-shadow: 0 8px 24px rgba(15,23,42,0.08); margin: 12px 0;
+  }
+  .flash-cat { background: var(--light); color: var(--dark); border: 1px solid var(--bdr); padding: 4px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 800; margin-bottom: 12px; }
+  .flash-text { font-size: 17px; font-weight: 800; white-space: pre-line; }
+  .flash-hint { margin-top: 14px; font-size: 12.5px; color: var(--muted); }
+  .flash-rate { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 10px; }
+
+  /* QUIZ & TIMED MOCK EXAM */
+  .quiz-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 12px; background: #FFF; padding: 12px; border-radius: 12px; border: 1.5px solid var(--bdr); }
+  .timer-pill { font-size: 16px; font-weight: 900; color: #DC2626; background: #FEF2F2; padding: 6px 12px; border-radius: 999px; border: 1.5px solid #FCA5A5; }
+  .q-card { background: #FFF; border: 1.5px solid #CBD5E1; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+  .opt-btn {
+    display: block; width: 100%; text-align: left; min-height: 46px; padding: 10px 14px; margin-top: 7px;
+    border: 1.5px solid #CBD5E1; border-radius: 10px; background: #FFF; font-size: 14.5px; cursor: pointer; font-weight: 600;
+  }
+  .opt-btn.picked { border-color: var(--pri); background: var(--light); color: var(--dark); font-weight: 800; }
+  .opt-btn.correct { border-color: #059669; background: #ECFDF5; color: #065F46; }
+  .opt-btn.wrong { border-color: #DC2626; background: #FEF2F2; color: #991B1B; }
+
+  /* TOOLS */
+  .tool-panel { background: #FFF; border: 1.5px solid var(--bdr); border-radius: 14px; padding: 16px; margin-bottom: 16px; }
+  .panel-h3 { margin: 0 0 12px; color: var(--dark); font-size: 16px; }
+  .slider-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 10px; }
+  .slider-box { display: flex; flex-direction: column; gap: 6px; background: #F8FAFC; padding: 10px; border-radius: 10px; border: 1px solid #E2E8F0; }
+  .slider-head { display: flex; justify-content: space-between; font-size: 13.5px; }
+  .slider-box input[type="range"] { width: 100%; min-height: 32px; accent-color: var(--pri); }
+  .inline-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  .metrics-strip { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  .metric-pill { background: var(--light); color: var(--dark); border: 1px solid var(--bdr); padding: 4px 10px; border-radius: 8px; font-weight: 800; font-size: 13px; }
+  .sim-canvas { width: 100%; height: auto; border-radius: 10px; border: 1px solid #CBD5E1; display: block; margin: 8px 0; }
+  .mini-calc { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: var(--light); padding: 10px; border-radius: 10px; margin-top: 8px; }
+  .num-inp { width: 84px; min-height: 40px; padding: 6px 8px; border: 1.5px solid var(--bdr); border-radius: 8px; font-size: 15px; font-weight: 700; }
+  .routh-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-bottom: 10px; }
+  .routh-cell { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; }
+  .routh-out { background: #F8FAFC; border: 1.5px solid var(--bdr); padding: 10px 12px; border-radius: 10px; font-weight: 700; font-size: 14px; }
+  .coord-info { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .coord-row { background: #F8FAFC; padding: 8px 10px; border-radius: 8px; border-left: 4px solid var(--pri); font-size: 14px; }
+  .drill-q { font-weight: 800; font-size: 15.5px; margin-bottom: 8px; }
+  .drill-hint { background: #FFFBEB; padding: 8px 10px; border-radius: 8px; margin-top: 6px; color: #92400E; font-weight: 700; }
+  .drill-ans { background: #ECFDF5; padding: 8px 10px; border-radius: 8px; margin-top: 6px; color: #065F46; font-weight: 800; }
+
+  /* FLOATING NOTES DRAWER */
+  .note-fab {
+    position: fixed; right: 16px; bottom: 78px; z-index: 50;
+    min-height: 48px; padding: 10px 16px; border-radius: 999px; border: none;
+    background: var(--dark); color: #FFF; font-weight: 800; font-size: 14px; cursor: pointer;
+    box-shadow: 0 6px 18px rgba(15,23,42,0.28);
+  }
+  .note-drawer {
+    position: fixed; right: 16px; bottom: 132px; width: 340px; max-width: calc(100vw - 24px);
+    background: #FFF; border: 2px solid var(--pri); border-radius: 16px; z-index: 60;
+    box-shadow: 0 12px 32px rgba(15,23,42,0.24); display: none; flex-direction: column; overflow: hidden;
+  }
+  .note-drawer.open { display: flex; }
+  .note-head { background: var(--pri); color: #FFF; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; font-weight: 800; }
+  .note-body { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .note-body textarea { width: 100%; min-height: 110px; border: 1.5px solid #CBD5E1; border-radius: 10px; padding: 8px; font-size: 14px; font-family: inherit; }
+  .note-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  /* MODAL & TOAST */
+  .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 80; display: none; align-items: center; justify-content: center; padding: 16px; }
+  .modal-bg.open { display: flex; }
+  .modal-box { background: #FFF; border-radius: 16px; max-width: 480px; width: 100%; padding: 18px; border: 2px solid var(--pri); }
+  .toast {
+    position: fixed; left: 50%; transform: translateX(-50%); bottom: 86px; z-index: 90;
+    background: #0F172A; color: #FFF; padding: 10px 18px; border-radius: 999px; font-weight: 700; font-size: 13.5px;
+    display: none; box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+  }
+  .toast.show { display: block; }
+
+  footer {
+    max-width: 1020px; margin: 24px auto 12px; padding: 12px 16px; text-align: center;
+    font-size: 12.5px; color: #64748B; border-top: 1px solid #CBD5E1;
+  }
+
+  /* MOBILE BOTTOM TAB BAR (iPhone UX) */
+  @media (max-width: 768px) {
+    .nav-tabs {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; margin: 0; padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      background: #FFFFFF; border-top: 2px solid var(--bdr); box-shadow: 0 -4px 12px rgba(15,23,42,0.08);
+    }
+    .tab-btn { min-width: 0; font-size: 13px; padding: 6px 4px; border-radius: 10px; }
+    .note-drawer { left: 8px; right: 8px; bottom: 72px; width: auto; max-width: none; }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-row">
+        <a class="home-btn" href="index.html">← 全科首頁</a>
+        <h1 class="site-title">電力電子學</h1>
+        <span class="calc-badge">✅ fx-991CW (RAD!)</span>
+      </div>
+      <div id="progSummary" style="font-size:13px;font-weight:700;"></div>
+    </div>
+  </header>
+
+  <div class="controls-bar">
+    <div class="controls-inner">
+      <div class="toggle-group">
+        <button id="btnFull" class="btn-toggle active" type="button">📘 零基礎保母詳解</button>
+        <button id="btnCompact" class="btn-toggle" type="button">⚡ 考場精簡骨架</button>
+        <button id="btnMask" class="btn-toggle btn-mask" type="button">🙈 考前遮蔽：關</button>
+      </div>
+      <button id="btnSyncOpen" class="btn-sm" type="button">🔄 跨裝置同步 / 匯出入</button>
+    </div>
+  </div>
+
+  <nav class="nav-tabs" aria-label="功能切換">
+    <button class="tab-btn active" data-tab="bank" type="button">📚 分章題庫</button>
+    <button class="tab-btn" data-tab="flash" type="button">⚡ 5分快刷</button>
+    <button class="tab-btn" data-tab="quiz" type="button">⏱️ 仿真模考</button>
+    <button class="tab-btn" data-tab="tools" type="button">🛠️ 互動工具</button>
+  </nav>
+
+  <main>
+    <section id="tab-bank" class="panel active"></section>
+    <section id="tab-flash" class="panel"></section>
+    <section id="tab-quiz" class="panel"></section>
+    <section id="tab-tools" class="panel"></section>
+  </main>
+
+  <button id="noteFab" class="note-fab" type="button">📝 筆記</button>
+  <aside id="noteDrawer" class="note-drawer" aria-label="浮動筆記">
+    <div class="note-head">
+      <span id="noteSlotTitle">本頁筆記</span>
+      <button id="noteClose" class="btn-sm" style="min-height:32px;padding:2px 10px;" type="button">✕</button>
+    </div>
+    <div class="note-body">
+      <textarea id="noteInput" placeholder="在這裡記下易錯點、計算機步驟或老師提醒..."></textarea>
+      <div class="note-btns">
+        <button id="btnCopyNote" class="btn-sm" type="button">複製本則</button>
+        <button id="btnExportJson" class="btn-sm" type="button">匯出 JSON</button>
+        <button id="btnExportMd" class="btn-sm" type="button">匯出 MD</button>
+      </div>
+    </div>
+  </aside>
+
+  <div id="syncModal" class="modal-bg" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <h3 style="margin-top:0;color:var(--dark);">🔄 iPad ↔ iPhone 學習進度與筆記同步</h3>
+      <p style="font-size:13.5px;color:#475569;margin-top:0;">把下方同步碼複製貼到另一台裝置（或匯入 .json 檔），即可保留所有筆記、熟練度與錯題本！</p>
+      <textarea id="syncText" style="width:100%;height:110px;border:1.5px solid #CBD5E1;border-radius:10px;padding:8px;font-family:monospace;font-size:12px;"></textarea>
+      <div class="inline-actions">
+        <button id="btnCopySync" class="btn-sm active" type="button">複製目前同步碼</button>
+        <button id="btnApplySync" class="btn-sm" type="button">合併匯入貼上內容</button>
+        <button id="btnCloseSync" class="btn-sm" type="button">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <footer>僅供電機工程學習、公式驗證與考前複習參考；實際電路實作與高壓電力設備請遵守電機安全規範與實測數據。</footer>
+
+<script>
+'use strict';
+const DATA = {"id":"power","slug":"power_electronics","name":"電力電子學","enName":"Power Electronics (Hart)","scopeLabel":"Ch.4 HW#3 全波整流主力 (7題) ＋ NEW Ch.5 HW#4 交流調壓 (4題) ＋ Ch.6 DC-DC (3題) ＝ 全 14 題","calcMode":"✅ 可用工程計算機（Casio fx-991CW・強制 RAD 弧度制警戒）","calcShort":"✅ fx-991CW (RAD!)","cheatSheet90s":[{"title":"Ch.4 單相全波整流器","formula":"V₀=(2Vm/π)cosα；非控 V₂=4Vm/(3π), V₄=4Vm/(15π)；可控免查圖 V₂(α)=(2Vm/3π)√(10−6cos2α)；LC 濾波 Rcrit=3ωL；DCM 伏秒平衡 Vo=(Vm/π)(cosα−cosβ)"},{"title":"Ch.4 三相六脈波全橋","formula":"Vm,LL=√2·VL-L；V₀=(3Vm,LL/π)cosα；非控 Vo,rms=0.95577Vm,LL；線電流 Iline=√(2/3)Io,rms；免查圖 V₆(α)=(6Vm,LL/35π)√(1+35sin²α)"},{"title":"🔥 NEW Ch.5 交流電壓控制器 (HW#4)","formula":"單相 R：Vo,rms=Vs√[1−α/π+sin2α/(2π)]，pf=Vo/Vs，ISCR,avg=(Vm/2πR)(1+cosα)，C₁=√[(−sin²α/π)²+(pf²)²]；單相 RL(α\u003eθ)：RAD Solver 解 i(β)=0 ＋定積分 ∫ 算 Io,rms；三相 Y-R(60°≤α≤90°)：Vo,rms=VL-N√[½+(3/4π)(sin2α+sin(2α+60°))]"},{"title":"Ch.6 DC-DC 轉換器 (CCM)","formula":"Buck: Vo=DVs, IL=Io, Lmin=(1−D)R/(2f), ΔVo/Vo=(1−D)/(8LCf²) ｜ Boost: Vo=Vs/(1−D), IL=Io/(1−D), ΔVo/Vo=D/(RCf) ｜ Buck-Boost: Vo=−DVs/(1−D), ΔVo/|Vo|=D/(RCf)"}],"calcTips":["🟠 進考場第一件事：做 4-21b、4-26b、5-7a、5-11a/b 前，Casio fx-991CW 立刻切到 RAD（弧度制）！否則 Solver 與定積分全爆！","Polynomial(2) 秒解二次方程：4-31 的 0.8Io²−100Io+2000=0 與 4-48 的 12Io²−300030Io+80×10⁶=0 一鍵出雙根。","定積分 ∫ 鍵救命：5-11 算出 β=3.6831 rad 後，直接把 i(x)² 放進定積分 ∫_1.3963^3.6831 除以 π 開根號秒得 Io,rms=11.99 A！","諧波合成 RMS 防錯：傅立葉算出的 I₂, I₄, I₆ 是「峰值」，合成 Irms 時每項必先除以 √2 再平方！"],"errataSummary":[{"id":"5-11 舊檔題目更正","wrong":"舊筆記曾用假設數值範例","right":"已完全核對課本真實 5-11：240V 60Hz, R=12Ω, L=20mH, α=80° ⇒ β=211.03°, Io,rms=11.99A, P=1724W, pf=0.599。"},{"id":"5-23 三相公式防錯","wrong":"誤套單相 ISCR,avg 或忘記三相總功率乘 3","right":"60°≤α=75°≤90° 時 sin150°+sin210°=0 ⇒ Vo,rms=480/√6=196.0V, P=3×19.6²×10=11520W, ISCR,avg=(Vm,LL/2πR)[cos(α+30°)+sinα]=24/π=7.64A！"}],"toolbox":[{"title":"1. 三個最容易混的電壓：Vs (RMS) vs. Vm (峰值) vs. VL-L / VL-N","analogy":"題目說「120V」或「480V」沒特別寫一律是有效值 RMS！單相峰值乘 √2；三相題給的是「線電壓 VL-L」，算線峰值乘 √2，算 Y 接相電壓要除以 √3！","formula":"單相：Vm = √2·Vs ｜ 三相：Vm,LL = √2·VL-L ； 相電壓 VL-N = VL-L / √3","steps":"口訣：算整流器直流輸出 V₀ = (3Vm,LL/π)cosα 用線峰值；算三相 Y 接單相負載（如 5-23）先除 √3 轉成 VL-N = 277.13 V！"},{"title":"2. 連續導通 CCM vs. 不連續導通 DCM 判別紅線","analogy":"把電感想像成水庫：電流永遠不斷流就是 CCM（用簡單的 cosα 或 D 公式秒殺）；電流歸零斷水就是 DCM（必須列伏秒平衡或解熄弧角 β）！","formula":"4-21 LC 濾波：R \u003c 3ωL ⇔ CCM ｜ 4-26 \u0026 5-11 RL 負載：α ≤ θ (=tan⁻¹ωL/R) ⇔ CCM ｜ Ch.6 DC-DC：L \u003e Lmin ⇔ CCM","steps":"進題第一步永遠先算臨界值（Rcrit、θ 或 Lmin），確認 CCM 還是 DCM 再挑公式！"}],"chapters":[{"id":"ch4","title":"考區一：Ch.4 全波整流器（HW#3 主力全 7 題）","badge":"Ch.4 HW#3 主力","problems":[{"id":"p-415","code":"Problem 4-15 (HW#3 #1)","title":"單相非控橋式整流＋RL＋直流反電動勢 Vdc 負載","tags":["HW#3","傅立葉諧波","PF 計算"],"en":"A single-phase uncontrolled full-wave bridge rectifier has 120 V rms, 60 Hz source with RL + Vdc load (R = 4 Ω, L = 40 mH, Vdc = 24 V). Determine (a) Pdc, (b) PR, and (c) power factor PF.","zh":"單相非控全波橋式整流器電源為 120V rms、60Hz，負載串聯 R=4Ω、L=40mH 與 Vdc=24V。求 (a) 直流源吸收功率 Pdc、(b) 電阻消耗功率 PR 與 (c) 電源功率因數 PF。","origSvg":"","assistSvg":"","babySteps":["【步驟 1：直流分量求 Pdc】先算峰值 Vm = 120√2 = 169.71 V，全波直流平均電壓 V₀ = 2Vm/π = 108.04 V。直流中電感 L 形同短路，所以平均電流 I₀ = (V₀ − Vdc)/R = (108.04 − 24)/4 = 21.010 A ⇒ Pdc = I₀·Vdc = 21.010 × 24 = 504.2 W。","【步驟 2：2 次與 4 次諧波求總有效值 Irms】ω = 2π(60) = 376.99 rad/s。\n• 2 次諧波：V₂ = 4Vm/(3π) = 72.025 V，Z₂ = √(4² + (2×376.99×0.04)²) = √(16+909.6) = 30.42 Ω ⇒ I₂ = 72.025/30.42 = 2.367 A（峰值！）。\n• 4 次諧波：V₄ = 4Vm/(15π) = 14.405 V，Z₄ = √(4² + (4×376.99×0.04)²) = 60.45 Ω ⇒ I₄ = 0.238 A。\n• ⚠️ 峰值轉 RMS 要除以 √2：Irms = √[21.010² + (2.367/√2)² + (0.238/√2)²] = √(441.42 + 2.80 + 0.03) = 21.077 A。","【步驟 3：求 PR 與 PF】PR = Irms²·R = (21.077)² × 4 = 1776.9 ≈ 1777 W。總實功 P = Pdc + PR = 504.2 + 1776.9 = 2281.1 W；視在功率 S = Vs·Irms = 120 × 21.077 = 2529.2 VA ⇒ PF = P/S = 2281.1/2529.2 = 0.902。"],"compactSteps":["Vm=169.71 V, V₀=2Vm/π=108.04 V ⇒ I₀=(108.04−24)/4=21.010 A ⇒ Pdc=504.2 W","I₂=2.367 A, I₄=0.238 A ⇒ Irms=√(21.01²+(2.367/√2)²+(0.238/√2)²)=21.077 A ⇒ PR=1777 W","P=504.2+1776.9=2281.1 W, S=120(21.077)=2529.2 VA ⇒ PF=0.902"],"finalAnswer":"(a) Pdc = 504.2 W ｜ (b) PR = 1777 W ｜ (c) PF = 0.902","erratum":"","pitfalls":["🟠 警戒：合成 Irms 時諧波峰值 I₂, I₄ 忘記除以 √2 是最常見算錯！"]},{"id":"p-421","code":"Problem 4-21 (HW#3 #2)","title":"單相非控橋式＋LC 濾波（CCM vs. DCM 臨界電阻＋PSpice）","tags":["HW#3","CCM/DCM","伏秒平衡"],"en":"A single-phase bridge rectifier with L-C filter (L = 10 mH, very large C) is supplied by 120 V rms, 60 Hz. Find Vo for (a) R = 7 Ω, (b) R = 20 Ω, and (c) verify with PSpice default diode model.","zh":"單相橋式整流加 LC 濾波（L=10mH、極大電容 C），電源 120V rms 60Hz。求 (a) R=7Ω、(b) R=20Ω 之輸出直流電壓 Vo，並 (c) 說明 PSpice 預設二極體模型差異。","origSvg":"","assistSvg":"","babySteps":["【步驟 1：先算臨界電阻 Rcrit】ω = 376.99 rad/s ⇒ Rcrit = 3ωL = 3 × 376.99 × 0.01 = 11.31 Ω。","【(a) R = 7 Ω \u003c 11.31 Ω ⇒ 連續導通 CCM！】電感電流不斷流，輸出電壓直接等於全波平均值：Vo = 2Vm/π = 2(169.71)/π = 108.04 V。","【(b) R = 20 Ω \u003e 11.31 Ω ⇒ 不連續導通 DCM！】電流會掉到 0，輸出電容撐高電壓！由伏秒平衡 Vm(cosα − cosβ) = Vo(β − α) 與電感平均電流等於 Vo/R 聯立（或查課本 Fig. 4-8d，ωL/R = 0.1885）解得 α = 0.7825 rad、β = 3.204 rad ⇒ Vo = 119.65 V（顯著高於 108.04 V！）。","【(c) PSpice 實際二極體】橋式任何瞬間都有 2 顆二極體串聯導通（總壓降約 1.4～1.8 V），實測模擬約降為 106.2 V (7 Ω) 與 118.6 V (20 Ω)。"],"compactSteps":["Rcrit = 3ωL = 11.31 Ω","(a) R=7 Ω \u003c 11.31 Ω (CCM) ⇒ Vo = 2Vm/π = 108.04 V","(b) R=20 Ω \u003e 11.31 Ω (DCM) ⇒ 伏秒平衡聯立（或查 Fig.4-8d）⇒ Vo = 119.65 V","(c) PSpice 兩顆串聯二極體壓降 ~1.4–1.8 V ⇒ 106.2 V (7 Ω) / 118.6 V (20 Ω)"],"finalAnswer":"(a) Vo = 108.04 V ｜ (b) Vo = 119.65 V ｜ (c) 106.2 V / 118.6 V","erratum":"","pitfalls":["🟠 警戒：R 越大反而越容易進 DCM（因為負載越輕、電流越小越容易歸零）！"]},{"id":"p-426","code":"Problem 4-26 (HW#3 #3)","title":"單相全控 SCR 橋式＋RL 負載（α=20° CCM vs. α=80° DCM）","tags":["HW#3","RAD Solver","熄弧角 β"],"en":"A single-phase controlled bridge rectifier feeds an RL load (R = 30 Ω, L = 75 mH) from 120 V rms, 60 Hz. Find average load current Io for (a) α = 20° and (b) α = 80°.","zh":"單相全控 SCR 橋式整流接 RL 負載（R=30Ω, L=75mH），電源 120V rms 60Hz。求 (a) α=20° 與 (b) α=80° 時之平均負載電流 Io。","origSvg":"","assistSvg":"","babySteps":["【步驟 1：先算負載阻抗角 θ】XL = ωL = 376.99 × 0.075 = 28.274 Ω；ωτ = XL/R = 28.274/30 = 0.9425；θ = tan⁻¹(0.9425) = 43.30° (0.7558 rad)。","【(a) α = 20° ≤ θ (43.30°) ⇒ CCM！】Vo = (2Vm/π)cos20° = 108.04 × 0.9397 = 101.52 V ⇒ Io = 101.52 / 30 = 3.384 A。","【(b) α = 80° (1.3963 rad) \u003e θ ⇒ DCM！】必須先求熄弧角 β（⚠️ 計算機先切 RAD！）。解 sin(β − 0.7558) − sin(1.3963 − 0.7558)·e^((1.3963−β)/0.9425) = 0，用 fx-991CW Solver 給初值 3.8 解得 β = 3.8533 rad (220.78°)。代入 DCM 公式 Vo = (Vm/π)(cos80° − cos220.78°) = 54.02 × (0.1736 − (−0.7572)) = 50.29 V ⇒ Io = 50.29/30 = 1.676 A。"],"compactSteps":["ωτ = 0.9425 ⇒ θ = 43.30° (0.7558 rad)","(a) α=20° ≤ θ (CCM)：Vo=(2Vm/π)cos20°=101.52 V ⇒ Io=3.384 A","(b) α=80° \u003e θ (DCM)：RAD Solver 解 i(β)=0 得 β=3.8533 rad (220.78°) ⇒ Vo=(Vm/π)(cos80°−cos220.78°)=50.29 V ⇒ Io=1.676 A"],"finalAnswer":"(a) CCM: Io = 3.384 A ｜ (b) DCM (β=220.8°): Io = 1.676 A","erratum":"","pitfalls":["🔴 高危：α=80° 時若誤用 CCM 公式 (2Vm/π)cos80° 會算錯成 0.625 A（差超過 2.5 倍！）。"]},{"id":"p-431","code":"Problem 4-31 (HW#3 #4)","title":"太陽能併網單相 SCR 逆變器（α \u003e 90° ＋ 免查圖 V₂ 公式）","tags":["HW#3","逆變器 α\u003e90°","免查圖公式"],"en":"A single-phase controlled bridge operates as an inverter feeding 2000 W to a 120 V rms, 60 Hz AC grid from a 100 V solar DC source with series R = 0.8 Ω. Find (a) α, (b) solar power, and (c) L for ΔiL \u003c 2.5 A.","zh":"單相全控橋式作為逆變器將 100V 太陽能直流電送出 2000W 至 120V 60Hz 電網（串聯 R=0.8Ω）。求 (a) 觸發角 α、(b) 太陽能輸出功率與 (c) 使 ΔiL \u003c 2.5A 所需最小電感 L。","origSvg":"","assistSvg":"","babySteps":["【步驟 1：逆變模式 Vo 為負值！】功率由直流流向交流，所以 Vo = −100 + 0.8Io（負值！），送回電網功率 Pac = −IoVo = 2000 W ⇒ Io(100 − 0.8Io) = 2000 ⇒ 0.8Io² − 100Io + 2000 = 0。用 fx-991CW Polynomial(2) 解得 Io = 25 A 或 100 A（取低損耗合理根 25 A）。","【步驟 2：求 α 與太陽能功率】Vo = −100 + 0.8(25) = −80 V ⇒ cosα = −80 / 108.04 = −0.7405 ⇒ α = 137.8°。太陽能總輸出 Psolar = 100 × 25 = 2500 W（線損 25²×0.8=500W，2500−500=2000W ✔）。","【步驟 3：免查圖精確公式算 V₂(α) 求 L！】峰對峰漣波 ΔiL ≈ 2I₂ \u003c 2.5 ⇒ I₂ \u003c 1.25 A。套免查圖閉式公式 V₂(α) = (2Vm/3π)√(10 − 6cos2α) = 36.01 × √(10 − 6cos275.5°) = 110.53 V ⇒ Z₂ = V₂/I₂ \u003e 88.43 Ω ⇒ L ≥ √(88.43² − 0.8²) / (2×376.99) = 117.3 mH。"],"compactSteps":["Vo=−100+0.8Io, −IoVo=2000 ⇒ 0.8Io²−100Io+2000=0 ⇒ Io=25 A, Vo=−80 V ⇒ α=137.8°","Psolar = 100 × 25 = 2500 W","V₂(α)=(2Vm/3π)√(10−6cos2α)=110.53 V ⇒ Z₂\u003e88.43 Ω ⇒ L ≥ 117.3 mH"],"finalAnswer":"(a) α = 137.8° (Io=25A) ｜ (b) Psolar = 2500 W ｜ (c) L ≥ 117.3 mH","erratum":"","pitfalls":["🟠 警戒：2 次諧波頻率是 2ω（120Hz），算 L 時別漏乘 2！且 ΔiL 是峰對峰 ≈ 2I₂。"]},{"id":"p-434","code":"Problem 4-34 (HW#3 #5)","title":"三相六脈波非控全橋整流＋純電阻負載","tags":["HW#3","三相六脈波","送分題"],"en":"A three-phase uncontrolled full-wave bridge rectifier has 480 V rms line-to-line 60 Hz source with resistive load R = 50 Ω. Find (a) Io,avg, (b) Io,rms, (c) Is,rms, and (d) PF.","zh":"三相六脈波非控橋式整流電源為 480V L-L 60Hz，純電阻負載 R=50Ω。求 (a) 平均電流、(b) 有效值電流、(c) 交流線電流有效值與 (d) 功率因數 PF。","origSvg":"","assistSvg":"","babySteps":["【步驟 1：線峰值 Vm,LL】Vm,LL = 480√2 = 678.82 V。平均電壓 Vo = 3Vm,LL/π = 648.23 V ⇒ Io,avg = 648.23/50 = 12.96 A。","【步驟 2：有效值與交流線電流】三相非控係數 0.95577 ⇒ Vo,rms = 0.95577(678.82) = 648.80 V ⇒ Io,rms = 648.80/50 = 12.98 A。線電流導通 2/3 週期：Is,rms = √(2/3)Io,rms = 10.59 A。","【步驟 3：功率因數】P = Io,rms²·R = 8418.8 W；三相視在功率 S = √3·VL-L·Is,rms = √3(480)(10.595) = 8808.4 VA ⇒ PF = 8418.8/8808.4 = 0.956。"],"compactSteps":["Vm,LL=480√2=678.82 V ⇒ Vo=3Vm,LL/π=648.23 V ⇒ Io,avg=12.96 A","Vo,rms=0.95577Vm,LL=648.80 V ⇒ Io,rms=12.98 A；Is,rms=√(2/3)Io,rms=10.59 A","P=8418.8 W, S=√3(480)(10.595)=8808.4 VA ⇒ PF=0.956"],"finalAnswer":"(a) Io,avg = 12.96 A ｜ (b) Io,rms = 12.98 A ｜ (c) Is,rms = 10.59 A ｜ (d) PF = 0.956","erratum":"","pitfalls":["🟠 警戒：三相視在功率 S = √3·VL-L·Is,rms 千萬別漏掉 √3！"]},{"id":"p-442","code":"Problem 4-42 (HW#3 #6)","title":"三相六脈波全控全橋＋RL 負載（免查圖 6 次諧波 V₆(α)）","tags":["HW#3","三相全控","免查圖 V₆"],"en":"A three-phase controlled bridge rectifier (480 V L-L, 60 Hz, α = 50°) supplies an RL load (R = 10 Ω, L = 10 mH). Find (a) Io, (b) 6th harmonic current I₆, and (c) line current I_line,rms.","zh":"三相全控六脈波橋式整流（480V L-L, 60Hz, α=50°）接 RL 負載（R=10Ω, L=10mH）。求 (a) 平均電流 Io、(b) 6 次諧波電流 I₆ 與 (c) 交流線電流有效值。","origSvg":"","assistSvg":"","babySteps":["【步驟 1：α=50° \u003c 60° ⇒ CCM！】Vo = (3Vm,LL/π)cos50° = 648.23 × 0.6428 = 416.67 V ⇒ Io = 416.67/10 = 41.67 A。","【步驟 2：免查圖精確公式算 V₆(α)】V₆(α) = (6Vm,LL / 35π)√(1 + 35sin²α) = 37.04 × √(1 + 35×0.5868) = 171.91 V。6 次諧波阻抗 Z₆ = √(10² + (6×376.99×0.01)²) = √(100+511.6) = 24.73 Ω ⇒ I₆ = 171.91/24.73 = 6.95 A（課本查圖約 6.86 A）。","【步驟 3：交流線電流】Io,rms = √(41.67² + (6.95/√2)²) = 41.956 A ⇒ Iline,rms = √(2/3)(41.956) = 34.26 A。"],"compactSteps":["α=50°\u003c60° (CCM) ⇒ Vo=(3Vm,LL/π)cos50°=416.67 V ⇒ Io=41.67 A","V₆=(6Vm,LL/35π)√(1+35sin²50°)=171.91 V, Z₆=24.73 Ω ⇒ I₆=6.95 A","Io,rms=√(41.67²+(6.95/√2)²)=41.956 A ⇒ Iline,rms=√(2/3)Io,rms=34.26 A"],"finalAnswer":"(a) Io = 41.67 A ｜ (b) I₆ = 6.95 A ｜ (c) Iline,rms = 34.26 A","erratum":"","pitfalls":["🟠 警戒：三相六脈波最低諧波是「6 次 (360Hz)」，算阻抗時是 6ωL 不是 2ωL！"]},{"id":"p-448","code":"Problem 4-48 (HW#3 #7)","title":"HVDC 高壓直流雙向輸電開放設計（230 kV / 80 MW）","tags":["HW#3","HVDC 設計","開放題"],"en":"Design an HVDC transmission link operating at 230 kV rms L-L with line resistance R = 12 Ω to transmit 80 MW. Specify Vo1, Vo2, α₁, α₂, Io, and line power loss.","zh":"設計一組 230 kV rms 線電壓、線路電阻 R=12Ω 之 HVDC 高壓直流輸電系統，將 80 MW 送至受電端。給出兩端直流電壓、觸發角、電流與線損。","origSvg":"","assistSvg":"","babySteps":["【步驟 1：先求直流電壓天花板】Vo,max = 3√2(230 kV)/π = 310.61 kV。兩端 |Vo1|, |Vo2| 都不可超過 310.61 kV！","【步驟 2：推薦最穩方案 A（仿課本 Ex. 4-15，選受電端 Vo2 = −200 kV）】\n• α₂ = cos⁻¹(−200 / 310.61) = 130.1°（逆變端 \u003e90°）\n• 輸電電流 Io = P / |Vo2| = 80 MW / 200 kV = 400 A\n• 送電端須補上線壓降：Vo1 = 200 + 0.4(12) = 204.8 kV ⇒ α₁ = cos⁻¹(204.8/310.61) = 48.8°（整流端 \u003c90°）\n• 線損 Ploss = Io²R = 400² × 12 = 1.92 MW（效率 80/81.92 = 97.66%）。"],"compactSteps":["Vo,max = 3√2(230k)/π = 310.61 kV；選 Vo2 = −200 kV ⇒ α₂ = 130.1°","Io = 80M/200k = 400 A ⇒ Vo1 = 200 + 4.8 = 204.8 kV ⇒ α₁ = 48.8°；Ploss = 1.92 MW"],"finalAnswer":"方案 A：Vo1=204.8 kV (α₁=48.8°), Vo2=−200 kV (α₂=130.1°), Io=400 A, Ploss=1.92 MW","erratum":"","pitfalls":["🟠 警戒：受電端是逆變器所以 Vo2 要寫負號且 α₂ \u003e 90°；選電壓愈高線損愈低，但不能超過 310.61 kV！"]}]},{"id":"ch5","title":"考區二：🔥 NEW Ch.5 交流電壓控制器（HW#4 全 4 題：5-7, 5-10, 5-11, 5-23）","badge":"NEW HW#4 必考","problems":[{"id":"p-57","code":"Problem 5-7 (HW#4 #1)","title":"單相 R 負載 1000～5000 W 範圍設計（α、pf、THD、最大 SCR 電流）","tags":["NEW HW#4","RAD Solver","THD 閉式"],"en":"The single-phase AC voltage controller of Fig. 5-1a has a 240 V rms, 60 Hz source and a resistive load R = 10 Ω. Determine (a) range of α for P from 1000 W to 5000 W, (b) pf at each extreme, (c) THD at each extreme, and (d) max rms and avg SCR currents.","zh":"圖 5-1a 單相交流電壓控制器電源 240V rms 60Hz、純電阻 R=10Ω。求 (a) 輸出 1000W～5000W 的觸發角 α 範圍、(b) 兩端點功率因數 pf、(c) 兩端點 THD、(d) 單顆 SCR 最大有效值與平均電流。","origSvg":"\u003csvg viewBox=\"0 0 460 150\" width=\"100%\" style=\"max-width:440px;display:block;margin:6px auto;\" xmlns=\"http://www.w3.org/2000/svg\"\u003e\n  \u003crect width=\"460\" height=\"150\" fill=\"#FFFFFF\" rx=\"6\" stroke=\"#E2E8F0\"/\u003e\n  \u003c!-- Source --\u003e\n  \u003ccircle cx=\"70\" cy=\"80\" r=\"22\" fill=\"#FFF\" stroke=\"#1E293B\" stroke-width=\"1.8\"/\u003e\n  \u003cpath d=\"M58,80 Q64,68 70,80 T82,80\" fill=\"none\" stroke=\"#1E293B\" stroke-width=\"1.6\"/\u003e\n  \u003ctext x=\"34\" y=\"84\" font-size=\"13\" font-weight=\"700\"\u003evₛ\u003c/text\u003e\n  \u003cline x1=\"70\" y1=\"58\" x2=\"70\" y2=\"36\" stroke=\"#1E293B\" stroke-width=\"1.8\"/\u003e\n  \u003cline x1=\"70\" y1=\"36\" x2=\"145\" y2=\"36\" stroke=\"#1E293B\" stroke-width=\"1.8\"/\u003e\n  \u003c!-- Antiparallel SCRs S1 / S2 --\u003e\n  \u003cline x1=\"145\" y1=\"22\" x2=\"145\" y2=\"52\" stroke=\"#1E293B\" stroke-width=\"1.8\"/\u003e\n  \u003cline x1=\"255\" y1=\"22\" x2=\"255\" y2=\"52\" stroke=\"#1E293B\" stroke-width=\"1.8\"/\u003e\n  \u003cline x1=\"145\" y1=\"22\" x2=\"255\" y2=\"22\" stroke=\"#1E293B\" stroke-width=\"1.6\"/\u003e\n  \u003cpolygon points=\"188,14 188,30 206,22\" fill=\"#FFF\" stroke=\"#1E293B\" stroke-width=\"1.6\"/\u003e\n  \u003cline x1=\"206\" y1=\"14\" x2=\"206\" y2=\"30\" stroke=\"#1E293B\" stroke-width=\"1.8\"/\u003e\n  \u003ctext x=\"200\" y=\"12\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\"\u003eS₁\u003c/text\u003e\n  \u003cline x1=\"145\" y1=\"52\" x2=\"255\" y2=\"52\" stroke=\"#1E293B\" stroke-width=\"1.6\"/\u003e\n  \u003cpolygon points=\"212,44 212,60 194,52\" fill=\"#FFF\" stroke=\"#1E293B\" stroke-width=\"1.6\"/\u003e\n  \u003cline x1=\"194\" y1=\"44\" x2=\"194\" y2=\"60\" stroke=\"#1E293B\" stroke-width=\"1.8\"/\u003e\n  \u003ctext x=\"200\" y=\"74\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\"\u003eS₂\u003c/text\u003e\n  \u003cline x1=\"255\" y1=\"36\" x2=\"365\" y2=\"36\" stroke=\"#1E293B\" stroke-width=\"1.8\"/\u003e\n  \u003c!-- Resistor R --\u003e\n  \u003cpolyline points=\"365,36 365,54 355,60 375,68 355,76 375,84 355,92 375,100 365,106 365,124\" fill=\"none\" stroke=\"#1E293B\" stroke-width=\"1.8\"/\u003e\n  \u003ctext x=\"386\" y=\"84\" font-size=\"14\" font-weight=\"700\"\u003eR\u003c/text\u003e\n  \u003ctext x=\"322\" y=\"84\" font-size=\"12\" fill=\"#334155\"\u003e+ vₒ −\u003c/text\u003e\n  \u003cline x1=\"70\" y1=\"102\" x2=\"70\" y2=\"124\" stroke=\"#1E293B\" stroke-width=\"1.8\"/\u003e\n  \u003cline x1=\"70\" y1=\"124\" x2=\"365\" y2=\"124\" stroke=\"#1E293B\" stroke-width=\"1.8\"/\u003e\n  \u003ctext x=\"220\" y=\"142\" text-anchor=\"middle\" font-size=\"11\" fill=\"#475569\"\u003eFig. 5-1a Single-phase AC voltage controller (R load)\u003c/text\u003e\n\u003c/svg\u003e","assistSvg":"\u003csvg viewBox=\"0 0 540 195\" width=\"100%\" style=\"max-width:540px;display:block;margin:6px auto;\" xmlns=\"http://www.w3.org/2000/svg\"\u003e\n    \u003crect width=\"540\" height=\"195\" fill=\"#FFFDF7\" rx=\"8\" stroke=\"#FCD34D\"/\u003e\n    \u003cline x1=\"44\" y1=\"102\" x2=\"520\" y2=\"102\" stroke=\"#475569\" stroke-width=\"1.4\"/\u003e\n    \u003cline x1=\"44\" y1=\"22\" x2=\"44\" y2=\"173\" stroke=\"#475569\" stroke-width=\"1.4\"/\u003e\n    \u003cpolyline fill=\"none\" stroke=\"#94A3B8\" stroke-dasharray=\"4,3\" stroke-width=\"1.3\" points=\"44.0,102.0 46.4,99.9 48.8,97.7 51.1,95.6 53.5,93.5 55.9,91.4 58.3,89.3 60.7,87.2 63.0,85.1 65.4,83.0 67.8,81.0 70.2,79.0 72.6,77.0 74.9,75.0 77.3,73.0 79.7,71.1 82.1,69.2 84.5,67.4 86.8,65.6 89.2,63.8 91.6,62.0 94.0,60.3 96.4,58.7 98.7,57.0 101.1,55.5 103.5,53.9 105.9,52.4 108.3,51.0 110.6,49.6 113.0,48.3 115.4,47.0 117.8,45.8 120.2,44.6 122.5,43.5 124.9,42.4 127.3,41.4 129.7,40.5 132.1,39.6 134.4,38.8 136.8,38.0 139.2,37.3 141.6,36.7 144.0,36.1 146.3,35.6 148.7,35.2 151.1,34.8 153.5,34.5 155.9,34.3 158.2,34.1 160.6,34.0 163.0,34.0 165.4,34.0 167.8,34.1 170.1,34.3 172.5,34.5 174.9,34.8 177.3,35.2 179.7,35.6 182.0,36.1 184.4,36.7 186.8,37.3 189.2,38.0 191.6,38.8 193.9,39.6 196.3,40.5 198.7,41.4 201.1,42.4 203.5,43.5 205.8,44.6 208.2,45.8 210.6,47.0 213.0,48.3 215.4,49.6 217.7,51.0 220.1,52.4 222.5,53.9 224.9,55.5 227.3,57.0 229.6,58.7 232.0,60.3 234.4,62.0 236.8,63.8 239.2,65.6 241.5,67.4 243.9,69.2 246.3,71.1 248.7,73.0 251.1,75.0 253.4,77.0 255.8,79.0 258.2,81.0 260.6,83.0 263.0,85.1 265.3,87.2 267.7,89.3 270.1,91.4 272.5,93.5 274.9,95.6 277.2,97.7 279.6,99.9 282.0,102.0 284.4,104.1 286.8,106.3 289.1,108.4 291.5,110.5 293.9,112.6 296.3,114.7 298.7,116.8 301.0,118.9 303.4,121.0 305.8,123.0 308.2,125.0 310.6,127.0 312.9,129.0 315.3,131.0 317.7,132.9 320.1,134.8 322.5,136.6 324.8,138.4 327.2,140.2 329.6,142.0 332.0,143.7 334.4,145.3 336.7,147.0 339.1,148.5 341.5,150.1 343.9,151.6 346.3,153.0 348.6,154.4 351.0,155.7 353.4,157.0 355.8,158.2 358.2,159.4 360.5,160.5 362.9,161.6 365.3,162.6 367.7,163.5 370.1,164.4 372.4,165.2 374.8,166.0 377.2,166.7 379.6,167.3 382.0,167.9 384.3,168.4 386.7,168.8 389.1,169.2 391.5,169.5 393.9,169.7 396.2,169.9 398.6,170.0 401.0,170.0 403.4,170.0 405.8,169.9 408.1,169.7 410.5,169.5 412.9,169.2 415.3,168.8 417.7,168.4 420.0,167.9 422.4,167.3 424.8,166.7 427.2,166.0 429.6,165.2 431.9,164.4 434.3,163.5 436.7,162.6 439.1,161.6 441.5,160.5 443.8,159.4 446.2,158.2 448.6,157.0 451.0,155.7 453.4,154.4 455.7,153.0 458.1,151.6 460.5,150.1 462.9,148.5 465.3,147.0 467.6,145.3 470.0,143.7 472.4,142.0 474.8,140.2 477.2,138.4 479.5,136.6 481.9,134.8 484.3,132.9 486.7,131.0 489.1,129.0 491.4,127.0 493.8,125.0 496.2,123.0 498.6,121.0 501.0,118.9 503.3,116.8 505.7,114.7 508.1,112.6 510.5,110.5 512.9,108.4 515.2,106.3 517.6,104.1 520.0,102.0\"/\u003e\n    \u003cpolyline fill=\"none\" stroke=\"#D97706\" stroke-width=\"2.5\" points=\"44.0,102.0 46.4,102.0 48.8,102.0 51.1,102.0 53.5,102.0 55.9,102.0 58.3,102.0 60.7,102.0 63.0,102.0 65.4,102.0 67.8,102.0 70.2,102.0 72.6,102.0 74.9,102.0 77.3,102.0 79.7,102.0 82.1,102.0 84.5,102.0 86.8,102.0 89.2,102.0 91.6,102.0 94.0,102.0 96.4,102.0 98.7,102.0 101.1,102.0 103.5,102.0 105.9,102.0 108.3,102.0 110.6,102.0 113.0,48.3 115.4,47.0 117.8,45.8 120.2,44.6 122.5,43.5 124.9,42.4 127.3,41.4 129.7,40.5 132.1,39.6 134.4,38.8 136.8,38.0 139.2,37.3 141.6,36.7 144.0,36.1 146.3,35.6 148.7,35.2 151.1,34.8 153.5,34.5 155.9,34.3 158.2,34.1 160.6,34.0 163.0,34.0 165.4,34.0 167.8,34.1 170.1,34.3 172.5,34.5 174.9,34.8 177.3,35.2 179.7,35.6 182.0,36.1 184.4,36.7 186.8,37.3 189.2,38.0 191.6,38.8 193.9,39.6 196.3,40.5 198.7,41.4 201.1,42.4 203.5,43.5 205.8,44.6 208.2,45.8 210.6,47.0 213.0,48.3 215.4,49.6 217.7,51.0 220.1,52.4 222.5,53.9 224.9,55.5 227.3,57.0 229.6,58.7 232.0,60.3 234.4,62.0 236.8,63.8 239.2,65.6 241.5,67.4 243.9,69.2 246.3,71.1 248.7,73.0 251.1,75.0 253.4,77.0 255.8,79.0 258.2,81.0 260.6,83.0 263.0,85.1 265.3,87.2 267.7,89.3 270.1,91.4 272.5,93.5 274.9,95.6 277.2,97.7 279.6,99.9 282.0,102.0 284.4,102.0 286.8,102.0 289.1,102.0 291.5,102.0 293.9,102.0 296.3,102.0 298.7,102.0 301.0,102.0 303.4,102.0 305.8,102.0 308.2,102.0 310.6,102.0 312.9,102.0 315.3,102.0 317.7,102.0 320.1,102.0 322.5,102.0 324.8,102.0 327.2,102.0 329.6,102.0 332.0,102.0 334.4,102.0 336.7,102.0 339.1,102.0 341.5,102.0 343.9,102.0 346.3,102.0 348.6,102.0 351.0,155.7 353.4,157.0 355.8,158.2 358.2,159.4 360.5,160.5 362.9,161.6 365.3,162.6 367.7,163.5 370.1,164.4 372.4,165.2 374.8,166.0 377.2,166.7 379.6,167.3 382.0,167.9 384.3,168.4 386.7,168.8 389.1,169.2 391.5,169.5 393.9,169.7 396.2,169.9 398.6,170.0 401.0,170.0 403.4,170.0 405.8,169.9 408.1,169.7 410.5,169.5 412.9,169.2 415.3,168.8 417.7,168.4 420.0,167.9 422.4,167.3 424.8,166.7 427.2,166.0 429.6,165.2 431.9,164.4 434.3,163.5 436.7,162.6 439.1,161.6 441.5,160.5 443.8,159.4 446.2,158.2 448.6,157.0 451.0,155.7 453.4,154.4 455.7,153.0 458.1,151.6 460.5,150.1 462.9,148.5 465.3,147.0 467.6,145.3 470.0,143.7 472.4,142.0 474.8,140.2 477.2,138.4 479.5,136.6 481.9,134.8 484.3,132.9 486.7,131.0 489.1,129.0 491.4,127.0 493.8,125.0 496.2,123.0 498.6,121.0 501.0,118.9 503.3,116.8 505.7,114.7 508.1,112.6 510.5,110.5 512.9,108.4 515.2,106.3 517.6,104.1 520.0,102.0\"/\u003e\n    \u003cline x1=\"112.2\" y1=\"28\" x2=\"112.2\" y2=\"177\" stroke=\"#DC2626\" stroke-dasharray=\"3,3\" stroke-width=\"1.3\"/\u003e\n    \u003ctext x=\"117.2\" y=\"183\" font-size=\"11\" font-weight=\"700\" fill=\"#DC2626\"\u003e觸發角 α=51.6°\u003c/text\u003e\n    \u003ctext x=\"282.0\" y=\"118\" text-anchor=\"middle\" font-size=\"11\" fill=\"#475569\"\u003eπ (180°)\u003c/text\u003e\n    \u003ctext x=\"520.0\" y=\"118\" text-anchor=\"end\" font-size=\"11\" fill=\"#475569\"\u003e2π (360°)\u003c/text\u003e\n    \u003ctext x=\"52\" y=\"20\" font-size=\"11\" font-weight=\"700\" fill=\"#9A3412\"\u003e【解題輔助標註圖】單相交流調壓器 R 負載輸出波形 vo(ωt)（真實正弦裁切繪製）\u003c/text\u003e\n  \u003c/svg\u003e","babySteps":["【步驟 1：由目標功率求 Vo,rms 與 pf（純電阻 pf = Vo,rms/Vs！）】\n• 1000 W 時：Vo = √(1000×10) = 100 V ⇒ pf = 100/240 = 0.4167。切 RAD 用 Solver 解 1 − α/π + sin(2α)/(2π) = (0.4167)² ⇒ α = 2.1415 rad = 122.70°。\n• 5000 W 時：Vo = √(5000×10) = 223.61 V ⇒ pf = 223.61/240 = 0.9317。解得 α = 0.9011 rad = 51.63°。","【步驟 2：免積分閉式公式算基波 C₁ 與 THD】滿導通基準電流 Ibase = 240/10 = 24 A；基波比 C₁(α) = √[(−sin²α/π)² + (pf²)²]，且 THD = √[(pf/C₁)² − 1]：\n• 1000 W：C₁ = 0.2845 (I₁=6.828 A) ⇒ THD = 107.0%\n• 5000 W：C₁ = 0.8898 (I₁=21.356 A) ⇒ THD = 31.0%。","【步驟 3：單顆 SCR 最大電流必發生在 5000 W（α 最小時）】Io,rms = 223.61/10 = 22.361 A，單顆只導通半週期：ISCR,rms = Io,rms/√2 = 15.81 A；ISCR,avg = (Vm/2πR)(1+cosα) = (339.41/20π)(1+cos51.63°) = 8.76 A。"],"compactSteps":["(a)(b) 1000W: Vo=100V, pf=0.417, α=122.70°；5000W: Vo=223.61V, pf=0.932, α=51.63°","(c) C₁=√[(−sin²α/π)²+(pf²)²] ⇒ 1000W THD=107.0%；5000W THD=31.0%","(d) 最大在 5000W：ISCR,rms=22.361/√2=15.81 A；ISCR,avg=(339.41/20π)(1+cos51.63°)=8.76 A"],"finalAnswer":"(a) 51.63°≤α≤122.70° ｜ (b) 0.417 / 0.932 ｜ (c) 107.0% / 31.0% ｜ (d) 15.81 A / 8.76 A","erratum":"","pitfalls":["🔴 高危：公式裡的 α/π 必須是弧度制 RAD！若把角度 51.63 直接除以 π 會直接爆炸！"]},{"id":"p-510","code":"Problem 5-10 (HW#4 #2)","title":"單相 R 負載（240V, 25Ω, α=60°）奇次諧波電流與 THD","tags":["NEW HW#4","傅立葉諧波","THD"],"en":"A single-phase AC voltage controller (240 V rms, 60 Hz, R = 25 Ω) operates at α = 60°. Find (a) Vo,rms, (b) P, (c) pf, (d) I₁, I₃, I₅, I₇ rms, and (e) THD.","zh":"單相交流調壓器（240V rms 60Hz, R=25Ω）於 α=60° 操作。求 (a) Vo,rms、(b) 功率 P、(c) pf、(d) 第 1, 3, 5, 7 次諧波電流有效值與 (e) THD。","origSvg":"","assistSvg":"\u003csvg viewBox=\"0 0 540 195\" width=\"100%\" style=\"max-width:540px;display:block;margin:6px auto;\" xmlns=\"http://www.w3.org/2000/svg\"\u003e\n    \u003crect width=\"540\" height=\"195\" fill=\"#FFFDF7\" rx=\"8\" stroke=\"#FCD34D\"/\u003e\n    \u003cline x1=\"44\" y1=\"102\" x2=\"520\" y2=\"102\" stroke=\"#475569\" stroke-width=\"1.4\"/\u003e\n    \u003cline x1=\"44\" y1=\"22\" x2=\"44\" y2=\"173\" stroke=\"#475569\" stroke-width=\"1.4\"/\u003e\n    \u003cpolyline fill=\"none\" stroke=\"#94A3B8\" stroke-dasharray=\"4,3\" stroke-width=\"1.3\" points=\"44.0,102.0 46.4,99.9 48.8,97.7 51.1,95.6 53.5,93.5 55.9,91.4 58.3,89.3 60.7,87.2 63.0,85.1 65.4,83.0 67.8,81.0 70.2,79.0 72.6,77.0 74.9,75.0 77.3,73.0 79.7,71.1 82.1,69.2 84.5,67.4 86.8,65.6 89.2,63.8 91.6,62.0 94.0,60.3 96.4,58.7 98.7,57.0 101.1,55.5 103.5,53.9 105.9,52.4 108.3,51.0 110.6,49.6 113.0,48.3 115.4,47.0 117.8,45.8 120.2,44.6 122.5,43.5 124.9,42.4 127.3,41.4 129.7,40.5 132.1,39.6 134.4,38.8 136.8,38.0 139.2,37.3 141.6,36.7 144.0,36.1 146.3,35.6 148.7,35.2 151.1,34.8 153.5,34.5 155.9,34.3 158.2,34.1 160.6,34.0 163.0,34.0 165.4,34.0 167.8,34.1 170.1,34.3 172.5,34.5 174.9,34.8 177.3,35.2 179.7,35.6 182.0,36.1 184.4,36.7 186.8,37.3 189.2,38.0 191.6,38.8 193.9,39.6 196.3,40.5 198.7,41.4 201.1,42.4 203.5,43.5 205.8,44.6 208.2,45.8 210.6,47.0 213.0,48.3 215.4,49.6 217.7,51.0 220.1,52.4 222.5,53.9 224.9,55.5 227.3,57.0 229.6,58.7 232.0,60.3 234.4,62.0 236.8,63.8 239.2,65.6 241.5,67.4 243.9,69.2 246.3,71.1 248.7,73.0 251.1,75.0 253.4,77.0 255.8,79.0 258.2,81.0 260.6,83.0 263.0,85.1 265.3,87.2 267.7,89.3 270.1,91.4 272.5,93.5 274.9,95.6 277.2,97.7 279.6,99.9 282.0,102.0 284.4,104.1 286.8,106.3 289.1,108.4 291.5,110.5 293.9,112.6 296.3,114.7 298.7,116.8 301.0,118.9 303.4,121.0 305.8,123.0 308.2,125.0 310.6,127.0 312.9,129.0 315.3,131.0 317.7,132.9 320.1,134.8 322.5,136.6 324.8,138.4 327.2,140.2 329.6,142.0 332.0,143.7 334.4,145.3 336.7,147.0 339.1,148.5 341.5,150.1 343.9,151.6 346.3,153.0 348.6,154.4 351.0,155.7 353.4,157.0 355.8,158.2 358.2,159.4 360.5,160.5 362.9,161.6 365.3,162.6 367.7,163.5 370.1,164.4 372.4,165.2 374.8,166.0 377.2,166.7 379.6,167.3 382.0,167.9 384.3,168.4 386.7,168.8 389.1,169.2 391.5,169.5 393.9,169.7 396.2,169.9 398.6,170.0 401.0,170.0 403.4,170.0 405.8,169.9 408.1,169.7 410.5,169.5 412.9,169.2 415.3,168.8 417.7,168.4 420.0,167.9 422.4,167.3 424.8,166.7 427.2,166.0 429.6,165.2 431.9,164.4 434.3,163.5 436.7,162.6 439.1,161.6 441.5,160.5 443.8,159.4 446.2,158.2 448.6,157.0 451.0,155.7 453.4,154.4 455.7,153.0 458.1,151.6 460.5,150.1 462.9,148.5 465.3,147.0 467.6,145.3 470.0,143.7 472.4,142.0 474.8,140.2 477.2,138.4 479.5,136.6 481.9,134.8 484.3,132.9 486.7,131.0 489.1,129.0 491.4,127.0 493.8,125.0 496.2,123.0 498.6,121.0 501.0,118.9 503.3,116.8 505.7,114.7 508.1,112.6 510.5,110.5 512.9,108.4 515.2,106.3 517.6,104.1 520.0,102.0\"/\u003e\n    \u003cpolyline fill=\"none\" stroke=\"#D97706\" stroke-width=\"2.5\" points=\"44.0,102.0 46.4,102.0 48.8,102.0 51.1,102.0 53.5,102.0 55.9,102.0 58.3,102.0 60.7,102.0 63.0,102.0 65.4,102.0 67.8,102.0 70.2,102.0 72.6,102.0 74.9,102.0 77.3,102.0 79.7,102.0 82.1,102.0 84.5,102.0 86.8,102.0 89.2,102.0 91.6,102.0 94.0,102.0 96.4,102.0 98.7,102.0 101.1,102.0 103.5,102.0 105.9,102.0 108.3,102.0 110.6,102.0 113.0,102.0 115.4,102.0 117.8,102.0 120.2,102.0 122.5,102.0 124.9,42.4 127.3,41.4 129.7,40.5 132.1,39.6 134.4,38.8 136.8,38.0 139.2,37.3 141.6,36.7 144.0,36.1 146.3,35.6 148.7,35.2 151.1,34.8 153.5,34.5 155.9,34.3 158.2,34.1 160.6,34.0 163.0,34.0 165.4,34.0 167.8,34.1 170.1,34.3 172.5,34.5 174.9,34.8 177.3,35.2 179.7,35.6 182.0,36.1 184.4,36.7 186.8,37.3 189.2,38.0 191.6,38.8 193.9,39.6 196.3,40.5 198.7,41.4 201.1,42.4 203.5,43.5 205.8,44.6 208.2,45.8 210.6,47.0 213.0,48.3 215.4,49.6 217.7,51.0 220.1,52.4 222.5,53.9 224.9,55.5 227.3,57.0 229.6,58.7 232.0,60.3 234.4,62.0 236.8,63.8 239.2,65.6 241.5,67.4 243.9,69.2 246.3,71.1 248.7,73.0 251.1,75.0 253.4,77.0 255.8,79.0 258.2,81.0 260.6,83.0 263.0,85.1 265.3,87.2 267.7,89.3 270.1,91.4 272.5,93.5 274.9,95.6 277.2,97.7 279.6,99.9 282.0,102.0 284.4,102.0 286.8,102.0 289.1,102.0 291.5,102.0 293.9,102.0 296.3,102.0 298.7,102.0 301.0,102.0 303.4,102.0 305.8,102.0 308.2,102.0 310.6,102.0 312.9,102.0 315.3,102.0 317.7,102.0 320.1,102.0 322.5,102.0 324.8,102.0 327.2,102.0 329.6,102.0 332.0,102.0 334.4,102.0 336.7,102.0 339.1,102.0 341.5,102.0 343.9,102.0 346.3,102.0 348.6,102.0 351.0,102.0 353.4,102.0 355.8,102.0 358.2,102.0 360.5,102.0 362.9,161.6 365.3,162.6 367.7,163.5 370.1,164.4 372.4,165.2 374.8,166.0 377.2,166.7 379.6,167.3 382.0,167.9 384.3,168.4 386.7,168.8 389.1,169.2 391.5,169.5 393.9,169.7 396.2,169.9 398.6,170.0 401.0,170.0 403.4,170.0 405.8,169.9 408.1,169.7 410.5,169.5 412.9,169.2 415.3,168.8 417.7,168.4 420.0,167.9 422.4,167.3 424.8,166.7 427.2,166.0 429.6,165.2 431.9,164.4 434.3,163.5 436.7,162.6 439.1,161.6 441.5,160.5 443.8,159.4 446.2,158.2 448.6,157.0 451.0,155.7 453.4,154.4 455.7,153.0 458.1,151.6 460.5,150.1 462.9,148.5 465.3,147.0 467.6,145.3 470.0,143.7 472.4,142.0 474.8,140.2 477.2,138.4 479.5,136.6 481.9,134.8 484.3,132.9 486.7,131.0 489.1,129.0 491.4,127.0 493.8,125.0 496.2,123.0 498.6,121.0 501.0,118.9 503.3,116.8 505.7,114.7 508.1,112.6 510.5,110.5 512.9,108.4 515.2,106.3 517.6,104.1 520.0,102.0\"/\u003e\n    \u003cline x1=\"123.3\" y1=\"28\" x2=\"123.3\" y2=\"177\" stroke=\"#DC2626\" stroke-dasharray=\"3,3\" stroke-width=\"1.3\"/\u003e\n    \u003ctext x=\"128.3\" y=\"183\" font-size=\"11\" font-weight=\"700\" fill=\"#DC2626\"\u003e觸發角 α=60°\u003c/text\u003e\n    \u003ctext x=\"282.0\" y=\"118\" text-anchor=\"middle\" font-size=\"11\" fill=\"#475569\"\u003eπ (180°)\u003c/text\u003e\n    \u003ctext x=\"520.0\" y=\"118\" text-anchor=\"end\" font-size=\"11\" fill=\"#475569\"\u003e2π (360°)\u003c/text\u003e\n    \u003ctext x=\"52\" y=\"20\" font-size=\"11\" font-weight=\"700\" fill=\"#9A3412\"\u003e【解題輔助標註圖】單相交流調壓器 R 負載輸出波形 vo(ωt)（真實正弦裁切繪製）\u003c/text\u003e\n  \u003c/svg\u003e","babySteps":["【步驟 1：求 Vo,rms、P 與 pf】α = 60° = π/3 rad。pf = √[1 − 1/3 + sin(120°)/(2π)] = √[0.6667 + 0.1378] = 0.8969。Vo,rms = 240 × 0.8969 = 215.3 V；Io,rms = 215.3/25 = 8.611 A；P = 215.3²/25 = 1854 W。","【步驟 2：各奇次諧波電流（Ibase = 240/25 = 9.60 A）】依傅立葉展開（或查課本 Fig. 5-3）：C₁=0.8392, C₃=0.2387, C₅=0.1378, C₇=0.0689 ⇒ 乘以 9.60 A 得 I₁=8.06 A, I₃=2.29 A, I₅=1.32 A, I₇=0.66 A。","【步驟 3：THD】THD = √(Io,rms² − I₁²) / I₁ = √(8.611² − 8.056²) / 8.056 = 37.7%。"],"compactSteps":["α=π/3 ⇒ pf=0.8969 ⇒ Vo,rms=215.3 V (Io=8.611 A), P=1854 W","Ibase=9.60 A ⇒ I₁=8.06 A, I₃=2.29 A, I₅=1.32 A, I₇=0.66 A","THD = √(8.611² − 8.056²) / 8.056 = 37.7%"],"finalAnswer":"(a) 215.3 V ｜ (b) 1854 W ｜ (c) 0.897 ｜ (d) 8.06, 2.29, 1.32, 0.66 A ｜ (e) 37.7%","erratum":"","pitfalls":["🟠 警戒：單相對稱控制只有「奇次諧波」，沒有偶次與直流分量！"]},{"id":"p-511","code":"Problem 5-11 (HW#4 #3)","title":"單相 RL 阻感負載（240V, 12Ω, 20mH, α=80°）熄弧角 β 與定積分","tags":["NEW HW#4","RAD Solver+積分","RL 負載"],"en":"The single-phase AC voltage controller of Fig. 5-4a has 240 V rms, 60 Hz source, R = 12 Ω, L = 20 mH, and α = 80°. Determine (a) β, (b) Io,rms, (c) ISCR,rms, (d) P, and (e) pf.","zh":"圖 5-4a 單相交流電壓控制器電源 240V rms 60Hz，RL 負載 R=12Ω, L=20mH，觸發角 α=80°。求 (a) 熄弧角 β、(b) Io,rms、(c) ISCR,rms、(d) 負載實功 P 與 (e) 功率因數 pf。","origSvg":"\u003csvg viewBox=\"0 0 460 150\" width=\"100%\" style=\"max-width:440px;display:block;margin:6px auto;\" xmlns=\"http://www.w3.org/2000/svg\"\u003e\n  \u003crect width=\"460\" height=\"150\" fill=\"#FFFFFF\" rx=\"6\" stroke=\"#E2E8F0\"/\u003e\n  \u003ccircle cx=\"70\" cy=\"76\" r=\"22\" fill=\"#FFF\" stroke=\"#1E293B\" stroke-width=\"1.8\"/\u003e\n  \u003cpath d=\"M58,76 Q64,64 70,76 T82,76\" fill=\"none\" stroke=\"#1E293B\" stroke-width=\"1.6\"/\u003e\n  \u003ctext x=\"34\" y=\"80\" font-size=\"13\" font-weight=\"700\"\u003evₛ\u003c/text\u003e\n  \u003cline x1=\"70\" y1=\"54\" x2=\"70\" y2=\"28\" stroke=\"#1E293B\" stroke-width=\"1.8\"/\u003e\n  \u003cline x1=\"70\" y1=\"28\" x2=\"145\" y2=\"28\" stroke=\"#1E293B\" stroke-width=\"1.8\"/\u003e\n  \u003cline x1=\"145\" y1=\"14\" x2=\"145\" y2=\"44\" stroke=\"#1E293B\" stroke-width=\"1.8\"/\u003e\n  \u003cline x1=\"255\" y1=\"14\" x2=\"255\" y2=\"44\" stroke=\"#1E293B\" stroke-width=\"1.8\"/\u003e\n  \u003cline x1=\"145\" y1=\"14\" x2=\"255\" y2=\"14\" stroke=\"#1E293B\" stroke-width=\"1.6\"/\u003e\n  \u003cpolygon points=\"188,6 188,22 206,14\" fill=\"#FFF\" stroke=\"#1E293B\" stroke-width=\"1.6\"/\u003e\n  \u003cline x1=\"206\" y1=\"6\" x2=\"206\" y2=\"22\" stroke=\"#1E293B\" stroke-width=\"1.8\"/\u003e\n  \u003cline x1=\"145\" y1=\"44\" x2=\"255\" y2=\"44\" stroke=\"#1E293B\" stroke-width=\"1.6\"/\u003e\n  \u003cpolygon points=\"212,36 212,52 194,44\" fill=\"#FFF\" stroke=\"#1E293B\" stroke-width=\"1.6\"/\u003e\n  \u003cline x1=\"194\" y1=\"36\" x2=\"194\" y2=\"52\" stroke=\"#1E293B\" stroke-width=\"1.8\"/\u003e\n  \u003cline x1=\"255\" y1=\"28\" x2=\"365\" y2=\"28\" stroke=\"#1E293B\" stroke-width=\"1.8\"/\u003e\n  \u003c!-- R + L --\u003e\n  \u003cpolyline points=\"365,28 365,38 357,42 373,48 357,54 373,60 365,64 365,74\" fill=\"none\" stroke=\"#1E293B\" stroke-width=\"1.8\"/\u003e\n  \u003ctext x=\"385\" y=\"55\" font-size=\"13\" font-weight=\"700\"\u003eR\u003c/text\u003e\n  \u003cpath d=\"M365,74 C378,74 378,86 365,86 C378,86 378,98 365,98 C378,98 378,110 365,110\" fill=\"none\" stroke=\"#1E293B\" stroke-width=\"1.8\"/\u003e\n  \u003ctext x=\"385\" y=\"96\" font-size=\"13\" font-weight=\"700\"\u003eL\u003c/text\u003e\n  \u003cline x1=\"365\" y1=\"110\" x2=\"365\" y2=\"124\" stroke=\"#1E293B\" stroke-width=\"1.8\"/\u003e\n  \u003cline x1=\"70\" y1=\"98\" x2=\"70\" y2=\"124\" stroke=\"#1E293B\" stroke-width=\"1.8\"/\u003e\n  \u003cline x1=\"70\" y1=\"124\" x2=\"365\" y2=\"124\" stroke=\"#1E293B\" stroke-width=\"1.8\"/\u003e\n  \u003ctext x=\"220\" y=\"142\" text-anchor=\"middle\" font-size=\"11\" fill=\"#475569\"\u003eFig. 5-4a Single-phase AC voltage controller (RL load)\u003c/text\u003e\n\u003c/svg\u003e","assistSvg":"","babySteps":["【步驟 1：判別是否斷續（比較 α 與負載角 θ）】XL = 376.99 × 0.02 = 7.540 Ω；Z = √(12² + 7.540²) = 14.172 Ω；θ = tan⁻¹(7.540/12) = 32.14° (0.5610 rad)；ωτ = XL/R = 0.6283。因 α = 80° (1.3963 rad) \u003e θ，屬不連續導通！","【步驟 2：切 RAD 解熄弧角 β】電流式 i(ωt) = (240√2/14.172)[sin(ωt−0.5610) − sin(1.3963−0.5610)e^((1.3963−ωt)/0.6283)] = 23.949[sin(ωt−0.5610) − 0.7415e^((1.3963−ωt)/0.6283)]。令 i(β)=0，RAD Solver 解得 β = 3.6831 rad = 211.03°。","【步驟 3：fx-991CW 定積分算 Io,rms】Io,rms = √[(1/π)∫_1.3963^3.6831 i(x)² dx] = 11.986 ≈ 11.99 A。","【步驟 4：求 ISCR,rms、P 與 pf】ISCR,rms = 11.986/√2 = 8.48 A；P = Io,rms²·R = 11.986² × 12 = 1724 W；⚠️ RL 負載不可用 Vo/Vs！必用 pf = P/(Vs·Io,rms) = 1723.9 / (240×11.986) = 0.599。"],"compactSteps":["XL=7.540 Ω, Z=14.172 Ω, θ=32.14°(0.5610 rad), ωτ=0.6283；α=80°\u003eθ 斷續","RAD Solver 解 i(β)=0 ⇒ β=3.6831 rad (211.03°)；定積分 ∫ 得 Io,rms=11.99 A","ISCR,rms=11.986/√2=8.48 A；P=11.986²(12)=1724 W；pf=1723.9/(240×11.986)=0.599"],"finalAnswer":"(a) β=211.03° ｜ (b) Io,rms=11.99 A ｜ (c) ISCR,rms=8.48 A ｜ (d) P=1724 W ｜ (e) pf=0.599","erratum":"","pitfalls":["🔴 高危：RL 負載的功率因數「嚴禁」套純電阻的 Vo/Vs，必須用 P/(Vs·Io,rms)！"]},{"id":"p-523","code":"Problem 5-23 (HW#4 #4)","title":"三相 Y 接浮動中性點 R 負載（480V L-L, 10Ω, α=75° 黃金約分！）","tags":["NEW HW#4","三相調壓","Eq. 5-16"],"en":"The three-phase Y-connected AC voltage controller of Fig. 5-7a has 480 V rms L-L 60 Hz source, R = 10 Ω/phase, and α = 75°. Find (a) Vo,rms, (b) Io,rms, (c) total P, (d) ISCR,rms \u0026 ISCR,avg, and (e) pf.","zh":"圖 5-7a 三相 Y 接浮動中性點交流調壓器，電源 480V L-L 60Hz，每相電阻 R=10Ω，α=75°。求 (a) 相電壓有效值、(b) 相電流有效值、(c) 三相總實功、(d) 單顆 SCR 有效值與平均電流、(e) 功率因數。","origSvg":"\u003csvg viewBox=\"0 0 480 155\" width=\"100%\" style=\"max-width:460px;display:block;margin:6px auto;\" xmlns=\"http://www.w3.org/2000/svg\"\u003e\n  \u003crect width=\"480\" height=\"155\" fill=\"#FFFFFF\" rx=\"6\" stroke=\"#E2E8F0\"/\u003e\n  \u003ctext x=\"34\" y=\"38\" font-size=\"13\" font-weight=\"700\"\u003eA\u003c/text\u003e\n  \u003ctext x=\"34\" y=\"78\" font-size=\"13\" font-weight=\"700\"\u003eB\u003c/text\u003e\n  \u003ctext x=\"34\" y=\"118\" font-size=\"13\" font-weight=\"700\"\u003eC\u003c/text\u003e\n  \u003cline x1=\"52\" y1=\"34\" x2=\"145\" y2=\"34\" stroke=\"#1E293B\" stroke-width=\"1.8\"/\u003e\n  \u003cline x1=\"52\" y1=\"74\" x2=\"145\" y2=\"74\" stroke=\"#1E293B\" stroke-width=\"1.8\"/\u003e\n  \u003cline x1=\"52\" y1=\"114\" x2=\"145\" y2=\"114\" stroke=\"#1E293B\" stroke-width=\"1.8\"/\u003e\n  \u003crect x=\"145\" y=\"22\" width=\"84\" height=\"24\" rx=\"4\" fill=\"#F8FAFC\" stroke=\"#1E293B\" stroke-width=\"1.6\"/\u003e\u003ctext x=\"187\" y=\"38\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\"\u003eS₁ ⇄ S₄\u003c/text\u003e\n  \u003crect x=\"145\" y=\"62\" width=\"84\" height=\"24\" rx=\"4\" fill=\"#F8FAFC\" stroke=\"#1E293B\" stroke-width=\"1.6\"/\u003e\u003ctext x=\"187\" y=\"78\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\"\u003eS₃ ⇄ S₆\u003c/text\u003e\n  \u003crect x=\"145\" y=\"102\" width=\"84\" height=\"24\" rx=\"4\" fill=\"#F8FAFC\" stroke=\"#1E293B\" stroke-width=\"1.6\"/\u003e\u003ctext x=\"187\" y=\"118\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\"\u003eS₅ ⇄ S₂\u003c/text\u003e\n  \u003cline x1=\"229\" y1=\"34\" x2=\"310\" y2=\"34\" stroke=\"#1E293B\" stroke-width=\"1.8\"/\u003e\n  \u003cline x1=\"229\" y1=\"74\" x2=\"310\" y2=\"74\" stroke=\"#1E293B\" stroke-width=\"1.8\"/\u003e\n  \u003cline x1=\"229\" y1=\"114\" x2=\"310\" y2=\"114\" stroke=\"#1E293B\" stroke-width=\"1.8\"/\u003e\n  \u003crect x=\"310\" y=\"24\" width=\"54\" height=\"20\" fill=\"#FFF\" stroke=\"#1E293B\" stroke-width=\"1.6\"/\u003e\u003ctext x=\"337\" y=\"38\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\"\u003eR\u003c/text\u003e\n  \u003crect x=\"310\" y=\"64\" width=\"54\" height=\"20\" fill=\"#FFF\" stroke=\"#1E293B\" stroke-width=\"1.6\"/\u003e\u003ctext x=\"337\" y=\"78\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\"\u003eR\u003c/text\u003e\n  \u003crect x=\"310\" y=\"104\" width=\"54\" height=\"20\" fill=\"#FFF\" stroke=\"#1E293B\" stroke-width=\"1.6\"/\u003e\u003ctext x=\"337\" y=\"118\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\"\u003eR\u003c/text\u003e\n  \u003cpolyline points=\"364,34 405,34 405,114 364,114\" fill=\"none\" stroke=\"#1E293B\" stroke-width=\"1.8\"/\u003e\n  \u003cline x1=\"364\" y1=\"74\" x2=\"405\" y2=\"74\" stroke=\"#1E293B\" stroke-width=\"1.8\"/\u003e\n  \u003ccircle cx=\"405\" cy=\"74\" r=\"3.5\" fill=\"#1E293B\"/\u003e\n  \u003ctext x=\"415\" y=\"78\" font-size=\"11\" font-weight=\"700\"\u003en (浮動)\u003c/text\u003e\n  \u003ctext x=\"240\" y=\"146\" text-anchor=\"middle\" font-size=\"11\" fill=\"#475569\"\u003eFig. 5-7a Three-phase Y-connected AC voltage controller (R load)\u003c/text\u003e\n\u003c/svg\u003e","assistSvg":"","babySteps":["【步驟 1：先算相電壓並選對區間公式！】VL-N = 480/√3 = 277.13 V。因為 60° ≤ α = 75° ≤ 90°，套用課本 Eq. (5-16)：Vo,rms = VL-N · √[1/2 + (3/4π)(sin2α + sin(2α+60°))]。","【步驟 2：超美三角約分！】2α = 150°、2α+60° = 210° ⇒ sin150° + sin210° = (+0.5) + (−0.5) = 0！根號裡直接剩 √(1/2)！故 Vo,rms = (480/√3)/√2 = 480/√6 = 195.96 ≈ 196.0 V；Io,rms = 19.60 A。","【步驟 3：三相總功率必乘 3！】P = 3 × Io,rms² × R = 3 × (19.596)² × 10 = 11520 W。","【步驟 4：單顆 SCR 電流與 pf（⚠️ 別套錯單相平均公式！）】ISCR,rms = 19.596/√2 = 13.86 A；三相區間平均電流 ISCR,avg = (Vm,LL / 2πR)[cos(α+30°) + sinα] = (480√2 / 20π)[cos105° + sin75°] = (480√2/20π)(√2/2) = 24/π = 7.64 A；pf = Vo,rms/VL-N = 1/√2 = 0.707。"],"compactSteps":["VL-N=480/√3=277.13 V；60°≤75°≤90° 套 Eq.(5-16)：sin150°+sin210°=0 ⇒ Vo,rms=480/√6=196.0 V, Io=19.60 A","P = 3(19.596)²(10) = 11520 W；ISCR,rms = 13.86 A；ISCR,avg = 24/π = 7.64 A；pf = 1/√2 = 0.707"],"finalAnswer":"(a) 196.0 V ｜ (b) 19.60 A ｜ (c) 11520 W ｜ (d) 13.86 A / 7.64 A ｜ (e) pf = 0.707","erratum":"","pitfalls":["🔴 高危：三相總實功忘記乘 3 或誤套單相 (1+cosα) 平均公式，必丟一半以上分數！"]}]},{"id":"ch6","title":"考區三：Ch.6 DC-DC 轉換器（Buck / Boost / Buck-Boost 三大核心）","badge":"Ch.6 DC-DC 核心","problems":[{"id":"p-64","code":"Problem 6-4 (Buck 降壓)","title":"Buck 轉換器 CCM 驗證、電感電流上下限與電壓漣波","tags":["Ch.6 DC-DC","Buck 降壓","CCM"],"en":"A Buck converter has Vs = 24 V, D = 0.65, L = 25 μH, C = 15 μF, R = 10 Ω, and f = 100 kHz. Verify CCM and find Vo, Imax, Imin, and ΔVo/Vo.","zh":"降壓型轉換器 Vs=24V, D=0.65, L=25μH, C=15μF, R=10Ω, f=100kHz。驗證 CCM 並求 Vo、電感最大最小電流與輸出電壓漣波比。","origSvg":"\u003csvg viewBox=\"0 0 460 135\" width=\"100%\" style=\"max-width:440px;display:block;margin:6px auto;\" xmlns=\"http://www.w3.org/2000/svg\"\u003e\n  \u003crect width=\"460\" height=\"135\" fill=\"#FFFFFF\" rx=\"6\" stroke=\"#E2E8F0\"/\u003e\n  \u003cline x1=\"50\" y1=\"45\" x2=\"50\" y2=\"30\" stroke=\"#1E293B\" stroke-width=\"1.8\"/\u003e\n  \u003cline x1=\"36\" y1=\"58\" x2=\"64\" y2=\"58\" stroke=\"#1E293B\" stroke-width=\"2.4\"/\u003e\n  \u003cline x1=\"42\" y1=\"68\" x2=\"58\" y2=\"68\" stroke=\"#1E293B\" stroke-width=\"1.6\"/\u003e\n  \u003ctext x=\"22\" y=\"68\" font-size=\"12\" font-weight=\"700\"\u003eVₛ\u003c/text\u003e\n  \u003cline x1=\"50\" y1=\"68\" x2=\"50\" y2=\"112\" stroke=\"#1E293B\" stroke-width=\"1.8\"/\u003e\n  \u003cline x1=\"50\" y1=\"30\" x2=\"110\" y2=\"30\" stroke=\"#1E293B\" stroke-width=\"1.8\"/\u003e\n  \u003cline x1=\"110\" y1=\"30\" x2=\"146\" y2=\"16\" stroke=\"#1E293B\" stroke-width=\"2.2\"/\u003e\u003ctext x=\"128\" y=\"14\" font-size=\"11\" font-weight=\"700\"\u003eSW (D)\u003c/text\u003e\n  \u003cline x1=\"148\" y1=\"30\" x2=\"210\" y2=\"30\" stroke=\"#1E293B\" stroke-width=\"1.8\"/\u003e\n  \u003c!-- Diode --\u003e\n  \u003cline x1=\"178\" y1=\"30\" x2=\"178\" y2=\"64\" stroke=\"#1E293B\" stroke-width=\"1.6\"/\u003e\n  \u003cpolygon points=\"168,82 188,82 178,64\" fill=\"#FFF\" stroke=\"#1E293B\" stroke-width=\"1.6\"/\u003e\n  \u003cline x1=\"168\" y1=\"64\" x2=\"188\" y2=\"64\" stroke=\"#1E293B\" stroke-width=\"1.8\"/\u003e\n  \u003cline x1=\"178\" y1=\"82\" x2=\"178\" y2=\"112\" stroke=\"#1E293B\" stroke-width=\"1.6\"/\u003e\n  \u003c!-- Inductor L --\u003e\n  \u003cpath d=\"M210,30 C210,16 226,16 226,30 C226,16 242,16 242,30 C242,16 258,16 258,30 C258,16 274,16 274,30\" fill=\"none\" stroke=\"#1E293B\" stroke-width=\"1.8\"/\u003e\n  \u003ctext x=\"242\" y=\"14\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\"\u003eL\u003c/text\u003e\n  \u003cline x1=\"274\" y1=\"30\" x2=\"385\" y2=\"30\" stroke=\"#1E293B\" stroke-width=\"1.8\"/\u003e\n  \u003c!-- Cap C --\u003e\n  \u003cline x1=\"315\" y1=\"30\" x2=\"315\" y2=\"66\" stroke=\"#1E293B\" stroke-width=\"1.6\"/\u003e\n  \u003cline x1=\"302\" y1=\"66\" x2=\"328\" y2=\"66\" stroke=\"#1E293B\" stroke-width=\"2\"/\u003e\n  \u003cline x1=\"302\" y1=\"76\" x2=\"328\" y2=\"76\" stroke=\"#1E293B\" stroke-width=\"2\"/\u003e\n  \u003cline x1=\"315\" y1=\"76\" x2=\"315\" y2=\"112\" stroke=\"#1E293B\" stroke-width=\"1.6\"/\u003e\n  \u003ctext x=\"334\" y=\"75\" font-size=\"12\" font-weight=\"700\"\u003eC\u003c/text\u003e\n  \u003c!-- Load R --\u003e\n  \u003cpolyline points=\"385,30 385,48 377,53 393,60 377,67 393,74 377,81 393,88 385,93 385,112\" fill=\"none\" stroke=\"#1E293B\" stroke-width=\"1.8\"/\u003e\n  \u003ctext x=\"404\" y=\"74\" font-size=\"13\" font-weight=\"700\"\u003eR\u003c/text\u003e\n  \u003cline x1=\"50\" y1=\"112\" x2=\"385\" y2=\"112\" stroke=\"#1E293B\" stroke-width=\"1.8\"/\u003e\n  \u003ctext x=\"230\" y=\"129\" text-anchor=\"middle\" font-size=\"11\" fill=\"#475569\"\u003eBuck Converter (CCM: Vo = D·Vs)\u003c/text\u003e\n\u003c/svg\u003e","assistSvg":"","babySteps":["【步驟 1：驗證 CCM】Lmin = (1−D)R / (2f) = (0.35×10) / (2×10⁵) = 17.5 μH \u003c 25 μH ⇒ 確認 CCM！","【步驟 2：輸出電壓與電感電流】Vo = D·Vs = 0.65 × 24 = 15.60 V；Buck 電感直接串負載，故 IL = Io = 15.60/10 = 1.56 A。峰對峰漣波 ΔiL = (Vs−Vo)D / (Lf) = (8.4×0.65)/(25×10⁻⁶×10⁵) = 2.184 A ⇒ Imax = 1.56 + 1.092 = 2.652 A、Imin = 1.56 − 1.092 = 0.468 A (\u003e0 再次印證 CCM ✔)。","【步驟 3：電壓漣波比】ΔVo/Vo = (1−D) / (8LCf²) = 0.35 / (8×25×10⁻⁶×15×10⁻⁶×10¹⁰) = 0.35 / 30 = 1.17%。"],"compactSteps":["Lmin=(1−D)R/(2f)=17.5μH\u003c25μH (CCM)；Vo=DVs=15.60 V, IL=1.56 A","ΔiL=2.184 A ⇒ Imax=2.652 A, Imin=0.468 A；ΔVo/Vo=(1−D)/(8LCf²)=1.17%"],"finalAnswer":"Vo = 15.60 V ｜ Imax/Imin = 2.652 / 0.468 A ｜ ΔVo/Vo = 1.17%","erratum":"","pitfalls":["🟠 警戒：算 Imax/Imin 時是加/減「一半的 ΔiL（即 ΔiL/2）」，不要加整個 ΔiL！"]},{"id":"p-617","code":"Problem 6-17 (Boost 升壓)","title":"Boost 轉換器 CCM 驗證、電感/二極體電流與電壓漣波","tags":["Ch.6 DC-DC","Boost 升壓","CCM"],"en":"A Boost converter has Vs = 20 V, D = 0.6, R = 12.5 Ω, L = 10 μH, C = 40 μF, f = 200 kHz. Verify CCM and find Vo, IL (Imax/Imin), ΔVo/Vo, and ID,avg.","zh":"升壓型轉換器 Vs=20V, D=0.6, R=12.5Ω, L=10μH, C=40μF, f=200kHz。驗證 CCM 並求 Vo、IL（最大最小）、電壓漣波與二極體平均電流。","origSvg":"","assistSvg":"","babySteps":["【步驟 1：驗證 CCM】Lmin = D(1−D)²R / (2f) = 0.6(0.16)(12.5) / (4×10⁵) = 3.0 μH \u003c 10 μH ⇒ CCM！","【步驟 2：輸出電壓與電流（注意 IL ≠ Io！）】Vo = Vs/(1−D) = 20/0.4 = 50.0 V；Io = 50/12.5 = 4.0 A（二極體平均電流必等於輸出負載電流 ID,avg = Io = 4.0 A！）；電感平均電流 IL = Io/(1−D) = 4.0/0.4 = 10.0 A。","【步驟 3：漣波】ΔiL = Vs·D/(Lf) = (20×0.6)/(10×10⁻⁶×2×10⁵) = 6.0 A ⇒ Imax=13.0 A, Imin=7.0 A；ΔVo/Vo = D/(RCf) = 0.6/(12.5×40×10⁻⁶×2×10⁵) = 0.60%。"],"compactSteps":["Lmin=D(1−D)²R/(2f)=3.0μH\u003c10μH (CCM)；Vo=Vs/(1−D)=50.0 V, Io=ID,avg=4.0 A, IL=10.0 A","ΔiL=6.0 A ⇒ Imax=13.0 A, Imin=7.0 A；ΔVo/Vo=D/(RCf)=0.60%"],"finalAnswer":"Vo = 50.0 V ｜ IL = 10 A (13 / 7 A) ｜ ΔVo/Vo = 0.60% ｜ ID,avg = 4.0 A","erratum":"","pitfalls":["🟠 警戒：Boost 的電感電流 IL = Io/(1−D) 比輸出電流 Io 大很多！"]},{"id":"p-623","code":"Problem 6-23 (Buck-Boost 升降反相)","title":"Buck-Boost 轉換器（⚠️極性相反負號必寫！）","tags":["Ch.6 DC-DC","Buck-Boost","負極性"],"en":"A Buck-Boost converter has Vs = 12 V, D = 0.6, R = 10 Ω, L = 10 μH, C = 20 μF, f = 200 kHz. Verify CCM and find Vo, IL (Imax/Imin), and ΔVo/|Vo|.","zh":"升降壓反相轉換器 Vs=12V, D=0.6, R=10Ω, L=10μH, C=20μF, f=200kHz。驗證 CCM 並求 Vo、IL（最大最小）與電壓漣波比。","origSvg":"","assistSvg":"","babySteps":["【步驟 1：驗證 CCM】Lmin = (1−D)²R/(2f) = (0.16×10)/(4×10⁵) = 4.0 μH \u003c 10 μH ⇒ CCM！","【步驟 2：輸出電壓（⚠️ 一定要加負號！）】Vo = −Vs·D/(1−D) = −12×(0.6/0.4) = −18.0 V。","【步驟 3：電流與漣波】Io = |Vo|/R = 1.80 A；IL = Io/(1−D) = 1.80/0.4 = 4.50 A；ΔiL = Vs·D/(Lf) = (12×0.6)/(10×10⁻⁶×2×10⁵) = 3.60 A ⇒ Imax=6.30 A, Imin=2.70 A；ΔVo/|Vo| = D/(RCf) = 0.6/(10×20×10⁻⁶×2×10⁵) = 1.50%。"],"compactSteps":["Lmin=(1−D)²R/(2f)=4.0μH\u003c10μH (CCM)；Vo=−VsD/(1−D)=−18.0 V, IL=4.50 A","ΔiL=3.60 A ⇒ Imax=6.30 A, Imin=2.70 A；ΔVo/|Vo|=D/(RCf)=1.50%"],"finalAnswer":"Vo = −18.0 V ｜ IL = 4.50 A (6.30 / 2.70 A) ｜ ΔVo/|Vo| = 1.50%","erratum":"","pitfalls":["🔴 高危：Buck-Boost 輸出電壓極性與電源相反，忘記寫負號 −18.0 V 直接扣分！"]}]}],"vocab45":[],"sentences14":[],"quiz":[{"id":"pq1","level":"HW#3 模擬 (4-21)","q":"單相非控橋式整流加 LC 濾波（120V 60Hz, L=10mH），其 CCM/DCM 臨界電阻 Rcrit 為何？","opts":["3.77 Ω","7.54 Ω","11.31 Ω","22.62 Ω"],"ans":2,"exp":"Rcrit = 3ωL = 3 × 376.99 × 0.01 = 11.31 Ω（R \u003c 11.31 Ω 為 CCM，R \u003e 11.31 Ω 為 DCM）。"},{"id":"pq2","level":"HW#3 模擬 (4-26)","q":"單相全控 SCR 整流接 RL 負載（θ=43.3°），當觸發角 α=80° 時處於何種模式？","opts":["CCM，直接用 (2Vm/π)cos80°","DCM，須切 RAD 解熄弧角 β 再代 (Vm/π)(cosα−cosβ)","完全不導通 Io=0","與非控整流相同"],"ans":1,"exp":"α=80° \u003e θ=43.3° 屬不連續導通 DCM，須解 i(β)=0 得 β=220.8° 再算 Vo=50.29V。"},{"id":"pq3","level":"HW#3 模擬 (4-42)","q":"三相六脈波全控整流橋（480V L-L, α=50°）之最低次輸出電壓諧波頻率為何（電源 60Hz）？","opts":["120 Hz (2 次)","180 Hz (3 次)","360 Hz (6 次)","720 Hz (12 次)"],"ans":2,"exp":"三相六脈波整流之最低次諧波為 6 次（6×60=360 Hz），免查圖公式 V₆(α)=(6Vm,LL/35π)√(1+35sin²α)。"},{"id":"pq4","level":"NEW HW#4 (5-7)","q":"單相 R 負載交流調壓器（240V, 10Ω）欲輸出 5000 W 時，功率因數 pf 為何？","opts":["0.417","0.707","0.897","0.932"],"ans":3,"exp":"純電阻交流調壓器 pf = Vo,rms/Vs = √(5000×10)/240 = 223.61/240 = 0.932（α=51.63°）。"},{"id":"pq5","level":"NEW HW#4 (5-11)","q":"單相 RL 交流調壓器（240V 60Hz, 12Ω, 20mH, α=80°），其功率因數 pf 應如何計算？","opts":["pf = Vo,rms / Vs","pf = cos(80°)","pf = P / (Vs · Io,rms)","pf = cos(θ)"],"ans":2,"exp":"RL 負載含有虛功與諧波，不可套純電阻公式 Vo/Vs，必用 pf = P/(Vs·Io,rms) = 1724/(240×11.99) = 0.599。"},{"id":"pq6","level":"NEW HW#4 (5-23)","q":"三相 Y 接浮動中性點 R 負載調壓器（480V L-L, 10Ω, α=75°），總輸出實功 P 為何？","opts":["3840 W","7680 W","11520 W","23040 W"],"ans":2,"exp":"sin150°+sin210°=0 ⇒ Vo,rms=480/√6=195.96V, Io=19.60A, 三相總實功 P = 3×(19.596)²×10 = 11520 W。"},{"id":"pq7","level":"Ch.6 核心 (6-4)","q":"Buck 轉換器（Vs=24V, D=0.65, R=10Ω, L=25μH, f=100kHz），若 ΔiL=2.184 A，電感最小電流 Imin 為何？","opts":["0.468 A","1.092 A","1.560 A","−0.624 A"],"ans":0,"exp":"IL = 15.6/10 = 1.56 A，Imin = IL − ΔiL/2 = 1.56 − 1.092 = 0.468 A。"},{"id":"pq8","level":"Ch.6 核心 (6-23)","q":"Buck-Boost 轉換器（Vs=12V, D=0.6, CCM）之輸出直流電壓 Vo 為何？","opts":["+18.0 V","−18.0 V","+7.2 V","−7.2 V"],"ans":1,"exp":"Buck-Boost 極性相反：Vo = −Vs·D/(1−D) = −12×(0.6/0.4) = −18.0 V。"},{"id":"pq9","level":"HW#3 模擬 (4-31)","q":"單相全控橋式工作在逆變模式（將直流電送回交流電網）時，觸發角 α 必落在哪個區間？","opts":["0° \u003c α \u003c 60°","0° \u003c α \u003c 90°","90° \u003c α \u003c 180°","α = 0°"],"ans":2,"exp":"由 V₀=(2Vm/π)cosα，欲使 V₀ \u003c 0 讓功率反送電網，必須 90° \u003c α \u003c 180°（4-31 中 α=137.8°）。"},{"id":"pq10","level":"Ch.6 核心 (6-17)","q":"CCM Boost 轉換器（Vs=20V, D=0.6, R=12.5Ω）中，電感平均電流 IL 與輸出負載電流 Io 分別為何？","opts":["IL=4 A, Io=4 A","IL=10 A, Io=4 A","IL=4 A, Io=10 A","IL=10 A, Io=10 A"],"ans":1,"exp":"Vo=20/0.4=50V ⇒ Io=50/12.5=4 A，而 IL = Io/(1−D) = 4/0.4 = 10 A。"}],"flashcards":[{"cat":"核心公式","front":"Ch.4 單相全波整流器","back":"V₀=(2Vm/π)cosα；非控 V₂=4Vm/(3π), V₄=4Vm/(15π)；可控免查圖 V₂(α)=(2Vm/3π)√(10−6cos2α)；LC 濾波 Rcrit=3ωL；DCM 伏秒平衡 Vo=(Vm/π)(cosα−cosβ)"},{"cat":"核心公式","front":"Ch.4 三相六脈波全橋","back":"Vm,LL=√2·VL-L；V₀=(3Vm,LL/π)cosα；非控 Vo,rms=0.95577Vm,LL；線電流 Iline=√(2/3)Io,rms；免查圖 V₆(α)=(6Vm,LL/35π)√(1+35sin²α)"},{"cat":"核心公式","front":"🔥 NEW Ch.5 交流電壓控制器 (HW#4)","back":"單相 R：Vo,rms=Vs√[1−α/π+sin2α/(2π)]，pf=Vo/Vs，ISCR,avg=(Vm/2πR)(1+cosα)，C₁=√[(−sin²α/π)²+(pf²)²]；單相 RL(α\u003eθ)：RAD Solver 解 i(β)=0 ＋定積分 ∫ 算 Io,rms；三相 Y-R(60°≤α≤90°)：Vo,rms=VL-N√[½+(3/4π)(sin2α+sin(2α+60°))]"},{"cat":"核心公式","front":"Ch.6 DC-DC 轉換器 (CCM)","back":"Buck: Vo=DVs, IL=Io, Lmin=(1−D)R/(2f), ΔVo/Vo=(1−D)/(8LCf²) ｜ Boost: Vo=Vs/(1−D), IL=Io/(1−D), ΔVo/Vo=D/(RCf) ｜ Buck-Boost: Vo=−DVs/(1−D), ΔVo/|Vo|=D/(RCf)"},{"cat":"勘誤防雷","front":"⚠️ 5-11 舊檔題目更正 常見錯誤：舊筆記曾用假設數值範例","back":"✅ 正確核對：已完全核對課本真實 5-11：240V 60Hz, R=12Ω, L=20mH, α=80° ⇒ β=211.03°, Io,rms=11.99A, P=1724W, pf=0.599。"},{"cat":"勘誤防雷","front":"⚠️ 5-23 三相公式防錯 常見錯誤：誤套單相 ISCR,avg 或忘記三相總功率乘 3","back":"✅ 正確核對：60°≤α=75°≤90° 時 sin150°+sin210°=0 ⇒ Vo,rms=480/√6=196.0V, P=3×19.6²×10=11520W, ISCR,avg=(Vm,LL/2πR)[cos(α+30°)+sinα]=24/π=7.64A！"},{"cat":"Ch.4 HW#3 主力","front":"Problem 4-15 (HW#3 #1)：單相非控橋式整流＋RL＋直流反電動勢 Vdc 負載\n單相非控全波橋式整流器電源為 120V rms、60Hz，負載串聯 R=4Ω、L=40mH 與 Vdc=24V。求 (a) 直流源吸收功率 Pdc、(b) 電阻消耗功率 PR 與 (c) 電源功率因數 PF。","back":"🎯 答案：(a) Pdc = 504.2 W ｜ (b) PR = 1777 W ｜ (c) PF = 0.902\n📝 骨架：Vm=169.71 V, V₀=2Vm/π=108.04 V ⇒ I₀=(108.04−24)/4=21.010 A ⇒ Pdc=504.2 W"},{"cat":"Ch.4 HW#3 主力","front":"Problem 4-21 (HW#3 #2)：單相非控橋式＋LC 濾波（CCM vs. DCM 臨界電阻＋PSpice）\n單相橋式整流加 LC 濾波（L=10mH、極大電容 C），電源 120V rms 60Hz。求 (a) R=7Ω、(b) R=20Ω 之輸出直流電壓 Vo，並 (c) 說明 PSpice 預設二極體模型差異。","back":"🎯 答案：(a) Vo = 108.04 V ｜ (b) Vo = 119.65 V ｜ (c) 106.2 V / 118.6 V\n📝 骨架：Rcrit = 3ωL = 11.31 Ω"},{"cat":"Ch.4 HW#3 主力","front":"Problem 4-26 (HW#3 #3)：單相全控 SCR 橋式＋RL 負載（α=20° CCM vs. α=80° DCM）\n單相全控 SCR 橋式整流接 RL 負載（R=30Ω, L=75mH），電源 120V rms 60Hz。求 (a) α=20° 與 (b) α=80° 時之平均負載電流 Io。","back":"🎯 答案：(a) CCM: Io = 3.384 A ｜ (b) DCM (β=220.8°): Io = 1.676 A\n📝 骨架：ωτ = 0.9425 ⇒ θ = 43.30° (0.7558 rad)"},{"cat":"Ch.4 HW#3 主力","front":"Problem 4-31 (HW#3 #4)：太陽能併網單相 SCR 逆變器（α \u003e 90° ＋ 免查圖 V₂ 公式）\n單相全控橋式作為逆變器將 100V 太陽能直流電送出 2000W 至 120V 60Hz 電網（串聯 R=0.8Ω）。求 (a) 觸發角 α、(b) 太陽能輸出功率與 (c) 使 ΔiL \u003c 2.5A 所需最小電感 L。","back":"🎯 答案：(a) α = 137.8° (Io=25A) ｜ (b) Psolar = 2500 W ｜ (c) L ≥ 117.3 mH\n📝 骨架：Vo=−100+0.8Io, −IoVo=2000 ⇒ 0.8Io²−100Io+2000=0 ⇒ Io=25 A, Vo=−80 V ⇒ α=137.8°"},{"cat":"Ch.4 HW#3 主力","front":"Problem 4-34 (HW#3 #5)：三相六脈波非控全橋整流＋純電阻負載\n三相六脈波非控橋式整流電源為 480V L-L 60Hz，純電阻負載 R=50Ω。求 (a) 平均電流、(b) 有效值電流、(c) 交流線電流有效值與 (d) 功率因數 PF。","back":"🎯 答案：(a) Io,avg = 12.96 A ｜ (b) Io,rms = 12.98 A ｜ (c) Is,rms = 10.59 A ｜ (d) PF = 0.956\n📝 骨架：Vm,LL=480√2=678.82 V ⇒ Vo=3Vm,LL/π=648.23 V ⇒ Io,avg=12.96 A"},{"cat":"Ch.4 HW#3 主力","front":"Problem 4-42 (HW#3 #6)：三相六脈波全控全橋＋RL 負載（免查圖 6 次諧波 V₆(α)）\n三相全控六脈波橋式整流（480V L-L, 60Hz, α=50°）接 RL 負載（R=10Ω, L=10mH）。求 (a) 平均電流 Io、(b) 6 次諧波電流 I₆ 與 (c) 交流線電流有效值。","back":"🎯 答案：(a) Io = 41.67 A ｜ (b) I₆ = 6.95 A ｜ (c) Iline,rms = 34.26 A\n📝 骨架：α=50°\u003c60° (CCM) ⇒ Vo=(3Vm,LL/π)cos50°=416.67 V ⇒ Io=41.67 A"},{"cat":"Ch.4 HW#3 主力","front":"Problem 4-48 (HW#3 #7)：HVDC 高壓直流雙向輸電開放設計（230 kV / 80 MW）\n設計一組 230 kV rms 線電壓、線路電阻 R=12Ω 之 HVDC 高壓直流輸電系統，將 80 MW 送至受電端。給出兩端直流電壓、觸發角、電流與線損。","back":"🎯 答案：方案 A：Vo1=204.8 kV (α₁=48.8°), Vo2=−200 kV (α₂=130.1°), Io=400 A, Ploss=1.92 MW\n📝 骨架：Vo,max = 3√2(230k)/π = 310.61 kV；選 Vo2 = −200 kV ⇒ α₂ = 130.1°"},{"cat":"NEW HW#4 必考","front":"Problem 5-7 (HW#4 #1)：單相 R 負載 1000～5000 W 範圍設計（α、pf、THD、最大 SCR 電流）\n圖 5-1a 單相交流電壓控制器電源 240V rms 60Hz、純電阻 R=10Ω。求 (a) 輸出 1000W～5000W 的觸發角 α 範圍、(b) 兩端點功率因數 pf、(c) 兩端點 THD、(d) 單顆 SCR 最大有效值與平均電流。","back":"🎯 答案：(a) 51.63°≤α≤122.70° ｜ (b) 0.417 / 0.932 ｜ (c) 107.0% / 31.0% ｜ (d) 15.81 A / 8.76 A\n📝 骨架：(a)(b) 1000W: Vo=100V, pf=0.417, α=122.70°；5000W: Vo=223.61V, pf=0.932, α=51.63°"},{"cat":"NEW HW#4 必考","front":"Problem 5-10 (HW#4 #2)：單相 R 負載（240V, 25Ω, α=60°）奇次諧波電流與 THD\n單相交流調壓器（240V rms 60Hz, R=25Ω）於 α=60° 操作。求 (a) Vo,rms、(b) 功率 P、(c) pf、(d) 第 1, 3, 5, 7 次諧波電流有效值與 (e) THD。","back":"🎯 答案：(a) 215.3 V ｜ (b) 1854 W ｜ (c) 0.897 ｜ (d) 8.06, 2.29, 1.32, 0.66 A ｜ (e) 37.7%\n📝 骨架：α=π/3 ⇒ pf=0.8969 ⇒ Vo,rms=215.3 V (Io=8.611 A), P=1854 W"},{"cat":"NEW HW#4 必考","front":"Problem 5-11 (HW#4 #3)：單相 RL 阻感負載（240V, 12Ω, 20mH, α=80°）熄弧角 β 與定積分\n圖 5-4a 單相交流電壓控制器電源 240V rms 60Hz，RL 負載 R=12Ω, L=20mH，觸發角 α=80°。求 (a) 熄弧角 β、(b) Io,rms、(c) ISCR,rms、(d) 負載實功 P 與 (e) 功率因數 pf。","back":"🎯 答案：(a) β=211.03° ｜ (b) Io,rms=11.99 A ｜ (c) ISCR,rms=8.48 A ｜ (d) P=1724 W ｜ (e) pf=0.599\n📝 骨架：XL=7.540 Ω, Z=14.172 Ω, θ=32.14°(0.5610 rad), ωτ=0.6283；α=80°\u003eθ 斷續"},{"cat":"NEW HW#4 必考","front":"Problem 5-23 (HW#4 #4)：三相 Y 接浮動中性點 R 負載（480V L-L, 10Ω, α=75° 黃金約分！）\n圖 5-7a 三相 Y 接浮動中性點交流調壓器，電源 480V L-L 60Hz，每相電阻 R=10Ω，α=75°。求 (a) 相電壓有效值、(b) 相電流有效值、(c) 三相總實功、(d) 單顆 SCR 有效值與平均電流、(e) 功率因數。","back":"🎯 答案：(a) 196.0 V ｜ (b) 19.60 A ｜ (c) 11520 W ｜ (d) 13.86 A / 7.64 A ｜ (e) pf = 0.707\n📝 骨架：VL-N=480/√3=277.13 V；60°≤75°≤90° 套 Eq.(5-16)：sin150°+sin210°=0 ⇒ Vo,rms=480/√6=196.0 V, Io=19.60 A"},{"cat":"Ch.6 DC-DC 核心","front":"Problem 6-4 (Buck 降壓)：Buck 轉換器 CCM 驗證、電感電流上下限與電壓漣波\n降壓型轉換器 Vs=24V, D=0.65, L=25μH, C=15μF, R=10Ω, f=100kHz。驗證 CCM 並求 Vo、電感最大最小電流與輸出電壓漣波比。","back":"🎯 答案：Vo = 15.60 V ｜ Imax/Imin = 2.652 / 0.468 A ｜ ΔVo/Vo = 1.17%\n📝 骨架：Lmin=(1−D)R/(2f)=17.5μH\u003c25μH (CCM)；Vo=DVs=15.60 V, IL=1.56 A"},{"cat":"Ch.6 DC-DC 核心","front":"Problem 6-17 (Boost 升壓)：Boost 轉換器 CCM 驗證、電感/二極體電流與電壓漣波\n升壓型轉換器 Vs=20V, D=0.6, R=12.5Ω, L=10μH, C=40μF, f=200kHz。驗證 CCM 並求 Vo、IL（最大最小）、電壓漣波與二極體平均電流。","back":"🎯 答案：Vo = 50.0 V ｜ IL = 10 A (13 / 7 A) ｜ ΔVo/Vo = 0.60% ｜ ID,avg = 4.0 A\n📝 骨架：Lmin=D(1−D)²R/(2f)=3.0μH\u003c10μH (CCM)；Vo=Vs/(1−D)=50.0 V, Io=ID,avg=4.0 A, IL=10.0 A"},{"cat":"Ch.6 DC-DC 核心","front":"Problem 6-23 (Buck-Boost 升降反相)：Buck-Boost 轉換器（⚠️極性相反負號必寫！）\n升降壓反相轉換器 Vs=12V, D=0.6, R=10Ω, L=10μH, C=20μF, f=200kHz。驗證 CCM 並求 Vo、IL（最大最小）與電壓漣波比。","back":"🎯 答案：Vo = −18.0 V ｜ IL = 4.50 A (6.30 / 2.70 A) ｜ ΔVo/|Vo| = 1.50%\n📝 骨架：Lmin=(1−D)²R/(2f)=4.0μH\u003c10μH (CCM)；Vo=−VsD/(1−D)=−18.0 V, IL=4.50 A"}]};
+const STORE_KEY = 'ee_study_v1_' + DATA.id;
+const MAX_IMPORT_BYTES = 262144;
+
+function el(tag, cls, txt) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (txt !== undefined) n.textContent = txt;
+  return n;
+}
+
+// Safe storage with memory fallback
+let memFallback = null;
+function loadState() {
+  const def = { schemaVersion: 1, topic: DATA.id, mastery: {}, notes: {}, mistakes: [] };
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return memFallback || def;
+    const parsed = JSON.parse(raw);
+    return sanitizeImport(parsed, def);
+  } catch (_) {
+    return memFallback || def;
+  }
+}
+function saveState(st) {
+  memFallback = st;
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(st)); } catch (_) {}
+  updateProgressSummary();
+}
+function sanitizeImport(obj, base) {
+  if (!obj || typeof obj !== 'object') return base;
+  const out = { schemaVersion: 1, topic: DATA.id, mastery: { ...base.mastery }, notes: { ...base.notes }, mistakes: Array.isArray(base.mistakes) ? [...base.mistakes] : [] };
+  const bad = new Set(['__proto__', 'constructor', 'prototype']);
+  if (obj.mastery && typeof obj.mastery === 'object') {
+    for (const k of Object.keys(obj.mastery)) {
+      if (!bad.has(k) && ['good', 'mid', 'bad'].includes(obj.mastery[k])) out.mastery[k] = obj.mastery[k];
+    }
+  }
+  if (obj.notes && typeof obj.notes === 'object') {
+    for (const k of Object.keys(obj.notes)) {
+      if (!bad.has(k) && typeof obj.notes[k] === 'string') out.notes[k] = obj.notes[k].slice(0, 4000);
+    }
+  }
+  if (Array.isArray(obj.mistakes)) {
+    const set = new Set(out.mistakes);
+    obj.mistakes.forEach((m) => { if (typeof m === 'string' && !bad.has(m)) set.add(m); });
+    out.mistakes = Array.from(set);
+  }
+  return out;
+}
+
+let state = loadState();
+let viewMode = 'full'; // 'full' | 'compact'
+let activeChapter = 'all';
+let activeMasteryFilter = 'all';
+let activeNoteSlot = 'general';
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(showToast._tid);
+  showToast._tid = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+function copyText(txt, okMsg) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => showToast(okMsg)).catch(() => fallbackCopy(txt, okMsg));
+  } else fallbackCopy(txt, okMsg);
+}
+function fallbackCopy(txt, okMsg) {
+  const ta = document.createElement('textarea');
+  ta.value = txt; document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); showToast(okMsg); } catch (_) { showToast('請手動複製內容'); }
+  document.body.removeChild(ta);
+}
+function downloadFile(name, content, mime) {
+  try {
+    const blob = new Blob([content], { type: mime });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    showToast('已匯出 ' + name);
+  } catch (_) {
+    copyText(content, '下載受限，已改為複製到剪貼簿');
+  }
+}
+
+function updateProgressSummary() {
+  const allProbs = DATA.chapters.flatMap((c) => c.problems);
+  const done = allProbs.filter((p) => state.mastery[p.id] === 'good').length;
+  const bad = state.mistakes.length;
+  document.getElementById('progSummary').textContent = '熟悉 ' + done + '/' + allProbs.length + ' 題 ｜ 錯題本 ' + bad + ' 題';
+}
+
+// Safely attach static trusted SVG strings generated at build time (never user input)
+function mountStaticSvg(container, svgMarkup) {
+  if (!svgMarkup) return;
+  const parser = new DOMParser();
+  const doc = parser.parseFromString('<div xmlns="http://www.w3.org/1999/xhtml">' + svgMarkup + '</div>', 'text/html');
+  Array.from(doc.body.firstChild.childNodes).forEach((n) => container.appendChild(document.importNode(n, true)));
+}
+
+function renderBank() {
+  const root = document.getElementById('tab-bank');
+  root.textContent = '';
+
+  // Collapsible 90s cheat sheet + errata
+  const det = document.createElement('details');
+  det.className = 'info-banner';
+  const sum = document.createElement('summary');
+  sum.textContent = '📌 展開 90 秒核心公式總覽 ＋ 考場策略 ＋ 勘誤總表（共 ' + DATA.errataSummary.length + ' 處核對）';
+  det.appendChild(sum);
+  DATA.cheatSheet90s.forEach((c) => {
+    const d = el('div', '', '');
+    d.style.marginTop = '6px';
+    d.appendChild(el('strong', '', c.title + '：'));
+    d.appendChild(el('span', 'mono', c.formula));
+    det.appendChild(d);
+  });
+  DATA.errataSummary.forEach((e) => {
+    det.appendChild(el('div', 'err-banner', '⚠️ ' + e.id + '：' + e.right));
+  });
+  root.appendChild(det);
+
+  // Filters
+  const fBar = el('div', 'filter-bar');
+  const chOpts = [{ id: 'all', label: '全部章節' }, ...DATA.chapters.map((c) => ({ id: c.id, label: c.badge }))];
+  chOpts.forEach((o) => {
+    const b = el('button', 'chip' + (activeChapter === o.id ? ' active' : ''), o.label);
+    b.type = 'button';
+    b.addEventListener('click', () => { activeChapter = o.id; renderBank(); });
+    fBar.appendChild(b);
+  });
+  [
+    ['all', '全部狀態'], ['bad', '🔥 必錯'], ['mid', '🤔 模糊'], ['good', '✅ 熟悉']
+  ].forEach(([k, lbl]) => {
+    const b = el('button', 'chip' + (activeMasteryFilter === k ? ' active' : ''), lbl);
+    b.type = 'button';
+    b.addEventListener('click', () => { activeMasteryFilter = k; renderBank(); });
+    fBar.appendChild(b);
+  });
+  root.appendChild(fBar);
+
+  // Problems
+  DATA.chapters.forEach((ch) => {
+    if (activeChapter !== 'all' && activeChapter !== ch.id) return;
+    ch.problems.forEach((p) => {
+      const m = state.mastery[p.id] || '';
+      if (activeMasteryFilter !== 'all' && m !== activeMasteryFilter) return;
+
+      const card = el('article', 'prob-card');
+      const head = el('div', 'prob-head');
+      head.appendChild(el('h2', 'prob-title', p.code + '｜' + p.title));
+      const meta = el('div', 'prob-meta');
+      p.tags.forEach((tg) => meta.appendChild(el('span', 'tag-pill', tg)));
+      head.appendChild(meta);
+      card.appendChild(head);
+
+      // Pure original section (Rule 6)
+      const orig = el('div', 'orig-sec');
+      orig.appendChild(el('div', 'sec-tag', '📌 原題與純淨原圖（100% 原樣保留・零提前解題提示）'));
+      orig.appendChild(el('div', 'orig-en', p.en));
+      orig.appendChild(el('div', 'orig-zh', '【中文對照】' + p.zh));
+      if (p.origSvg) {
+        const sh = el('div', 'svg-holder');
+        mountStaticSvg(sh, p.origSvg);
+        orig.appendChild(sh);
+      }
+      card.appendChild(orig);
+
+      // Action bar
+      const acts = el('div', 'prob-actions');
+      const toggleSol = el('button', 'btn-sm active', '展開詳解 ▼');
+      toggleSol.type = 'button'; toggleSol.setAttribute('aria-expanded', 'false');
+
+      const mGroup = el('div', 'mastery-group');
+      [['good', '✅ 熟悉'], ['mid', '🤔 模糊'], ['bad', '🔥 必錯']].forEach(([val, lbl]) => {
+        const mb = el('button', 'm-btn' + (m === val ? ' sel-' + val : ''), lbl);
+        mb.type = 'button';
+        mb.addEventListener('click', () => {
+          state.mastery[p.id] = val;
+          if (val === 'bad' && !state.mistakes.includes(p.id)) state.mistakes.push(p.id);
+          if (val === 'good') state.mistakes = state.mistakes.filter((x) => x !== p.id);
+          saveState(state); renderBank();
+        });
+        mGroup.appendChild(mb);
+      });
+      const nBtn = el('button', 'm-btn', state.notes[p.id] ? '📝 有筆記' : '📝 記筆記');
+      nBtn.type = 'button';
+      nBtn.addEventListener('click', () => openNoteSlot(p.id, p.code + ' 筆記'));
+      mGroup.appendChild(nBtn);
+
+      acts.appendChild(toggleSol); acts.appendChild(mGroup);
+      card.appendChild(acts);
+
+      // Collapsible Solution Panel
+      const sol = el('div', 'sol-panel');
+      sol.hidden = true;
+      toggleSol.addEventListener('click', () => {
+        sol.hidden = !sol.hidden;
+        toggleSol.setAttribute('aria-expanded', String(!sol.hidden));
+        toggleSol.textContent = sol.hidden ? '展開詳解 ▼' : '收合詳解 ▲';
+      });
+
+      sol.appendChild(el('div', 'sec-tag', viewMode === 'full' ? '📘 保母級零跳步詳解' : '⚡ 考場滿分精簡骨架'));
+      const ol = el('ol', 'step-ol');
+      (viewMode === 'full' ? p.babySteps : p.compactSteps).forEach((st) => ol.appendChild(el('li', '', st)));
+      sol.appendChild(ol);
+
+      if (p.assistSvg) {
+        const aw = el('div', 'assist-wrap');
+        aw.appendChild(el('div', 'sec-tag', '🔎 【解題輔助標註圖】（與原題附圖完全分離）'));
+        mountStaticSvg(aw, p.assistSvg);
+        sol.appendChild(aw);
+      }
+
+      const ans = el('div', 'ans-red maskable', '🎯 標準答案：' + p.finalAnswer);
+      ans.title = '考前遮蔽模式下點擊揭曉';
+      ans.addEventListener('click', () => ans.classList.toggle('peeked'));
+      sol.appendChild(ans);
+
+      if (p.erratum) sol.appendChild(el('div', 'err-banner', p.erratum));
+      (p.pitfalls || []).forEach((pf) => sol.appendChild(el('div', 'pit-banner', pf)));
+
+      card.appendChild(sol);
+      root.appendChild(card);
+    });
+  });
+
+  // Control Systems Vocab & 14 Sentences Section
+  if (DATA.vocab45.length) {
+    const vDet = document.createElement('details');
+    vDet.className = 'info-banner';
+    const vSum = document.createElement('summary');
+    vSum.textContent = '🔤 考區四：英翻中必背 45 單字 ＋ 14 句老師 PPTX 原文定義句（點擊展開背誦）';
+    vDet.appendChild(vSum);
+    DATA.vocab45.forEach(([en, zh, ch]) => {
+      const row = el('div', 'coord-row');
+      row.appendChild(el('strong', '', '[' + ch + '] ' + en + '  ➜  '));
+      const z = el('span', 'maskable', zh);
+      z.style.padding = '2px 6px'; z.style.borderRadius = '4px'; z.style.cursor = 'pointer';
+      z.addEventListener('click', () => z.classList.toggle('peeked'));
+      row.appendChild(z);
+      vDet.appendChild(row);
+    });
+    DATA.sentences14.forEach(([src, en, zh]) => {
+      const row = el('div', 'coord-row');
+      row.appendChild(el('div', '', '[' + src + '] ' + en));
+      const z = el('div', 'maskable', '➜ ' + zh);
+      z.style.fontWeight = '700'; z.style.cursor = 'pointer';
+      z.addEventListener('click', () => z.classList.toggle('peeked'));
+      row.appendChild(z);
+      vDet.appendChild(row);
+    });
+    root.appendChild(vDet);
+  }
+}
+
+// MODE 2: iPhone 5-Minute Commute Flashcards
+let flashDeck = [];
+let flashIdx = 0;
+let flashFlipped = false;
+function initFlashDeck(count = 5) {
+  const pool = [...DATA.flashcards].sort(() => Math.random() - 0.5);
+  flashDeck = pool.slice(0, Math.min(count, pool.length));
+  flashIdx = 0; flashFlipped = false;
+  renderFlash();
+}
+function renderFlash() {
+  const root = document.getElementById('tab-flash');
+  root.textContent = '';
+  const wrap = el('div', 'flash-wrap');
+  const top = el('div', 'inline-actions');
+  top.style.justifyContent = 'center';
+  const b5 = el('button', 'btn-sm active', '⚡ 重新抽 5 張（5 分鐘通勤）');
+  b5.addEventListener('click', () => initFlashDeck(5));
+  const b15 = el('button', 'btn-sm', '抽 15 張加練');
+  b15.addEventListener('click', () => initFlashDeck(15));
+  top.appendChild(b5); top.appendChild(b15);
+  wrap.appendChild(top);
+
+  if (!flashDeck.length) initFlashDeck(5);
+  const c = flashDeck[flashIdx];
+  wrap.appendChild(el('div', 'sec-tag', '進度：第 ' + (flashIdx + 1) + ' / ' + flashDeck.length + ' 張（單手點擊卡片翻面）'));
+
+  const card = el('div', 'flash-card');
+  card.setAttribute('role', 'button'); card.tabIndex = 0;
+  card.appendChild(el('span', 'flash-cat', c.cat));
+  card.appendChild(el('div', 'flash-text', flashFlipped ? c.back : c.front));
+  card.appendChild(el('div', 'flash-hint', flashFlipped ? '👆 再點一次翻回題目' : '👆 點一下揭曉答案'));
+  const flip = () => { flashFlipped = !flashFlipped; renderFlash(); };
+  card.addEventListener('click', flip);
+  card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
+  wrap.appendChild(card);
+
+  const rate = el('div', 'flash-rate');
+  [['good', '✅ 熟悉下一張'], ['mid', '🤔 模糊下一張'], ['bad', '🔥 必錯收錄']].forEach(([val, lbl]) => {
+    const rb = el('button', 'm-btn', lbl);
+    rb.addEventListener('click', () => {
+      state.mastery['fc_' + c.front.slice(0, 18)] = val;
+      saveState(state);
+      flashIdx = (flashIdx + 1) % flashDeck.length;
+      flashFlipped = false;
+      showToast(val === 'bad' ? '已標記必錯加強！' : '已紀錄熟練度');
+      renderFlash();
+    });
+    rate.appendChild(rb);
+  });
+  wrap.appendChild(rate);
+  root.appendChild(wrap);
+}
+
+// MODE 3: High-Pressure Timed Mock Exam + Mistake Book
+let quizItems = [];
+let quizPicked = {};
+let quizSubmitted = false;
+let quizSec = 0;
+let quizTimerId = null;
+function startQuiz(minutes, onlyMistakes) {
+  clearInterval(quizTimerId);
+  const base = onlyMistakes ? DATA.quiz.filter((q) => state.mistakes.includes(q.id)) : DATA.quiz;
+  quizItems = (base.length ? base : DATA.quiz).slice().sort(() => Math.random() - 0.5);
+  quizPicked = {}; quizSubmitted = false;
+  quizSec = minutes * 60;
+  if (minutes > 0) {
+    quizTimerId = setInterval(() => {
+      quizSec--;
+      const tp = document.getElementById('quizTimer');
+      if (tp) tp.textContent = '⏱️ ' + formatSec(Math.max(0, quizSec));
+      if (quizSec <= 0) { clearInterval(quizTimerId); submitQuiz(); }
+    }, 1000);
+  }
+  renderQuiz();
+}
+function formatSec(s) {
+  return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+}
+function submitQuiz() {
+  clearInterval(quizTimerId);
+  quizSubmitted = true;
+  let score = 0;
+  quizItems.forEach((q) => {
+    if (quizPicked[q.id] === q.ans) {
+      score++;
+      state.mistakes = state.mistakes.filter((x) => x !== q.id);
+    } else if (!state.mistakes.includes(q.id)) {
+      state.mistakes.push(q.id);
+    }
+  });
+  saveState(state);
+  showToast('得分：' + score + ' / ' + quizItems.length + '（錯題已自動收進錯題本！）');
+  renderQuiz();
+}
+function renderQuiz() {
+  const root = document.getElementById('tab-quiz');
+  root.textContent = '';
+  if (!quizItems.length) quizItems = DATA.quiz.slice();
+
+  const head = el('div', 'quiz-head');
+  const btns = el('div', 'inline-actions');
+  [
+    ['不限時重抽', 0, false], ['30分模考', 30, false], ['60分模考', 60, false], ['🔥 只練錯題本', 0, true]
+  ].forEach(([lbl, m, onlyM]) => {
+    const b = el('button', 'btn-sm', lbl);
+    b.addEventListener('click', () => startQuiz(m, onlyM));
+    btns.appendChild(b);
+  });
+  head.appendChild(btns);
+  const tp = el('div', 'timer-pill mono', quizSec > 0 ? '⏱️ ' + formatSec(quizSec) : '⏱️ 自由練習');
+  tp.id = 'quizTimer';
+  head.appendChild(tp);
+  root.appendChild(head);
+
+  quizItems.forEach((q, idx) => {
+    const qc = el('div', 'q-card');
+    qc.appendChild(el('div', 'sec-tag', '第 ' + (idx + 1) + ' 題 ｜ ' + q.level));
+    qc.appendChild(el('div', 'orig-en', q.q));
+    q.opts.forEach((op, oi) => {
+      let cls = 'opt-btn';
+      if (!quizSubmitted && quizPicked[q.id] === oi) cls += ' picked';
+      if (quizSubmitted) {
+        if (oi === q.ans) cls += ' correct';
+        else if (quizPicked[q.id] === oi) cls += ' wrong';
+      }
+      const ob = el('button', cls, String.fromCharCode(65 + oi) + '. ' + op);
+      ob.type = 'button';
+      ob.disabled = quizSubmitted;
+      ob.addEventListener('click', () => { quizPicked[q.id] = oi; renderQuiz(); });
+      qc.appendChild(ob);
+    });
+    if (quizSubmitted) {
+      qc.appendChild(el('div', 'err-banner', '📖 詳解：' + q.exp));
+    }
+    root.appendChild(qc);
+  });
+
+  if (!quizSubmitted) {
+    const sub = el('button', 'btn-toggle active', '✅ 交卷批改並自動歸檔錯題');
+    sub.style.width = '100%';
+    sub.addEventListener('click', submitQuiz);
+    root.appendChild(sub);
+  }
+}
+
+
+    function renderTools(root) {
+      root.textContent = '';
+      // Tool 1: Phase-controlled AC Voltage Controller & Rectifier Alpha Simulator
+      const card1 = el('div', 'tool-panel');
+      card1.appendChild(el('h3', 'panel-h3', '⚡ 工具 1：單相交流調壓器（R 負載）α 觸發角波形與 THD 模擬器（數值模擬）'));
+      let alphaDeg = 60, vs = 240, R = 25;
+      const sWrap = el('label', 'slider-box');
+      const sHead = el('div', 'slider-head');
+      sHead.appendChild(el('span', '', '觸發角 α（角度 / 弧度 RAD 對照）'));
+      const sVal = el('strong', 'mono', '60° (1.0472 rad)');
+      sHead.appendChild(sVal);
+      const inpA = document.createElement('input');
+      inpA.type = 'range'; inpA.min = '0'; inpA.max = '175'; inpA.step = '1'; inpA.value = '60';
+      inpA.addEventListener('input', () => {
+        alphaDeg = parseFloat(inpA.value);
+        sVal.textContent = alphaDeg + '° (' + ((alphaDeg * Math.PI) / 180).toFixed(4) + ' rad)';
+        drawAC();
+      });
+      sWrap.appendChild(sHead); sWrap.appendChild(inpA);
+      card1.appendChild(sWrap);
+
+      const mBox = el('div', 'metrics-strip');
+      card1.appendChild(mBox);
+      const cv = document.createElement('canvas');
+      cv.width = 600; cv.height = 190; cv.className = 'sim-canvas';
+      card1.appendChild(cv);
+      root.appendChild(card1);
+
+      function drawAC() {
+        const a = (alphaDeg * Math.PI) / 180;
+        const pfSq = Math.max(0, 1 - a / Math.PI + Math.sin(2 * a) / (2 * Math.PI));
+        const pf = Math.sqrt(pfSq);
+        const vo = vs * pf;
+        const c1 = Math.hypot(-(Math.sin(a) * Math.sin(a)) / Math.PI, pfSq);
+        const thd = c1 > 1e-6 ? Math.sqrt(Math.max(0, (pf / c1) * (pf / c1) - 1)) * 100 : 0;
+        const V2rect = ((2 * vs * Math.SQRT2) / (3 * Math.PI)) * Math.sqrt(Math.max(0, 10 - 6 * Math.cos(2 * a)));
+
+        mBox.textContent = '';
+        mBox.appendChild(el('span', 'metric-pill mono', 'Vo,rms=' + vo.toFixed(1) + 'V (240V源)'));
+        mBox.appendChild(el('span', 'metric-pill mono', 'pf=' + pf.toFixed(3)));
+        mBox.appendChild(el('span', 'metric-pill mono', 'THD=' + thd.toFixed(1) + '%'));
+        mBox.appendChild(el('span', 'metric-pill mono', '整流免查圖 V₂=' + V2rect.toFixed(1) + 'V'));
+
+        const ctx = cv.getContext('2d');
+        const W = cv.width, H = cv.height, pL = 36, pR = W - 16, mid = H / 2, amp = 68;
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = '#FFFDF7'; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = '#64748B'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(pL, mid); ctx.lineTo(pR, mid); ctx.moveTo(pL, 18); ctx.lineTo(pL, H - 18); ctx.stroke();
+
+        // Reference sine
+        ctx.strokeStyle = '#CBD5E1'; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        for (let i = 0; i <= 200; i++) {
+          const x = (i / 200) * 2 * Math.PI;
+          const px = pL + (x / (2 * Math.PI)) * (pR - pL), py = mid - Math.sin(x) * amp;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke(); ctx.setLineDash([]);
+
+        // Actual chopped output
+        ctx.strokeStyle = '#D97706'; ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let i = 0; i <= 240; i++) {
+          const x = (i / 240) * 2 * Math.PI;
+          const on = (x >= a && x <= Math.PI) || (x >= Math.PI + a && x <= 2 * Math.PI);
+          const px = pL + (x / (2 * Math.PI)) * (pR - pL), py = mid - (on ? Math.sin(x) : 0) * amp;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.fillStyle = '#9A3412'; ctx.font = 'bold 11px sans-serif';
+        ctx.fillText('單相交流調壓 vo(ωt) [數值模擬：純電阻負載・fx-991CW 必切 RAD]', pL + 6, 16);
+      }
+      drawAC();
+
+      // Tool 2: DC-DC Buck / Boost / Buck-Boost CCM/DCM Calculator
+      const card2 = el('div', 'tool-panel');
+      card2.appendChild(el('h3', 'panel-h3', '🔋 工具 2：Ch.6 DC-DC（Buck / Boost / Buck-Boost）CCM 邊界與漣波試算'));
+      let topo = 'buck', D = 0.6;
+      const tRow = el('div', 'inline-actions');
+      const tBtns = ['buck', 'boost', 'buck-boost'].map((t) => {
+        const b = el('button', 'btn-sm' + (t === topo ? ' active' : ''), t.toUpperCase());
+        b.addEventListener('click', () => {
+          topo = t;
+          tBtns.forEach((x) => x.classList.toggle('active', x === b));
+          calcDC();
+        });
+        tRow.appendChild(b); return b;
+      });
+      card2.appendChild(tRow);
+      const dSlider = el('label', 'slider-box');
+      const dHead = el('div', 'slider-head');
+      dHead.appendChild(el('span', '', '責任週期 D（預設 Vs=20V, R=10Ω, L=20μH, C=20μF, f=100kHz）'));
+      const dVal = el('strong', 'mono', '0.60');
+      dHead.appendChild(dVal);
+      const inpD = document.createElement('input');
+      inpD.type = 'range'; inpD.min = '0.1'; inpD.max = '0.85'; inpD.step = '0.05'; inpD.value = '0.6';
+      inpD.addEventListener('input', () => { D = parseFloat(inpD.value); dVal.textContent = D.toFixed(2); calcDC(); });
+      dSlider.appendChild(dHead); dSlider.appendChild(inpD);
+      card2.appendChild(dSlider);
+      const dcOut = el('div', 'routh-out mono');
+      card2.appendChild(dcOut);
+      root.appendChild(card2);
+
+      function calcDC() {
+        const Vs = 20, Rl = 10, L = 20e-6, C = 20e-6, f = 1e5;
+        let Vo = 0, Lmin = 0, IL = 0, dVo = 0;
+        if (topo === 'buck') { Vo = D * Vs; Lmin = ((1 - D) * Rl) / (2 * f); IL = Vo / Rl; dVo = (1 - D) / (8 * L * C * f * f) * 100; }
+        else if (topo === 'boost') { Vo = Vs / (1 - D); Lmin = (D * (1 - D) * (1 - D) * Rl) / (2 * f); IL = (Vo / Rl) / (1 - D); dVo = (D / (Rl * C * f)) * 100; }
+        else { Vo = -(Vs * D) / (1 - D); Lmin = ((1 - D) * (1 - D) * Rl) / (2 * f); IL = (Math.abs(Vo) / Rl) / (1 - D); dVo = (D / (Rl * C * f)) * 100; }
+        const ccm = L >= Lmin;
+        dcOut.textContent = (ccm ? '✅ CCM 連續導通' : '🟠 警戒：進入 DCM (L < Lmin)！') + ' ｜ Vo = ' + Vo.toFixed(2) + ' V ｜ IL = ' + IL.toFixed(2) + ' A ｜ Lmin = ' + (Lmin * 1e6).toFixed(1) + ' μH ｜ ΔVo/|Vo| = ' + dVo.toFixed(2) + '%';
+      }
+      calcDC();
+    }
+    
+
+// NOTES & SYNC
+function openNoteSlot(slot, label) {
+  activeNoteSlot = slot;
+  document.getElementById('noteSlotTitle').textContent = label;
+  document.getElementById('noteInput').value = state.notes[slot] || '';
+  document.getElementById('noteDrawer').classList.add('open');
+}
+document.getElementById('noteFab').addEventListener('click', () => {
+  const dr = document.getElementById('noteDrawer');
+  if (dr.classList.contains('open')) dr.classList.remove('open');
+  else openNoteSlot('general', DATA.name + ' 總筆記');
+});
+document.getElementById('noteClose').addEventListener('click', () => document.getElementById('noteDrawer').classList.remove('open'));
+document.getElementById('noteInput').addEventListener('input', (e) => {
+  state.notes[activeNoteSlot] = e.target.value;
+  saveState(state);
+});
+document.getElementById('btnCopyNote').addEventListener('click', () => copyText(state.notes[activeNoteSlot] || '', '已複製本則筆記'));
+document.getElementById('btnExportJson').addEventListener('click', () => {
+  downloadFile(DATA.slug + '_notes.json', JSON.stringify({ ...state, exportedAt: new Date().toISOString() }, null, 2), 'application/json');
+});
+document.getElementById('btnExportMd').addEventListener('click', () => {
+  const lines = ['# ' + DATA.name + ' 複習筆記', ''];
+  Object.keys(state.notes).forEach((k) => { if (state.notes[k]) lines.push('## [SLOT:' + k + ']', state.notes[k], ''); });
+  downloadFile(DATA.slug + '_notes.md', lines.join('\n'), 'text/markdown');
+});
+
+// Sync Modal
+document.getElementById('btnSyncOpen').addEventListener('click', () => {
+  const raw = JSON.stringify({ ...state, exportedAt: new Date().toISOString() });
+  document.getElementById('syncText').value = raw;
+  document.getElementById('syncModal').classList.add('open');
+});
+document.getElementById('btnCloseSync').addEventListener('click', () => document.getElementById('syncModal').classList.remove('open'));
+document.getElementById('btnCopySync').addEventListener('click', () => copyText(document.getElementById('syncText').value, '已複製同步碼！貼到另一台裝置即可合併'));
+document.getElementById('btnApplySync').addEventListener('click', () => {
+  const txt = document.getElementById('syncText').value.trim();
+  if (!txt || txt.length > MAX_IMPORT_BYTES) { showToast('同步內容無效或超過上限'); return; }
+  try {
+    const parsed = JSON.parse(txt);
+    if (parsed.schemaVersion !== 1 || parsed.topic !== DATA.id) {
+      showToast('匯入失敗：科目或 schemaVersion 不符'); return;
+    }
+    state = sanitizeImport(parsed, state);
+    saveState(state);
+    renderBank(); renderQuiz();
+    document.getElementById('syncModal').classList.remove('open');
+    showToast('✅ 已安全合併進度與筆記！');
+  } catch (_) {
+    showToast('JSON 格式解析失敗');
+  }
+});
+
+// Top Controls & Tab Switching
+document.getElementById('btnFull').addEventListener('click', () => {
+  viewMode = 'full';
+  document.getElementById('btnFull').classList.add('active');
+  document.getElementById('btnCompact').classList.remove('active');
+  renderBank();
+});
+document.getElementById('btnCompact').addEventListener('click', () => {
+  viewMode = 'compact';
+  document.getElementById('btnCompact').classList.add('active');
+  document.getElementById('btnFull').classList.remove('active');
+  renderBank();
+});
+document.getElementById('btnMask').addEventListener('click', () => {
+  const on = document.body.classList.toggle('mask-on');
+  const b = document.getElementById('btnMask');
+  b.classList.toggle('active', on);
+  b.textContent = '🙈 考前遮蔽：' + (on ? '開（點擊揭曉）' : '關');
+});
+
+document.querySelectorAll('.tab-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const target = btn.getAttribute('data-tab');
+    document.querySelectorAll('.tab-btn').forEach((x) => x.classList.toggle('active', x === btn));
+    document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('active', p.id === 'tab-' + target));
+    if (target === 'flash') renderFlash();
+    if (target === 'quiz') renderQuiz();
+    if (target === 'tools') renderTools(document.getElementById('tab-tools'));
+  });
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    document.getElementById('noteDrawer').classList.remove('open');
+    document.getElementById('syncModal').classList.remove('open');
+  }
+});
+
+// Boot
+updateProgressSummary();
+renderBank();
+renderTools(document.getElementById('tab-tools'));
+</script>
+</body>
+</html>

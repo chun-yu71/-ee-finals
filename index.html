@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<title>電機系期末考全科複習儀表板｜控制・電力電子・電磁</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+    background: #F1F5F9; color: #0F172A; font-size: 15px; line-height: 1.65;
+  }
+  .hero {
+    background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+    color: #FFF; padding: 26px 18px 22px; text-align: center;
+  }
+  .hero h1 { margin: 0 0 6px; font-size: 24px; font-weight: 900; letter-spacing: 0.6px; }
+  .hero p { margin: 0; font-size: 14px; color: #CBD5E1; }
+  .wrap { max-width: 980px; margin: 18px auto; padding: 0 16px 32px; }
+  .subj-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 20px; }
+  .subj-card {
+    background: #FFF; border-radius: 16px; overflow: hidden; border: 2px solid var(--bdr);
+    box-shadow: 0 6px 18px rgba(15,23,42,0.08); display: flex; flex-direction: column;
+  }
+  .subj-top { background: linear-gradient(135deg, var(--dark), var(--pri)); color: #FFF; padding: 16px; }
+  .subj-badge { display: inline-block; background: rgba(255,255,255,0.22); padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; margin-bottom: 6px; }
+  .subj-top h2 { margin: 0; font-size: 22px; font-weight: 900; }
+  .subj-top small { opacity: 0.9; font-size: 12.5px; }
+  .subj-body { padding: 14px 16px; flex: 1; display: flex; flex-direction: column; gap: 10px; }
+  .prog-track { height: 10px; background: #E2E8F0; border-radius: 999px; overflow: hidden; }
+  .prog-fill { height: 100%; background: var(--pri); width: 0%; transition: width 0.3s; }
+  .enter-btn {
+    margin-top: auto; display: flex; align-items: center; justify-content: center;
+    min-height: 48px; border-radius: 12px; background: var(--pri); color: #FFF;
+    text-decoration: none; font-weight: 900; font-size: 15px;
+  }
+  .panel-box {
+    background: #FFF; border-radius: 16px; border: 1.5px solid #CBD5E1; padding: 16px; margin-bottom: 16px;
+  }
+  .panel-box h3 { margin: 0 0 8px; font-size: 17px; }
+  .btn {
+    min-height: 44px; padding: 8px 14px; border-radius: 10px; border: 1.5px solid #334155;
+    background: #0F172A; color: #FFF; font-weight: 800; font-size: 13.5px; cursor: pointer;
+  }
+  .btn-out { background: #FFF; color: #0F172A; }
+  .flash-mini {
+    border: 2px solid #0F172A; border-radius: 14px; padding: 18px; background: #F8FAFC;
+    text-align: center; cursor: pointer; margin: 10px 0; min-height: 130px;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .toast {
+    position: fixed; left: 50%; transform: translateX(-50%); bottom: 24px;
+    background: #0F172A; color: #FFF; padding: 10px 18px; border-radius: 999px; font-weight: 700; display: none;
+  }
+  .toast.show { display: block; }
+  footer { text-align: center; font-size: 12.5px; color: #64748B; padding: 14px; }
+</style>
+</head>
+<body>
+  <header class="hero">
+    <h1>⚡ 電機系期末考全科複習儀表板</h1>
+    <p>藍＝控制系統 ｜ 橘＝電力電子學 ｜ 綠＝電磁學 ・ 100% 離線 &amp; GitHub Pages 雙棲版</p>
+  </header>
+  <div class="wrap">
+    <div id="subjGrid" class="subj-grid"></div>
+
+    <section class="panel-box">
+      <h3>⚡ 跨科 iPhone 5 分鐘通勤快刷（隨機混抽三科核心公式＆勘誤）</h3>
+      <div id="miniCard" class="flash-mini" role="button" tabindex="0"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="btnMiniFlip" class="btn" type="button">翻面看答案</button>
+        <button id="btnMiniNext" class="btn btn-out" type="button">下一張跨科閃卡</button>
+      </div>
+    </section>
+
+    <section class="panel-box">
+      <h3>🔄 全三科跨裝置總同步（iPad ↔ iPhone 一次打包搬家）</h3>
+      <p style="margin:0 0 8px;font-size:13.5px;color:#475569;">點擊「產生全三科同步碼」複製貼到另一台裝置並按「安全合併匯入」，即可同步三科所有熟練度、錯題本與筆記。</p>
+      <textarea id="allSyncBox" style="width:100%;height:96px;border:1.5px solid #CBD5E1;border-radius:10px;padding:8px;font-family:monospace;font-size:12px;"></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+        <button id="btnGenAll" class="btn" type="button">產生並複製全三科同步碼</button>
+        <button id="btnImpAll" class="btn btn-out" type="button">安全合併匯入</button>
+      </div>
+    </section>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+  <footer>僅供電機工程學習、公式驗證與考前複習參考；實際電路實作與高壓電力設備請遵守電機安全規範與實測數據。</footer>
+
+<script>
+'use strict';
+const SUBJECTS = [{"id":"control","slug":"control","name":"控制系統","enName":"Control Systems (Nise 8/e)","scopeLabel":"Ch.4 第二次小考 (40%) ＋ Ch.5 勾選 11 題 \u0026 Sec 5.7 (40%) ＋ Ch.6 Sec 6-1 定義 (10%) ＋ 英翻中 (10%)","calcShort":"✅ fx-991CW","theme":{"primary":"#1D4ED8","dark":"#1E3A8A","light":"#EFF6FF","border":"#93C5FD","accentText":"#1E40AF","badgeName":"深海靛藍・控制系統"},"totalProbs":16,"flashSample":[{"cat":"核心公式","front":"Ch.4 一階與二階指標","back":"一階 K/(s+a)：Tr=2.2/a, Ts=4/a；二階分母 s²+2ζωns+ωn²：ωn=√常數, σ=ζωn=一次項/2, ωd=ωn√(1−ζ²), Ts=4/σ, Tp=π/ωd, %OS=100·e^(−σπ/ωd)；反推 ζ = −ln(%OS/100)/√[π²+ln²(%OS/100)]"},{"cat":"核心公式","front":"Ch.4 狀態空間拉氏解","back":"極點 det(sI−A)=0；G(s)=C(sI−A)⁻¹B；含初值 Y(s)=C(sI−A)⁻¹[x(0)+BU(s)]（⚠️ 必約掉分子分母公因式！）"},{"cat":"核心公式","front":"Ch.5 方塊圖與梅森法則","back":"負回授 G/(1+GH)；梅森 T=(ΣTₖΔₖ)/Δ，Δ=1−ΣLᵢ+ΣLᵢLⱼ−…（⚠️ 5-19 必數自迴路 L₁=−1！）"},{"cat":"核心公式","front":"Ch.5 五種標準型與相似轉換","back":"PV 上副對角全 1、底列負分母(常→高)；CC 與 OC 互為轉置對偶(Aᵀ, B↔Cᵀ)；z=P⁻¹x ⇒ Ã=P⁻¹AP, B̃=P⁻¹B, C̃=CP"},{"cat":"核心公式","front":"Ch.6 Sec 6-1 穩定度與羅斯表","back":"自然響應 (→0 / 振盪 / →∞) vs. BIBO (every/any，邊限穩定屬 BIBO 不穩定！)；係數全正不缺項≠穩定(反例 s³+s²+s+6)；羅斯表第一欄變號次數＝RHP 極點數"},{"cat":"勘誤防雷","front":"⚠️ Q2 (4-29) 常見錯誤：官方 ch04.docx 寫 0.2 + 2.8e⁻⁵ᵗ","back":"✅ 正確核對：正確 y(t) = 0.6 + 0.4e⁻⁵ᵗ（因 y(0)=1 且 y(∞)=0.6，官方把 1+3/s 誤寫成 (3s+1)/s！）"},{"cat":"勘誤防雷","front":"⚠️ Q6 (4-24d) 常見錯誤：單純用 5 倍準則直接近似或直接寫不可近似","back":"✅ 正確核對：採「雙殺保險」：① 嚴格不可近似（衰減係數佔合成振幅 19.2%）；② 若依 5 倍準則近似得 Tp=0.3157s, Ts=2.00s, %OS=53.18%"},{"cat":"勘誤防雷","front":"⚠️ Q8 (4-28 變體) 常見錯誤：官方看錯 C=[1 0 0] 且小考改 A₂₃=−1","back":"✅ 正確核對：依小考 C=[0 0 1] 約分後為 1/[(s+1)(s+6)]；若試卷改 C=[1 0 0] 則為 −1/[(s+1)(s+6)(s²+4s+2)]"},{"cat":"勘誤防雷","front":"⚠️ Q9 (4-17b) 常見錯誤：官方 ch04.docx 誤將 c_final 印成 c_max","back":"✅ 正確核對：終值 c_final = G(0) = 0.1 m（非 c_max！峰值是 0.1×1.8004 = 0.180 m）"},{"cat":"勘誤防雷","front":"⚠️ Ch.5 (5-6 \u0026 5-8) 常見錯誤：5-6 官方 Tp=1.0938s；5-8 分母 6s²+15s+4","back":"✅ 正確核對：5-6 正確 Tp=π/9.5263=0.3298 s；5-8 漏加迴路 L₅=−2s，正確分母 8s²+15s+4！"}]},{"id":"power","slug":"power_electronics","name":"電力電子學","enName":"Power Electronics (Hart)","scopeLabel":"Ch.4 HW#3 全波整流主力 (7題) ＋ NEW Ch.5 HW#4 交流調壓 (4題) ＋ Ch.6 DC-DC (3題) ＝ 全 14 題","calcShort":"✅ fx-991CW (RAD!)","theme":{"primary":"#D97706","dark":"#9A3412","light":"#FFFBEB","border":"#FCD34D","accentText":"#B45309","badgeName":"高壓暖橘・電力電子學"},"totalProbs":14,"flashSample":[{"cat":"核心公式","front":"Ch.4 單相全波整流器","back":"V₀=(2Vm/π)cosα；非控 V₂=4Vm/(3π), V₄=4Vm/(15π)；可控免查圖 V₂(α)=(2Vm/3π)√(10−6cos2α)；LC 濾波 Rcrit=3ωL；DCM 伏秒平衡 Vo=(Vm/π)(cosα−cosβ)"},{"cat":"核心公式","front":"Ch.4 三相六脈波全橋","back":"Vm,LL=√2·VL-L；V₀=(3Vm,LL/π)cosα；非控 Vo,rms=0.95577Vm,LL；線電流 Iline=√(2/3)Io,rms；免查圖 V₆(α)=(6Vm,LL/35π)√(1+35sin²α)"},{"cat":"核心公式","front":"🔥 NEW Ch.5 交流電壓控制器 (HW#4)","back":"單相 R：Vo,rms=Vs√[1−α/π+sin2α/(2π)]，pf=Vo/Vs，ISCR,avg=(Vm/2πR)(1+cosα)，C₁=√[(−sin²α/π)²+(pf²)²]；單相 RL(α\u003eθ)：RAD Solver 解 i(β)=0 ＋定積分 ∫ 算 Io,rms；三相 Y-R(60°≤α≤90°)：Vo,rms=VL-N√[½+(3/4π)(sin2α+sin(2α+60°))]"},{"cat":"核心公式","front":"Ch.6 DC-DC 轉換器 (CCM)","back":"Buck: Vo=DVs, IL=Io, Lmin=(1−D)R/(2f), ΔVo/Vo=(1−D)/(8LCf²) ｜ Boost: Vo=Vs/(1−D), IL=Io/(1−D), ΔVo/Vo=D/(RCf) ｜ Buck-Boost: Vo=−DVs/(1−D), ΔVo/|Vo|=D/(RCf)"},{"cat":"勘誤防雷","front":"⚠️ 5-11 舊檔題目更正 常見錯誤：舊筆記曾用假設數值範例","back":"✅ 正確核對：已完全核對課本真實 5-11：240V 60Hz, R=12Ω, L=20mH, α=80° ⇒ β=211.03°, Io,rms=11.99A, P=1724W, pf=0.599。"},{"cat":"勘誤防雷","front":"⚠️ 5-23 三相公式防錯 常見錯誤：誤套單相 ISCR,avg 或忘記三相總功率乘 3","back":"✅ 正確核對：60°≤α=75°≤90° 時 sin150°+sin210°=0 ⇒ Vo,rms=480/√6=196.0V, P=3×19.6²×10=11520W, ISCR,avg=(Vm,LL/2πR)[cos(α+30°)+sinα]=24/π=7.64A！"},{"cat":"Ch.4 HW#3 主力","front":"Problem 4-15 (HW#3 #1)：單相非控橋式整流＋RL＋直流反電動勢 Vdc 負載\n單相非控全波橋式整流器電源為 120V rms、60Hz，負載串聯 R=4Ω、L=40mH 與 Vdc=24V。求 (a) 直流源吸收功率 Pdc、(b) 電阻消耗功率 PR 與 (c) 電源功率因數 PF。","back":"🎯 答案：(a) Pdc = 504.2 W ｜ (b) PR = 1777 W ｜ (c) PF = 0.902\n📝 骨架：Vm=169.71 V, V₀=2Vm/π=108.04 V ⇒ I₀=(108.04−24)/4=21.010 A ⇒ Pdc=504.2 W"},{"cat":"Ch.4 HW#3 主力","front":"Problem 4-21 (HW#3 #2)：單相非控橋式＋LC 濾波（CCM vs. DCM 臨界電阻＋PSpice）\n單相橋式整流加 LC 濾波（L=10mH、極大電容 C），電源 120V rms 60Hz。求 (a) R=7Ω、(b) R=20Ω 之輸出直流電壓 Vo，並 (c) 說明 PSpice 預設二極體模型差異。","back":"🎯 答案：(a) Vo = 108.04 V ｜ (b) Vo = 119.65 V ｜ (c) 106.2 V / 118.6 V\n📝 骨架：Rcrit = 3ωL = 11.31 Ω"},{"cat":"Ch.4 HW#3 主力","front":"Problem 4-26 (HW#3 #3)：單相全控 SCR 橋式＋RL 負載（α=20° CCM vs. α=80° DCM）\n單相全控 SCR 橋式整流接 RL 負載（R=30Ω, L=75mH），電源 120V rms 60Hz。求 (a) α=20° 與 (b) α=80° 時之平均負載電流 Io。","back":"🎯 答案：(a) CCM: Io = 3.384 A ｜ (b) DCM (β=220.8°): Io = 1.676 A\n📝 骨架：ωτ = 0.9425 ⇒ θ = 43.30° (0.7558 rad)"},{"cat":"Ch.4 HW#3 主力","front":"Problem 4-31 (HW#3 #4)：太陽能併網單相 SCR 逆變器（α \u003e 90° ＋ 免查圖 V₂ 公式）\n單相全控橋式作為逆變器將 100V 太陽能直流電送出 2000W 至 120V 60Hz 電網（串聯 R=0.8Ω）。求 (a) 觸發角 α、(b) 太陽能輸出功率與 (c) 使 ΔiL \u003c 2.5A 所需最小電感 L。","back":"🎯 答案：(a) α = 137.8° (Io=25A) ｜ (b) Psolar = 2500 W ｜ (c) L ≥ 117.3 mH\n📝 骨架：Vo=−100+0.8Io, −IoVo=2000 ⇒ 0.8Io²−100Io+2000=0 ⇒ Io=25 A, Vo=−80 V ⇒ α=137.8°"}]},{"id":"em","slug":"electromagnetics","name":"電磁學","enName":"Electromagnetics (Ulaby 8/e \u0026 Cheng)","scopeLabel":"Ch.3 Problems+HW#4 (11題) ＋ Ch.4 Ex/Exc+Problems+HW#5 (18題) ＋ Ch.5 Ex/Exc 全精華 (13題) ＝ 精兵 42 題","calcShort":"❌ 嚴禁計算機純手算","theme":{"primary":"#047857","dark":"#064E3B","light":"#ECFDF5","border":"#6EE7B7","accentText":"#065F46","badgeName":"磁場翡翠綠・電磁學"},"totalProbs":13,"flashSample":[{"cat":"核心公式","front":"Ch.3 三座標微元與兩大定理","back":"圓柱 dv=r dr dφ dz，(∇×A)z=(1/r)[∂r(rAφ)−∂φAr]；球 dv=R²sinθ dR dθ dφ，(∇×A)R=(1/Rsinθ)[∂θ(Aφsinθ)−∂φAθ]；散度 ∮D·ds=∫(∇·D)dv；史托克 ∮A·dl=∫(∇×A)·ds；Solenoidal⇔∇·=0；Conservative⇔∇×=0"},{"cat":"核心公式","front":"Ch.4 靜電場、邊界與電容","back":"E=(1/4πε₀)∫dqR/R³；V=(1/4πε₀)∫dq/R；偶極子 V=pcosθ/(4πε₀R²)；∮D·ds=Qenc；切 E 連續、法 D 跳 ρs；Ccoax=2πεL/ln(b/a)；we=½εE²；接定電壓受力 Fe=+dWe/dx"},{"cat":"核心公式","front":"Ch.5 靜磁場、邊界與電感","back":"Fm=qu×B=Il×B，Tmax=NIAB；直導線 H=φ̂[I/(4πr)](sinα₂−sinα₁)；圓環軸 H=ẑIa²/[2(a²+z²)^(3/2)]；∮H·dl=Ienc；電流面 H=½Js×n̂；法 B 連續、切 H 連續(Js=0)；長螺線管中點 μnI、端點 ½μnI；L'=(μ/2π)ln(b/a)；L'C'=με"},{"cat":"核心公式","front":"純手算神級約分常數＆4大積分","back":"ε₀ = 8.85×10⁻¹² ≈ 10⁻⁹/(36π)（見 35.4 除 8.85 秒得 4！見 π 用 1/(36π) 秒約 π！）；1/(4πε₀)≈9×10⁹；μ₀=4π×10⁻⁷；∫dz/(r²+z²)^(3/2)=z/(r²√(r²+z²))；∫dz/√(b²+z²)=ln(z+√(b²+z²))；∫₀²π cos²φ dφ=π"},{"cat":"勘誤防雷","front":"⚠️ Ulaby 3.9* (原書 App. E) 常見錯誤：課本附錄 E 錯印成 −ẑ2","back":"✅ 正確核對：由 P(1,y,−2) 指向原點 O(0,0,0)：O−P = −x̂ − ŷy + ẑ2（負負得正是 +ẑ2！）"},{"cat":"勘誤防雷","front":"⚠️ Ulaby Ex 4-13 (p.202) 常見錯誤：8/e 原書排版斷行錯置","back":"✅ 正確核對：原意為 E₁ = x̂E₁x + ŷE₁y + ẑE₁z，無電荷介面得 E₂z=(ε₁/ε₂)E₁z、tanθ₁/tanθ₂ = ε₁/ε₂。"},{"cat":"勘誤防雷","front":"⚠️ Ulaby *4.63 (原書 App. E) 常見錯誤：附錄 E 漏係數 2 印成 πε₀/ln[(2d/a)−1]","back":"✅ 正確核對：精確鏡像解 C' = 2πε₀ / cosh⁻¹(d/a)（軸心近似為 2πε₀ / ln[(2d/a)−1]，分子必有 2！）。"},{"cat":"勘誤防雷","front":"⚠️ Exc 5-4 磁浮方向更正 常見錯誤：舊筆記曾筆誤寫 −ŷ 0.49 T","back":"✅ 正確核對：電流 +x̂、向上抗重力 +ẑ：由 x̂ × (+ŷ) = +ẑ，經程式外積驗算正確為 B = +ŷ 0.49 T！"},{"cat":"勘誤防雷","front":"⚠️ Exc 5-5 / 5-8 / 5-11 網路錯答 常見錯誤：網路常誤寫 0.8 A / 22.5 A/m / 60 A","back":"✅ 正確核對：經獨立驗算與 4 份新檔雙重確認：Exc 5-5 = 8 mA、Exc 5-8 = −ẑ 25√2/π ≈ −11.25 A/m、Exc 5-11 = 30 A！"},{"cat":"Ch.3 Problems+HW#4","front":"Ulaby 3.1*, 3.3*, 3.9*(勘誤)：向量代數精選三連發：單位向量、外積面積與 3.9* 附錄勘誤\n3.1* 求兩點間單位向量；3.3* 求空間三頂點構成之三角形面積；3.9* 求直線 x=1, z=−2 上任一點指向原點之單位向量。","back":"🎯 答案：3.1*: (x̂+3ẑ)/√10 ｜ 3.3*: 36 ｜ 3.9*: (−x̂−yŷ+2ẑ)/√(5+y²)\n📝 骨架：3.1*：A = x̂+3ẑ ⇒ â = (x̂+3ẑ)/√10"}]}];
+
+function el(tag, cls, txt) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (txt !== undefined) n.textContent = txt;
+  return n;
+}
+function toast(m) {
+  const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show');
+  clearTimeout(toast._id); toast._id = setTimeout(() => t.classList.remove('show'), 2400);
+}
+function readSubjState(id) {
+  try { return JSON.parse(localStorage.getItem('ee_study_v1_' + id) || '{}'); } catch (_) { return {}; }
+}
+
+function renderCards() {
+  const grid = document.getElementById('subjGrid');
+  grid.textContent = '';
+  SUBJECTS.forEach((s) => {
+    const st = readSubjState(s.id);
+    const mastery = st.mastery || {};
+    const good = Object.keys(mastery).filter((k) => !k.startsWith('fc_') && mastery[k] === 'good').length;
+    const mistakes = Array.isArray(st.mistakes) ? st.mistakes.length : 0;
+    const pct = Math.min(100, Math.round((good / Math.max(1, s.totalProbs)) * 100));
+
+    const card = el('article', 'subj-card');
+    card.style.setProperty('--pri', s.theme.primary);
+    card.style.setProperty('--dark', s.theme.dark);
+    card.style.setProperty('--bdr', s.theme.border);
+
+    const top = el('div', 'subj-top');
+    top.appendChild(el('div', 'subj-badge', s.calcShort));
+    top.appendChild(el('h2', '', s.name));
+    top.appendChild(el('small', '', s.enName));
+    card.appendChild(top);
+
+    const body = el('div', 'subj-body');
+    body.appendChild(el('div', '', s.scopeLabel));
+    const stat = el('div', '', '熟練進度：' + good + '/' + s.totalProbs + ' (' + pct + '%) ｜ 錯題本：' + mistakes + ' 題');
+    stat.style.fontWeight = '800'; stat.style.fontSize = '13.5px';
+    body.appendChild(stat);
+    const track = el('div', 'prog-track');
+    const fill = el('div', 'prog-fill'); fill.style.width = pct + '%';
+    track.appendChild(fill); body.appendChild(track);
+
+    const a = el('a', 'enter-btn', '進入 ' + s.name + ' 複習 →');
+    a.href = s.slug + '.html';
+    body.appendChild(a);
+    card.appendChild(body);
+    grid.appendChild(card);
+  });
+}
+
+// Cross-subject commute flashcards
+const allFlash = SUBJECTS.flatMap((s) => s.flashSample.map((f) => ({ subj: s.name, color: s.theme.primary, ...f })));
+let fIdx = 0, flipped = false;
+function renderMini() {
+  const box = document.getElementById('miniCard');
+  box.textContent = '';
+  const c = allFlash[fIdx];
+  box.style.borderColor = c.color;
+  const tag = el('div', '', c.subj + ' ・ ' + c.cat);
+  tag.style.fontSize = '12.5px'; tag.style.fontWeight = '800'; tag.style.color = c.color; tag.style.marginBottom = '6px';
+  box.appendChild(tag);
+  const txt = el('div', '', flipped ? c.back : c.front);
+  txt.style.fontWeight = '800'; txt.style.fontSize = '15.5px'; txt.style.whiteSpace = 'pre-line';
+  box.appendChild(txt);
+}
+document.getElementById('miniCard').addEventListener('click', () => { flipped = !flipped; renderMini(); });
+document.getElementById('btnMiniFlip').addEventListener('click', () => { flipped = !flipped; renderMini(); });
+document.getElementById('btnMiniNext').addEventListener('click', () => { fIdx = (fIdx + 1) % allFlash.length; flipped = false; renderMini(); });
+
+// All-subject sync
+document.getElementById('btnGenAll').addEventListener('click', () => {
+  const bundle = { schemaVersion: 1, topic: 'all_subjects', exportedAt: new Date().toISOString(), subjects: {} };
+  SUBJECTS.forEach((s) => { bundle.subjects[s.id] = readSubjState(s.id); });
+  const str = JSON.stringify(bundle);
+  document.getElementById('allSyncBox').value = str;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(str).then(() => toast('已複製全三科同步碼！')).catch(() => toast('已產生同步碼，請手動複製'));
+  } else toast('已產生同步碼，請手動複製');
+});
+document.getElementById('btnImpAll').addEventListener('click', () => {
+  const raw = document.getElementById('allSyncBox').value.trim();
+  if (!raw || raw.length > 524288) { toast('內容過大或為空'); return; }
+  try {
+    const parsed = JSON.parse(raw);
+    if (parsed.schemaVersion !== 1 || parsed.topic !== 'all_subjects' || !parsed.subjects) {
+      toast('同步碼格式不符'); return;
+    }
+    const bad = new Set(['__proto__', 'constructor', 'prototype']);
+    SUBJECTS.forEach((s) => {
+      const inc = parsed.subjects[s.id];
+      if (!inc || typeof inc !== 'object') return;
+      const cur = readSubjState(s.id);
+      const merged = { schemaVersion: 1, topic: s.id, mastery: { ...(cur.mastery || {}) }, notes: { ...(cur.notes || {}) }, mistakes: Array.isArray(cur.mistakes) ? [...cur.mistakes] : [] };
+      if (inc.mastery && typeof inc.mastery === 'object') Object.keys(inc.mastery).forEach((k) => { if (!bad.has(k) && ['good','mid','bad'].includes(inc.mastery[k])) merged.mastery[k] = inc.mastery[k]; });
+      if (inc.notes && typeof inc.notes === 'object') Object.keys(inc.notes).forEach((k) => { if (!bad.has(k) && typeof inc.notes[k] === 'string') merged.notes[k] = inc.notes[k].slice(0, 4000); });
+      if (Array.isArray(inc.mistakes)) { const set = new Set(merged.mistakes); inc.mistakes.forEach((m) => { if (typeof m === 'string' && !bad.has(m)) set.add(m); }); merged.mistakes = Array.from(set); }
+      try { localStorage.setItem('ee_study_v1_' + s.id, JSON.stringify(merged)); } catch (_) {}
+    });
+    renderCards();
+    toast('✅ 全三科進度與筆記已安全合併！');
+  } catch (_) {
+    toast('JSON 格式錯誤');
+  }
+});
+
+renderCards();
+renderMini();
+</script>
+</body>
+</html>

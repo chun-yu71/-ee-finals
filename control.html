@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<title>控制系統｜期末考互動學習網站</title>
+<style>
+  :root {
+    --pri: #1D4ED8;
+    --dark: #1E3A8A;
+    --light: #EFF6FF;
+    --bdr: #93C5FD;
+    --acc: #1E40AF;
+    --bg: #F8FAFC;
+    --card: #FFFFFF;
+    --ink: #0F172A;
+    --muted: #475569;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+    background: var(--bg); color: var(--ink); font-size: 15px; line-height: 1.65;
+    padding-bottom: 84px;
+  }
+  .mono { font-family: ui-monospace, SFMono-Regular, Consolas, "Microsoft JhengHei", monospace; }
+  /* TOP HEADER */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: linear-gradient(135deg, var(--dark), var(--pri));
+    color: #FFF; padding: 12px 16px; box-shadow: 0 3px 12px rgba(15,23,42,0.16);
+  }
+  .topbar-inner { max-width: 1020px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .brand-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .home-btn {
+    color: #FFF; text-decoration: none; font-weight: 800; font-size: 13px;
+    background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.4);
+    padding: 7px 12px; border-radius: 999px; min-height: 44px; display: inline-flex; align-items: center;
+  }
+  .site-title { margin: 0; font-size: 19px; font-weight: 900; letter-spacing: 0.5px; }
+  .calc-badge { background: #FEF08A; color: #1E293B; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; }
+
+  .controls-bar {
+    background: #FFFFFF; border-bottom: 2px solid var(--bdr); padding: 10px 16px;
+  }
+  .controls-inner { max-width: 1020px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+  .toggle-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  .btn-toggle, .btn-sm {
+    min-height: 44px; padding: 8px 14px; border-radius: 10px; border: 1.5px solid var(--bdr);
+    background: #FFFFFF; color: var(--dark); font-weight: 800; font-size: 13.5px; cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .btn-toggle.active, .btn-sm.active { background: var(--pri); color: #FFFFFF; border-color: var(--pri); }
+  .btn-mask.active { background: #DC2626; color: #FFFFFF; border-color: #DC2626; }
+
+  /* DESKTOP TABS + MOBILE BOTTOM NAV */
+  .nav-tabs {
+    max-width: 1020px; margin: 12px auto 0; padding: 0 16px;
+    display: flex; gap: 8px; flex-wrap: wrap;
+  }
+  .tab-btn {
+    flex: 1; min-width: 130px; min-height: 46px; border: 1.5px solid var(--bdr);
+    background: #FFFFFF; color: var(--dark); border-radius: 12px; font-size: 14.5px; font-weight: 800; cursor: pointer;
+  }
+  .tab-btn.active { background: var(--pri); color: #FFFFFF; border-color: var(--pri); box-shadow: 0 3px 10px rgba(0,0,0,0.12); }
+
+  main { max-width: 1020px; margin: 14px auto; padding: 0 16px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* CARDS & PROBLEM BLOCKS */
+  .info-banner {
+    background: var(--light); border: 1.5px solid var(--bdr); border-left: 5px solid var(--pri);
+    border-radius: 12px; padding: 12px 15px; margin-bottom: 14px;
+  }
+  .info-banner summary { font-weight: 800; color: var(--dark); cursor: pointer; min-height: 36px; display: flex; align-items: center; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .chip {
+    min-height: 40px; padding: 6px 12px; border-radius: 999px; border: 1.5px solid #CBD5E1;
+    background: #FFF; color: #334155; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .chip.active { background: var(--dark); color: #FFF; border-color: var(--dark); }
+
+  .prob-card {
+    background: var(--card); border: 1.5px solid #CBD5E1; border-radius: 14px;
+    margin-bottom: 16px; overflow: hidden; box-shadow: 0 2px 6px rgba(15,23,42,0.05);
+  }
+  .prob-head {
+    background: var(--dark); color: #FFF; padding: 11px 15px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .prob-title { margin: 0; font-size: 15.5px; font-weight: 800; }
+  .prob-meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .tag-pill { background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+
+  .orig-sec { padding: 13px 15px; background: #FFF; border-bottom: 1.5px dashed #CBD5E1; }
+  .sec-tag { font-size: 12px; font-weight: 800; color: #475569; margin-bottom: 5px; }
+  .orig-en { font-weight: 700; color: #0F172A; margin-bottom: 5px; }
+  .orig-zh { color: #334155; font-size: 14.5px; }
+  .svg-holder { margin-top: 8px; overflow-x: auto; }
+
+  .prob-actions {
+    padding: 10px 15px; background: #F8FAFC; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+  }
+  .mastery-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  .m-btn {
+    min-height: 44px; padding: 6px 12px; border-radius: 9px; border: 1.5px solid #CBD5E1;
+    background: #FFF; font-weight: 700; font-size: 13px; cursor: pointer;
+  }
+  .m-btn.sel-good { background: #059669; color: #FFF; border-color: #059669; }
+  .m-btn.sel-mid { background: #D97706; color: #FFF; border-color: #D97706; }
+  .m-btn.sel-bad { background: #DC2626; color: #FFF; border-color: #DC2626; }
+
+  .sol-panel { padding: 14px 15px; background: #FAFCFF; border-top: 1px solid #E2E8F0; }
+  .step-ol { margin: 6px 0 10px; padding-left: 20px; }
+  .step-ol li { margin-bottom: 8px; }
+  .assist-wrap { border: 1.5px solid var(--bdr); background: var(--light); border-radius: 10px; padding: 10px; margin: 10px 0; overflow-x: auto; }
+  .ans-red {
+    border: 2px solid #DC2626; background: #FEF2F2; color: #991B1B;
+    border-radius: 10px; padding: 10px 13px; font-weight: 800; font-size: 15px; margin-top: 8px;
+    cursor: pointer;
+  }
+  body.mask-on .maskable {
+    background: #1E293B !important; color: transparent !important; user-select: none; border-color: #334155 !important;
+  }
+  body.mask-on .maskable.peeked {
+    background: #FEF2F2 !important; color: #991B1B !important; border-color: #DC2626 !important;
+  }
+  .err-banner { margin-top: 8px; padding: 8px 12px; background: #FFFBEB; border-left: 4px solid #D97706; color: #92400E; font-size: 13.5px; border-radius: 4px; }
+  .pit-banner { margin-top: 8px; padding: 8px 12px; background: #FFF1F2; border-left: 4px solid #E11D48; color: #9F1239; font-size: 13.5px; border-radius: 4px; }
+
+  /* FLASHCARD COMMUTE MODE (iPhone 1-hand UX) */
+  .flash-wrap { max-width: 560px; margin: 0 auto; text-align: center; }
+  .flash-card {
+    min-height: 240px; background: #FFF; border: 2.5px solid var(--pri); border-radius: 18px;
+    padding: 24px 18px; display: flex; flex-direction: column; justify-content: center; align-items: center;
+    cursor: pointer; box-shadow: 0 8px 24px rgba(15,23,42,0.08); margin: 12px 0;
+  }
+  .flash-cat { background: var(--light); color: var(--dark); border: 1px solid var(--bdr); padding: 4px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 800; margin-bottom: 12px; }
+  .flash-text { font-size: 17px; font-weight: 800; white-space: pre-line; }
+  .flash-hint { margin-top: 14px; font-size: 12.5px; color: var(--muted); }
+  .flash-rate { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 10px; }
+
+  /* QUIZ & TIMED MOCK EXAM */
+  .quiz-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 12px; background: #FFF; padding: 12px; border-radius: 12px; border: 1.5px solid var(--bdr); }
+  .timer-pill { font-size: 16px; font-weight: 900; color: #DC2626; background: #FEF2F2; padding: 6px 12px; border-radius: 999px; border: 1.5px solid #FCA5A5; }
+  .q-card { background: #FFF; border: 1.5px solid #CBD5E1; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+  .opt-btn {
+    display: block; width: 100%; text-align: left; min-height: 46px; padding: 10px 14px; margin-top: 7px;
+    border: 1.5px solid #CBD5E1; border-radius: 10px; background: #FFF; font-size: 14.5px; cursor: pointer; font-weight: 600;
+  }
+  .opt-btn.picked { border-color: var(--pri); background: var(--light); color: var(--dark); font-weight: 800; }
+  .opt-btn.correct { border-color: #059669; background: #ECFDF5; color: #065F46; }
+  .opt-btn.wrong { border-color: #DC2626; background: #FEF2F2; color: #991B1B; }
+
+  /* TOOLS */
+  .tool-panel { background: #FFF; border: 1.5px solid var(--bdr); border-radius: 14px; padding: 16px; margin-bottom: 16px; }
+  .panel-h3 { margin: 0 0 12px; color: var(--dark); font-size: 16px; }
+  .slider-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 10px; }
+  .slider-box { display: flex; flex-direction: column; gap: 6px; background: #F8FAFC; padding: 10px; border-radius: 10px; border: 1px solid #E2E8F0; }
+  .slider-head { display: flex; justify-content: space-between; font-size: 13.5px; }
+  .slider-box input[type="range"] { width: 100%; min-height: 32px; accent-color: var(--pri); }
+  .inline-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  .metrics-strip { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  .metric-pill { background: var(--light); color: var(--dark); border: 1px solid var(--bdr); padding: 4px 10px; border-radius: 8px; font-weight: 800; font-size: 13px; }
+  .sim-canvas { width: 100%; height: auto; border-radius: 10px; border: 1px solid #CBD5E1; display: block; margin: 8px 0; }
+  .mini-calc { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: var(--light); padding: 10px; border-radius: 10px; margin-top: 8px; }
+  .num-inp { width: 84px; min-height: 40px; padding: 6px 8px; border: 1.5px solid var(--bdr); border-radius: 8px; font-size: 15px; font-weight: 700; }
+  .routh-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-bottom: 10px; }
+  .routh-cell { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; }
+  .routh-out { background: #F8FAFC; border: 1.5px solid var(--bdr); padding: 10px 12px; border-radius: 10px; font-weight: 700; font-size: 14px; }
+  .coord-info { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .coord-row { background: #F8FAFC; padding: 8px 10px; border-radius: 8px; border-left: 4px solid var(--pri); font-size: 14px; }
+  .drill-q { font-weight: 800; font-size: 15.5px; margin-bottom: 8px; }
+  .drill-hint { background: #FFFBEB; padding: 8px 10px; border-radius: 8px; margin-top: 6px; color: #92400E; font-weight: 700; }
+  .drill-ans { background: #ECFDF5; padding: 8px 10px; border-radius: 8px; margin-top: 6px; color: #065F46; font-weight: 800; }
+
+  /* FLOATING NOTES DRAWER */
+  .note-fab {
+    position: fixed; right: 16px; bottom: 78px; z-index: 50;
+    min-height: 48px; padding: 10px 16px; border-radius: 999px; border: none;
+    background: var(--dark); color: #FFF; font-weight: 800; font-size: 14px; cursor: pointer;
+    box-shadow: 0 6px 18px rgba(15,23,42,0.28);
+  }
+  .note-drawer {
+    position: fixed; right: 16px; bottom: 132px; width: 340px; max-width: calc(100vw - 24px);
+    background: #FFF; border: 2px solid var(--pri); border-radius: 16px; z-index: 60;
+    box-shadow: 0 12px 32px rgba(15,23,42,0.24); display: none; flex-direction: column; overflow: hidden;
+  }
+  .note-drawer.open { display: flex; }
+  .note-head { background: var(--pri); color: #FFF; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; font-weight: 800; }
+  .note-body { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .note-body textarea { width: 100%; min-height: 110px; border: 1.5px solid #CBD5E1; border-radius: 10px; padding: 8px; font-size: 14px; font-family: inherit; }
+  .note-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  /* MODAL & TOAST */
+  .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 80; display: none; align-items: center; justify-content: center; padding: 16px; }
+  .modal-bg.open { display: flex; }
+  .modal-box { background: #FFF; border-radius: 16px; max-width: 480px; width: 100%; padding: 18px; border: 2px solid var(--pri); }
+  .toast {
+    position: fixed; left: 50%; transform: translateX(-50%); bottom: 86px; z-index: 90;
+    background: #0F172A; color: #FFF; padding: 10px 18px; border-radius: 999px; font-weight: 700; font-size: 13.5px;
+    display: none; box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+  }
+  .toast.show { display: block; }
+
+  footer {
+    max-width: 1020px; margin: 24px auto 12px; padding: 12px 16px; text-align: center;
+    font-size: 12.5px; color: #64748B; border-top: 1px solid #CBD5E1;
+  }
+
+  /* MOBILE BOTTOM TAB BAR (iPhone UX) */
+  @media (max-width: 768px) {
+    .nav-tabs {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; margin: 0; padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      background: #FFFFFF; border-top: 2px solid var(--bdr); box-shadow: 0 -4px 12px rgba(15,23,42,0.08);
+    }
+    .tab-btn { min-width: 0; font-size: 13px; padding: 6px 4px; border-radius: 10px; }
+    .note-drawer { left: 8px; right: 8px; bottom: 72px; width: auto; max-width: none; }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-row">
+        <a class="home-btn" href="index.html">← 全科首頁</a>
+        <h1 class="site-title">控制系統</h1>
+        <span class="calc-badge">✅ fx-991CW</span>
+      </div>
+      <div id="progSummary" style="font-size:13px;font-weight:700;"></div>
+    </div>
+  </header>
+
+  <div class="controls-bar">
+    <div class="controls-inner">
+      <div class="toggle-group">
+        <button id="btnFull" class="btn-toggle active" type="button">📘 零基礎保母詳解</button>
+        <button id="btnCompact" class="btn-toggle" type="button">⚡ 考場精簡骨架</button>
+        <button id="btnMask" class="btn-toggle btn-mask" type="button">🙈 考前遮蔽：關</button>
+      </div>
+      <button id="btnSyncOpen" class="btn-sm" type="button">🔄 跨裝置同步 / 匯出入</button>
+    </div>
+  </div>
+
+  <nav class="nav-tabs" aria-label="功能切換">
+    <button class="tab-btn active" data-tab="bank" type="button">📚 分章題庫</button>
+    <button class="tab-btn" data-tab="flash" type="button">⚡ 5分快刷</button>
+    <button class="tab-btn" data-tab="quiz" type="button">⏱️ 仿真模考</button>
+    <button class="tab-btn" data-tab="tools" type="button">🛠️ 互動工具</button>
+  </nav>
+
+  <main>
+    <section id="tab-bank" class="panel active"></section>
+    <section id="tab-flash" class="panel"></section>
+    <section id="tab-quiz" class="panel"></section>
+    <section id="tab-tools" class="panel"></section>
+  </main>
+
+  <button id="noteFab" class="note-fab" type="button">📝 筆記</button>
+  <aside id="noteDrawer" class="note-drawer" aria-label="浮動筆記">
+    <div class="note-head">
+      <span id="noteSlotTitle">本頁筆記</span>
+      <button id="noteClose" class="btn-sm" style="min-height:32px;padding:2px 10px;" type="button">✕</button>
+    </div>
+    <div class="note-body">
+      <textarea id="noteInput" placeholder="在這裡記下易錯點、計算機步驟或老師提醒..."></textarea>
+      <div class="note-btns">
+        <button id="btnCopyNote" class="btn-sm" type="button">複製本則</button>
+        <button id="btnExportJson" class="btn-sm" type="button">匯出 JSON</button>
+        <button id="btnExportMd" class="btn-sm" type="button">匯出 MD</button>
+      </div>
+    </div>
+  </aside>
+
+  <div id="syncModal" class="modal-bg" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <h3 style="margin-top:0;color:var(--dark);">🔄 iPad ↔ iPhone 學習進度與筆記同步</h3>
+      <p style="font-size:13.5px;color:#475569;margin-top:0;">把下方同步碼複製貼到另一台裝置（或匯入 .json 檔），即可保留所有筆記、熟練度與錯題本！</p>
+      <textarea id="syncText" style="width:100%;height:110px;border:1.5px solid #CBD5E1;border-radius:10px;padding:8px;font-family:monospace;font-size:12px;"></textarea>
+      <div class="inline-actions">
+        <button id="btnCopySync" class="btn-sm active" type="button">複製目前同步碼</button>
+        <button id="btnApplySync" class="btn-sm" type="button">合併匯入貼上內容</button>
+        <button id="btnCloseSync" class="btn-sm" type="button">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <footer>僅供電機工程學習、公式驗證與考前複習參考；實際電路實作與高壓電力設備請遵守電機安全規範與實測數據。</footer>
+
+<script>
+'use strict';
+const DATA = {"id":"control","slug":"control","name":"控制系統","enName":"Control Systems (Nise 8/e)","scopeLabel":"Ch.4 第二次小考 (40%) ＋ Ch.5 勾選 11 題 \u0026 Sec 5.7 (40%) ＋ Ch.6 Sec 6-1 定義 (10%) ＋ 英翻中 (10%)","calcMode":"✅ 可用工程計算機（Casio fx-991CW）","calcShort":"✅ fx-991CW","cheatSheet90s":[{"title":"Ch.4 一階與二階指標","formula":"一階 K/(s+a)：Tr=2.2/a, Ts=4/a；二階分母 s²+2ζωns+ωn²：ωn=√常數, σ=ζωn=一次項/2, ωd=ωn√(1−ζ²), Ts=4/σ, Tp=π/ωd, %OS=100·e^(−σπ/ωd)；反推 ζ = −ln(%OS/100)/√[π²+ln²(%OS/100)]"},{"title":"Ch.4 狀態空間拉氏解","formula":"極點 det(sI−A)=0；G(s)=C(sI−A)⁻¹B；含初值 Y(s)=C(sI−A)⁻¹[x(0)+BU(s)]（⚠️ 必約掉分子分母公因式！）"},{"title":"Ch.5 方塊圖與梅森法則","formula":"負回授 G/(1+GH)；梅森 T=(ΣTₖΔₖ)/Δ，Δ=1−ΣLᵢ+ΣLᵢLⱼ−…（⚠️ 5-19 必數自迴路 L₁=−1！）"},{"title":"Ch.5 五種標準型與相似轉換","formula":"PV 上副對角全 1、底列負分母(常→高)；CC 與 OC 互為轉置對偶(Aᵀ, B↔Cᵀ)；z=P⁻¹x ⇒ Ã=P⁻¹AP, B̃=P⁻¹B, C̃=CP"},{"title":"Ch.6 Sec 6-1 穩定度與羅斯表","formula":"自然響應 (→0 / 振盪 / →∞) vs. BIBO (every/any，邊限穩定屬 BIBO 不穩定！)；係數全正不缺項≠穩定(反例 s³+s²+s+6)；羅斯表第一欄變號次數＝RHP 極點數"}],"calcTips":["Polynomial(3)：Q1 (4-8) 與 5-33 三次特徵多項式直接按出 3 根，零手算誤差。","Ans 兩段按法：Q3 先按 -ln(0.1) EXE → 再按 Ans÷√(π²+Ans²) 直接得 ζ=0.5912。","Matrix 3×3：5-32 存 MatA=P⁻¹, MatB=A, MatC=B, MatD=C，直接算 MatA×MatB×MatA⁻¹。","三秒驗算口訣：分母 s²係數 = −tr(A)、分子最高次 = CB、初值 y(0) = Cx(0) = lim sY(s)。"],"errataSummary":[{"id":"Q2 (4-29)","wrong":"官方 ch04.docx 寫 0.2 + 2.8e⁻⁵ᵗ","right":"正確 y(t) = 0.6 + 0.4e⁻⁵ᵗ（因 y(0)=1 且 y(∞)=0.6，官方把 1+3/s 誤寫成 (3s+1)/s！）"},{"id":"Q6 (4-24d)","wrong":"單純用 5 倍準則直接近似或直接寫不可近似","right":"採「雙殺保險」：① 嚴格不可近似（衰減係數佔合成振幅 19.2%）；② 若依 5 倍準則近似得 Tp=0.3157s, Ts=2.00s, %OS=53.18%"},{"id":"Q8 (4-28 變體)","wrong":"官方看錯 C=[1 0 0] 且小考改 A₂₃=−1","right":"依小考 C=[0 0 1] 約分後為 1/[(s+1)(s+6)]；若試卷改 C=[1 0 0] 則為 −1/[(s+1)(s+6)(s²+4s+2)]"},{"id":"Q9 (4-17b)","wrong":"官方 ch04.docx 誤將 c_final 印成 c_max","right":"終值 c_final = G(0) = 0.1 m（非 c_max！峰值是 0.1×1.8004 = 0.180 m）"},{"id":"Ch.5 (5-6 \u0026 5-8)","wrong":"5-6 官方 Tp=1.0938s；5-8 分母 6s²+15s+4","right":"5-6 正確 Tp=π/9.5263=0.3298 s；5-8 漏加迴路 L₅=−2s，正確分母 8s²+15s+4！"}],"toolbox":[{"title":"1. 二階系統參數「一家五口」秒懂圖譜","analogy":"想像汽車避震器過減速丘：ωn 是彈簧原本多硬（沒阻尼時的震動快慢），ζ 是避震油阻尼多黏（0=彈個不停、0~1=彈幾下停、≥1=慢慢滑回不回彈）。","formula":"分母標準型：s² + 2ζωn s + ωn²  ⇒  ① ωn = √(常數項)  ② σ = ζωn = (s一次項)/2  ③ ζ = σ/ωn  ④ ωd = √(ωn² − σ²)","steps":"只要抓出 σ（實部距離）與 ωd（虛部頻率），所有時域指標瞬間出爐：Ts = 4/σ、Tp = π/ωd、%OS = 100·e^(−σπ/ωd)！"},{"title":"2. 狀態空間矩陣求逆 3 步驟防呆（零負號失誤）","analogy":"把 (sI−A) 想成「對角線全放 s，然後把 A 裡面每個數字都變號抄進去」；求 3×3 反矩陣不要硬背，用「9 格餘因式（正負棋盤）＋轉置（鏡像翻轉）÷行列式」。","formula":"sI − A（對角 s−aᵢᵢ，其餘 −aᵢⱼ） → adj(sI−A) = Cᵀ（棋盤符號 +−+ / −+− / +−+） → G(s) = C·adj(sI−A)·B / det(sI−A)","steps":"含初始條件 x(0) 時公式多一項：Y(s) = C(sI−A)⁻¹[x(0) + BU(s)]。切記先乘 C·adj 或 adj·[x(0)+BU] 都一樣，最後一定要檢查分子分母有沒有公因式可以約分！"},{"title":"3. 梅森法則（Mason's Rule）4 步防漏清單","analogy":"把訊號流程圖想成單行道公路網：前向路徑 Tₖ 是從起點 R 開到終點 C 不繞圈的路線；迴路 Lᵢ 是繞回原點的圓環（含原地打轉的「自迴路」！）。","formula":"T(s) = (Σ Tₖ Δₖ) / Δ，其中 Δ = 1 − (所有單迴路和) + (兩兩不碰觸迴路乘積和) − (三三不碰觸...)","steps":"防漏秘訣：把每條迴路經過的節點集合寫出來（例如 L₁={N₂}, L₄={N₄,N₅}），集合交集是空集合才算「不接觸」！"}],"chapters":[{"id":"ch4","title":"考區一：Ch.4 第二次小考鎖定 9 題 ＋ 狀態方程推導（約佔 40%）","badge":"Ch.4 鎖定必考","problems":[{"id":"c-q1","code":"小考 Q1 (= 課本 4-8)","title":"3×3 狀態空間求轉移函數 G(s) 與系統極點","tags":["必考 10%","矩陣餘因式","fx-991CW Poly"],"en":"Find the transfer function and the corresponding poles: ẋ = [[8, -2, 3], [0, 1, 4], [7, 9, 10]] x + [2, 1, -5]ᵀ u(t), y = [2, 1, 3] x, x(0) = 0.","zh":"給定上述 3×3 狀態空間系統（初始狀態為零），試求轉移函數 G(s) = Y(s)/U(s) 與對應之系統極點。","origSvg":"","assistSvg":"","babySteps":["【白話目標】把三階矩陣方程壓縮成單一分數 G(s) = N(s)/Δ(s)，分母 Δ(s) = det(sI−A) 的根就是極點。","【步驟 1：寫出 sI−A（對角寫 s 減元素，非對角直接變號！）】第 1 列 [s−8, +2, −3]；第 2 列 [0, s−1, −4]；第 3 列 [−7, −9, s−10]。","【步驟 2：求分母行列式 Δ(s)（選含 0 的第 1 行降階最快！）】Δ(s) = (s−8)[(s−1)(s−10) − (−4)(−9)] − 0 + (−7)[(2)(−4) − (−3)(s−1)]。展開括號：(s−1)(s−10)−36 = s²−11s+10−36 = s²−11s−26；而 −8+3(s−1) = 3s−11。","【逐項乘開不跳步】(s−8)(s²−11s−26) = s³−11s²−26s−8s²+88s+208 = s³−19s²+62s+208；加上 (−7)(3s−11) = −21s+77；合併得 Δ(s) = s³ − 19s² + 41s + 285。驗算：−tr(A) = −(8+1+10) = −19 ✔！","【步驟 3：求 9 格餘因式並轉置得 adj(sI−A)】棋盤符號 (+−+ / −+− / +−+)：\n• C₁₁ = +(s²−11s−26)，C₁₂ = −[0−28] = +28，C₁₃ = +[0+7(s−1)] = 7s−7\n• C₂₁ = −[2(s−10)−27] = −2s+47，C₂₂ = +[(s−8)(s−10)−21] = s²−18s+59，C₂₃ = −[−9(s−8)+14] = 9s−86\n• C₃₁ = +[−8+3(s−1)] = 3s−11，C₃₂ = −[−4(s−8)−0] = 4s−32，C₃₃ = +[(s−8)(s−1)−0] = s²−9s+8。","【步驟 4：轉置乘 B 再乘 C】adj = Cᵀ（把行與列互換！）。計算 adj·B（B=[2, 1, −5]ᵀ）：\n• 第 1 列：2(s²−11s−26) + 1(−2s+47) − 5(3s−11) = 2s² − 39s + 50\n• 第 2 列：2(28) + 1(s²−18s+59) − 5(4s−32) = s² − 38s + 275\n• 第 3 列：2(7s−7) + 1(9s−86) − 5(s²−9s+8) = −5s² + 68s − 140。","【步驟 5：乘以 C=[2, 1, 3] 得分子 N(s)】N(s) = 2(2s²−39s+50) + 1(s²−38s+275) + 3(−5s²+68s−140) = (4+1−15)s² + (−78−38+204)s + (100+275−420) = −10s² + 88s − 45。驗算：最高次係數 CB = 2(2)+1(1)+3(−5) = −10 ✔！","【步驟 6：解極點】用 Casio fx-991CW → Equation → Polynomial(3) 輸入 1, −19, 41, 285，立即得 s = 15, 6.796, −2.796（因式分解 (s−15)(s²−4s−19)=0）。"],"compactSteps":["sI−A = [[s−8, 2, −3], [0, s−1, −4], [−7, −9, s−10]] ⇒ Δ(s) = det(sI−A) = s³ − 19s² + 41s + 285 = (s−15)(s²−4s−19)","adj(sI−A)·B = [ 2s²−39s+50 , s²−38s+275 , −5s²+68s−140 ]ᵀ","N(s) = C·adj(sI−A)·B = −10s² + 88s − 45（秒驗：−tr(A)=−19, CB=−10）","fx-991CW Polynomial(3) 解 Δ(s)=0 ⇒ s = 15, 2±√23 (6.796, −2.796)"],"finalAnswer":"G(s) = (−10s² + 88s − 45) / (s³ − 19s² + 41s + 285) ； Poles: s = 15, 6.796, −2.796","erratum":"","pitfalls":["🟠 警戒：做完 9 格餘因式後忘記「轉置 (Transpose)」是扣分第一名！務必用分子 s² 係數 = CB = −10 秒驗。"]},{"id":"c-q2","code":"小考 Q2 (= 課本 4-29)","title":"拉氏轉換解含初值狀態方程求 y(t)（⚠️官方解答重大勘誤）","tags":["必考 10%","🔴 官方勘誤"],"en":"Use the Laplace transform to solve for y(t) when u(t) is a unit step: ẋ = [[-5, 0], [-1, -2]] x + [3, 1]ᵀ u(t), y = [1, 0] x, x(0) = [1, 0]ᵀ.","zh":"當輸入 u(t) 為單位步階時，利用拉氏轉換求系統輸出 y(t)（含非零初始狀態 x(0) = [1, 0]ᵀ）。","origSvg":"","assistSvg":"","babySteps":["【生活比喻】輸出同時來自「原本的起跑位置 x(0)」與「後來推它的力 BU(s)」，兩者相加後再通過系統 (sI−A)⁻¹。","【步驟 1：小心算 x(0) + BU(s)（官方就在這裡算錯！）】單位步階 U(s) = 1/s。所以 x(0) + BU(s) = [1, 0]ᵀ + [3/s, 1/s]ᵀ = [1 + 3/s, 1/s]ᵀ。通分第 1 列：1 + 3/s = s/s + 3/s = (s+3)/s（⚠️ 官方 Word 誤寫成 (3s+1)/s！）。","【步驟 2：求 2×2 反矩陣 (sI−A)⁻¹】sI−A = [[s+5, 0], [1, s+2]]，行列式 det = (s+5)(s+2) − 0 = (s+5)(s+2)。2×2 口訣「主對角互換、副對角變號」得 adj = [[s+2, 0], [−1, s+5]]。","【步驟 3：乘上 C=[1, 0] 取第 1 列】C·(sI−A)⁻¹ = [1, 0]·[[s+2, 0], [−1, s+5]] / [(s+5)(s+2)] = [ (s+2)/((s+5)(s+2)), 0 ] = [ 1/(s+5), 0 ]。","【步驟 4：求 Y(s) 並做部分分式展開】Y(s) = [1/(s+5)] · [(s+3)/s] + 0 = (s+3) / [s(s+5)] = A/s + B/(s+5)。遮蓋法：A = (0+3)/5 = 3/5 = 0.6；B = (−5+3)/(−5) = (−2)/(−5) = 0.4。","【步驟 5：反拉氏轉換與雙重秒驗】y(t) = 0.6 + 0.4 e⁻⁵ᵗ (t ≥ 0)。驗算①：代 t=0 得 y(0) = 0.6 + 0.4 = 1 = Cx(0) ✔！驗算②：代 t→∞ 得 y(∞) = 0.6（因 0 = −5x₁+3 ⇒ x₁=3/5=0.6）✔！（官方 0.2+2.8e⁻⁵ᵗ 代 t=0 竟得 3 ≠ 1，鐵證算錯！）"],"compactSteps":["U(s)=1/s ⇒ x(0)+BU(s) = [ 1+3/s , 1/s ]ᵀ = [ (s+3)/s , 1/s ]ᵀ","(sI−A)⁻¹ = [[s+2, 0], [−1, s+5]] / [(s+5)(s+2)] ⇒ C(sI−A)⁻¹ = [ 1/(s+5), 0 ]","Y(s) = (s+3)/[s(s+5)] = 0.6/s + 0.4/(s+5) ⇒ y(t) = 0.6 + 0.4e⁻⁵ᵗ (t ≥ 0)"],"finalAnswer":"y(t) = 0.6 + 0.4 e⁻⁵ᵗ (t ≥ 0)","erratum":"⚠️ 勘誤核對：官方 ch04.docx 把 1 + 3/s 錯通分成 (3s+1)/s 導致得出錯誤的 0.2 + 2.8e⁻⁵ᵗ（y(0)=3 明顯矛盾），本解經 Node.js ODE 驗算 100% 確認為 0.6 + 0.4e⁻⁵ᵗ。","pitfalls":["🔴 高危：考場做完一定代 t=0 檢查 y(0) 是否等於 Cx(0)！這招 3 秒抓錯救回整題 10 分。"]},{"id":"c-q3","code":"小考 Q3 (設計新題)","title":"單位負回授二階規格（%OS=10%, Ts=0.17s）反求 K 與 α","tags":["必考 10%","Eq. 4.39 反推","fx-991CW Ans"],"en":"Find the values of K and α that will result in a percent overshoot of 10 and settling time of 0.17 sec.","zh":"求下圖單位負回授系統中之參數 K 與 α，使系統產生 10% 超越量與 0.17 秒之安定時間。","origSvg":"\u003csvg viewBox=\"0 0 500 130\" width=\"100%\" style=\"max-width:480px;display:block;margin:6px auto;\" xmlns=\"http://www.w3.org/2000/svg\"\u003e\n  \u003crect width=\"500\" height=\"130\" fill=\"#FFFFFF\" rx=\"6\" stroke=\"#E2E8F0\"/\u003e\n  \u003cdefs\u003e\u003cmarker id=\"arrC\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"\u003e\u003cpath d=\"M0,1 L8,5 L0,9 z\" fill=\"#1E293B\"/\u003e\u003c/marker\u003e\u003c/defs\u003e\n  \u003cline x1=\"25\" y1=\"50\" x2=\"102\" y2=\"50\" stroke=\"#1E293B\" stroke-width=\"1.8\" marker-end=\"url(#arrC)\"/\u003e\n  \u003ctext x=\"30\" y=\"42\" font-size=\"13\" font-weight=\"700\" fill=\"#0F172A\"\u003eR(s)\u003c/text\u003e\n  \u003ccircle cx=\"115\" cy=\"50\" r=\"12\" fill=\"#FFF\" stroke=\"#1E293B\" stroke-width=\"1.8\"/\u003e\n  \u003ctext x=\"95\" y=\"42\" font-size=\"13\" font-weight=\"700\"\u003e+\u003c/text\u003e\n  \u003ctext x=\"122\" y=\"74\" font-size=\"14\" font-weight=\"700\"\u003e−\u003c/text\u003e\n  \u003cline x1=\"127\" y1=\"50\" x2=\"195\" y2=\"50\" stroke=\"#1E293B\" stroke-width=\"1.8\" marker-end=\"url(#arrC)\"/\u003e\n  \u003ctext x=\"150\" y=\"42\" font-size=\"12\" fill=\"#334155\"\u003eE(s)\u003c/text\u003e\n  \u003crect x=\"198\" y=\"26\" width=\"134\" height=\"48\" rx=\"4\" fill=\"#F8FAFC\" stroke=\"#1E293B\" stroke-width=\"1.8\"/\u003e\n  \u003ctext x=\"265\" y=\"46\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\"\u003eK\u003c/text\u003e\n  \u003cline x1=\"226\" y1=\"51\" x2=\"304\" y2=\"51\" stroke=\"#1E293B\" stroke-width=\"1.3\"/\u003e\n  \u003ctext x=\"265\" y=\"66\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\"\u003es(s + α)\u003c/text\u003e\n  \u003cline x1=\"332\" y1=\"50\" x2=\"462\" y2=\"50\" stroke=\"#1E293B\" stroke-width=\"1.8\" marker-end=\"url(#arrC)\"/\u003e\n  \u003ctext x=\"435\" y=\"42\" font-size=\"13\" font-weight=\"700\"\u003eC(s)\u003c/text\u003e\n  \u003ccircle cx=\"395\" cy=\"50\" r=\"3\" fill=\"#1E293B\"/\u003e\n  \u003cpolyline points=\"395,50 395,105 115,105 115,63\" fill=\"none\" stroke=\"#1E293B\" stroke-width=\"1.8\" marker-end=\"url(#arrC)\"/\u003e\n\u003c/svg\u003e","assistSvg":"\u003csvg viewBox=\"0 0 540 200\" width=\"100%\" style=\"max-width:540px;display:block;margin:6px auto;\" xmlns=\"http://www.w3.org/2000/svg\"\u003e\n    \u003crect x=\"0\" y=\"0\" width=\"540\" height=\"200\" fill=\"#FAFBFF\" rx=\"8\" stroke=\"#CBD5E1\"/\u003e\n    \u003cline x1=\"48\" y1=\"166\" x2=\"516\" y2=\"166\" stroke=\"#334155\" stroke-width=\"1.6\"/\u003e\n    \u003cline x1=\"48\" y1=\"166\" x2=\"48\" y2=\"20\" stroke=\"#334155\" stroke-width=\"1.6\"/\u003e\n    \u003cline x1=\"48\" y1=\"53.7\" x2=\"516\" y2=\"53.7\" stroke=\"#1D4ED8\" stroke-dasharray=\"5,4\" stroke-width=\"1.2\"/\u003e\n    \u003cpolyline fill=\"none\" stroke=\"#1D4ED8\" stroke-width=\"2.4\" points=\"48.0,166.0 51.3,165.7 54.7,164.8 58.0,163.5 61.4,161.6 64.7,159.4 68.1,156.8 71.4,153.9 74.7,150.7 78.1,147.2 81.4,143.6 84.8,139.8 88.1,135.8 91.5,131.8 94.8,127.7 98.1,123.5 101.5,119.4 104.8,115.2 108.2,111.0 111.5,107.0 114.9,102.9 118.2,99.0 121.5,95.1 124.9,91.4 128.2,87.7 131.6,84.2 134.9,80.9 138.3,77.6 141.6,74.5 144.9,71.6 148.3,68.8 151.6,66.2 155.0,63.7 158.3,61.4 161.7,59.2 165.0,57.2 168.3,55.3 171.7,53.6 175.0,52.1 178.4,50.6 181.7,49.3 185.1,48.2 188.4,47.1 191.7,46.2 195.1,45.4 198.4,44.7 201.8,44.1 205.1,43.6 208.5,43.2 211.8,42.9 215.1,42.7 218.5,42.6 221.8,42.5 225.2,42.5 228.5,42.5 231.9,42.6 235.2,42.8 238.5,43.0 241.9,43.2 245.2,43.5 248.6,43.8 251.9,44.1 255.3,44.4 258.6,44.8 261.9,45.2 265.3,45.6 268.6,46.0 272.0,46.4 275.3,46.8 278.7,47.3 282.0,47.7 285.3,48.1 288.7,48.5 292.0,48.9 295.4,49.3 298.7,49.7 302.1,50.0 305.4,50.4 308.7,50.7 312.1,51.1 315.4,51.4 318.8,51.7 322.1,52.0 325.5,52.3 328.8,52.5 332.1,52.8 335.5,53.0 338.8,53.2 342.2,53.4 345.5,53.6 348.9,53.7 352.2,53.9 355.5,54.0 358.9,54.2 362.2,54.3 365.6,54.4 368.9,54.5 372.3,54.5 375.6,54.6 378.9,54.7 382.3,54.7 385.6,54.7 389.0,54.8 392.3,54.8 395.7,54.8 399.0,54.8 402.3,54.8 405.7,54.8 409.0,54.8 412.4,54.8 415.7,54.8 419.1,54.7 422.4,54.7 425.7,54.7 429.1,54.6 432.4,54.6 435.8,54.6 439.1,54.5 442.5,54.5 445.8,54.4 449.1,54.4 452.5,54.4 455.8,54.3 459.2,54.3 462.5,54.2 465.9,54.2 469.2,54.2 472.5,54.1 475.9,54.1 479.2,54.0 482.6,54.0 485.9,54.0 489.3,53.9 492.6,53.9 495.9,53.9 499.3,53.9 502.6,53.8 506.0,53.8 509.3,53.8 512.7,53.8 516.0,53.7\"/\u003e\n    \u003cline x1=\"224.2\" y1=\"166\" x2=\"224.2\" y2=\"42.5\" stroke=\"#DC2626\" stroke-dasharray=\"3,3\" stroke-width=\"1.2\"/\u003e\n    \u003ccircle cx=\"224.2\" cy=\"42.5\" r=\"4.2\" fill=\"#DC2626\"/\u003e\n    \u003cline x1=\"354.0\" y1=\"166\" x2=\"354.0\" y2=\"53.7\" stroke=\"#059669\" stroke-dasharray=\"3,3\" stroke-width=\"1.2\"/\u003e\n    \u003ccircle cx=\"354.0\" cy=\"53.7\" r=\"4\" fill=\"#059669\"/\u003e\n    \u003ctext x=\"42\" y=\"57.7\" text-anchor=\"end\" font-size=\"11\" fill=\"#1E3A8A\" font-weight=\"700\"\u003e1\u003c/text\u003e\n    \u003ctext x=\"230.2\" y=\"38.5\" font-size=\"11\" fill=\"#DC2626\" font-weight=\"700\"\u003e峰值 c_max=1.100 (Tp=0.10s)\u003c/text\u003e\n    \u003ctext x=\"354\" y=\"181\" text-anchor=\"middle\" font-size=\"11\" fill=\"#059669\" font-weight=\"700\"\u003eTs=0.2s\u003c/text\u003e\n    \u003ctext x=\"516\" y=\"194\" text-anchor=\"end\" font-size=\"11\" fill=\"#475569\"\u003e時間 t (sec)\u003c/text\u003e\n    \u003ctext x=\"516\" y=\"30\" text-anchor=\"end\" font-size=\"11\" fill=\"#1E3A8A\" font-weight=\"700\"\u003ec(t) 步階響應（真實數值繪製）\u003c/text\u003e\n  \u003c/svg\u003e","babySteps":["【步驟 1：先算閉迴路轉移函數 T(s)（千萬別直接看開迴路！）】T(s) = G/(1+G) = [K/(s(s+α))] / [1 + K/(s(s+α))] = K / (s² + αs + K)。","【步驟 2：對照二階標準分母 s² + 2ζωn s + ωn²】立刻看出兩個黃金對應：① 一次項 α = 2ζωn；② 常數項 K = ωn²。","【步驟 3：先由 Ts = 0.17 s 秒殺 α】因為 Ts = 4/(ζωn) = 0.17 ⇒ ζωn = 4/0.17 = 23.5294。而 α 就是 2 倍的 ζωn：α = 2 × (4/0.17) = 8/0.17 ≈ 47.06！（還沒算 ζ 就先拿到一半答案！）","【步驟 4：由 %OS = 10% 套 Eq. (4.39) 反推阻尼比 ζ】先算 ln(%OS/100) = ln(10/100) = ln(0.1) = −2.302585（⚠️ 記得除以 100，不能按 ln(10)！）。代入 ζ = −(−2.302585) / √[π² + (−2.302585)²] = 2.302585 / √(9.8696 + 5.3019) = 2.302585 / 3.8951 = 0.5912。","【步驟 5：由 ζωn 反推 ωn 再平方得 K】ωn = (ζωn)/ζ = 23.5294 / 0.591155 = 39.802 rad/s ⇒ K = ωn² = (39.802)² ≈ 1584.23。","【Casio fx-991CW 零失誤連按】① 按 -ln(0.1) EXE → ② 按 Ans÷√(π²+Ans²) EXE（螢幕出 0.591155）→ ③ 按 (4÷(0.17×Ans))² EXE（直接出 1584.234！）。"],"compactSteps":["T(s) = K / (s² + αs + K) ⇒ α = 2ζωn, K = ωn²","Ts = 4/(ζωn) = 0.17 ⇒ ζωn = 23.5294 ⇒ α = 8/0.17 ≈ 47.06","ζ = −ln(0.1)/√[π²+ln²(0.1)] = 0.5912 ⇒ ωn = 23.5294/0.5912 = 39.802 ⇒ K = ωn² ≈ 1584.23"],"finalAnswer":"α = 47.06 (8/0.17) ； K = 1584.23","erratum":"","pitfalls":["🟠 警戒：ln 裡面一定是 %OS/100（即 0.1），按成 ln(10) 會算出負的 ζ！且別忘記最後要平方才是 K。"]},{"id":"c-q4","code":"小考 Q4 (= 課本 4-13a,b)","title":"由標準二階轉移函數求五大時域指標（不考 Tr）","tags":["送分題 10%","二階公式"],"en":"For each of the second-order systems, find ζ, ωn, Ts, Tp, and %OS: (a) T(s) = 16 / (s² + 3s + 16); (b) T(s) = 0.04 / (s² + 0.02s + 0.04).","zh":"針對上述兩組標準二階系統，分別計算阻尼比 ζ、自然頻率 ωn、安定時間 Ts、峰值時間 Tp 與超越量百分比 %OS。","origSvg":"","assistSvg":"","babySteps":["【(a) 題拆解】分母 s² + 3s + 16：\n• ωn² = 16 ⇒ ωn = 4 rad/s\n• 2ζωn = 3 ⇒ σ = ζωn = 1.5 ⇒ ζ = 1.5/4 = 0.375（\u003c1 為欠阻尼）\n• ωd = ωn√(1−ζ²) = 4√(1−0.140625) = √(16−2.25) = √13.75 = 3.7081 rad/s\n• Ts = 4/σ = 4/1.5 = 2.667 s\n• Tp = π/ωd = π/3.7081 = 0.847 s\n• %OS = 100·e^(−σπ/ωd) = 100·e^(−1.5π/3.7081) = 28.06%。","【(b) 題拆解】分母 s² + 0.02s + 0.04（小數點位數看清楚！）：\n• ωn² = 0.04 ⇒ ωn = 0.2 rad/s（⚠️ 不是 0.02！）\n• 2ζωn = 0.02 ⇒ σ = ζωn = 0.01 ⇒ ζ = 0.01/0.2 = 0.05（極小阻尼，會狂震！）\n• ωd = √(0.04 − 0.0001) = √0.0399 = 0.19975 rad/s\n• Ts = 4/0.01 = 400 s\n• Tp = π/0.19975 = 15.73 s\n• %OS = 100·e^(−0.01π/0.19975) = 85.45%。"],"compactSteps":["(a) ωn=4, σ=1.5 ⇒ ζ=0.375, ωd=3.7081 ⇒ Ts=2.667 s, Tp=0.847 s, %OS=28.06%","(b) ωn=0.2, σ=0.01 ⇒ ζ=0.05, ωd=0.19975 ⇒ Ts=400 s, Tp=15.73 s, %OS=85.45%"],"finalAnswer":"(a) ζ=0.375, ωn=4, Ts=2.667s, Tp=0.847s, %OS=28.06% ｜ (b) ζ=0.05, ωn=0.2, Ts=400s, Tp=15.73s, %OS=85.45%","erratum":"","pitfalls":["🟠 警戒：√0.04 = 0.2（很多人緊張寫成 0.02）；用 σ/ωd 算 %OS 比用 ζ/√(1−ζ²) 更不易按錯！"]},{"id":"c-q5","code":"小考 Q5 (= 課本 4-27)","title":"含正弦輸入 sin(3t) 與非零初值之狀態方程求 Y(s)","tags":["必考 10%","拉氏轉換","IVT 驗算"],"en":"Given the state-space representation, find Y(s): ẋ = [[1, 2], [-3, -1]] x + [1, 1]ᵀ sin(3t), y = [1, 2] x, x(0) = [3, 1]ᵀ.","zh":"給定上述 2×2 狀態空間系統（輸入為 sin 3t、非零初值 [3, 1]ᵀ），求輸出之拉氏轉換 Y(s)。","origSvg":"","assistSvg":"","babySteps":["【步驟 1：求輸入拉氏轉換與合併向量】L{sin(3t)} = 3/(s²+9)（⚠️ 分子是 3 不是 s！）。x(0) + BU(s) = [3 + 3/(s²+9), 1 + 3/(s²+9)]ᵀ = [ (3s²+27+3)/(s²+9), (s²+9+3)/(s²+9) ]ᵀ = [3s²+30, s²+12]ᵀ / (s²+9)。","【步驟 2：求 (sI−A)⁻¹】sI−A = [[s−1, −2], [3, s+1]]。行列式 det = (s−1)(s+1) − (−2)(3) = s²−1+6 = s²+5。反矩陣 adj = [[s+1, 2], [−3, s−1]]。","【步驟 3：先乘 C=[1, 2]】C·adj = [ 1(s+1)+2(−3), 1(2)+2(s−1) ] = [ s−5, 2s ]。","【步驟 4：兩向量內積展開分子】N(s) = (s−5)(3s²+30) + (2s)(s²+12) = (3s³+30s−15s²−150) + (2s³+24s) = 5s³ − 15s² + 54s − 150。","【步驟 5：初值定理 IVT 3 秒秒驗！】y(0) = Cx(0) = 1(3)+2(1) = 5；而 lim_{s→∞} s·Y(s) = lim s·(5s³)/(s⁴) = 5 ✔ 100% 正確！"],"compactSteps":["U(s)=3/(s²+9) ⇒ x(0)+BU(s) = [3s²+30, s²+12]ᵀ / (s²+9)","(sI−A)⁻¹ = [[s+1, 2], [−3, s−1]]/(s²+5) ⇒ C(sI−A)⁻¹ = [s−5, 2s]/(s²+5)","Y(s) = [(s−5)(3s²+30)+2s(s²+12)] / [(s²+5)(s²+9)] = (5s³−15s²+54s−150) / [(s²+5)(s²+9)]"],"finalAnswer":"Y(s) = (5s³ − 15s² + 54s − 150) / [(s² + 5)(s² + 9)]","erratum":"","pitfalls":["🟠 警戒：det(sI−A) 是 (s−1)(s+1) − (−6) = s²+5（小心負負得正）；一定要用 IVT 驗算最高次係數 5 = Cx(0)！"]},{"id":"c-q6","code":"小考 Q6 (= 課本 4-24d)","title":"高階時域響應能否近似二階系統？（考場雙殺保險寫法！）","tags":["最大陷阱 10%","極零點/主導極點"],"en":"Find the peak time, settling time, and percent overshoot for only those responses below that can be approximated as second-order responses: c(t) = 0.007000 − 0.001667 e⁻¹⁰ᵗ − 0.008667 e⁻²ᵗ cos(9.951t) − 0.0008040 e⁻²ᵗ sin(9.951t).","zh":"判斷上述響應是否可近似為二階系統響應；若可以，求其峰值時間 Tp、安定時間 Ts 與超越量百分比 %OS。","origSvg":"","assistSvg":"","babySteps":["【生活比喻（三人樂團）】c(t) 裡有三個角色：0.007 是「穩態終值」、−0.001667e⁻¹⁰ᵗ 是「快衰減鼓手 B」、後面 e⁻²ᵗ(cos+sin) 是「主要震盪吉他手 M」。想丟掉鼓手簡化成二階，必須同時確認鼓手「跑夠快（≥5倍）」且「聲音夠小（振幅遠小於 M）」。","【Part A：嚴格檢驗（為何課本標準不可近似？）】\n• 極點距離比：實極點在 −10，複極點實部在 −2，比例 10/2 = 5 倍（剛達門檻）。\n• 但看振幅大小！先用畢氏定理把 cos 與 sin 合成單一震盪振幅 M = √(0.008667² + 0.0008040²) = 0.008704。\n• 鼓手係數比例 = 0.001667 / 0.008704 = 19.15%（將近 2 成！並非遠小於震盪項），故嚴格而言「不可近似為二階系統」。","【Part B：考場雙殺保險（萬一改題老師只看 5 倍準則？）】在考卷上把 Part A 寫完後，緊接著補一行「若僅依 5 倍距離準則忽略 e⁻¹⁰ᵗ 項，由主導複極點 σ=2, ωd=9.951 得」：\n• Tp = π / ωd = π / 9.951 = 0.3157 s\n• Ts = 4 / σ = 4 / 2 = 2.00 s\n• %OS = 100·e^(−σπ/ωd) = 100·e^(−2π/9.951) = 53.18%。\n這樣不管老師採嚴格派或 5 倍派，雙邊都 100% 拿滿分！"],"compactSteps":["Part A (嚴格判定)：實極點 −10 雖為 −2 之 5 倍，但 |−0.001667| / √(0.008667²+0.0008040²) = 19.2% 非遠小於震盪振幅，嚴格不可近似。","Part B (若僅依 5 倍準則計算)：σ=2, ωd=9.951 ⇒ Tp=π/9.951=0.3157 s, Ts=4/2=2.00 s, %OS=100e^(−2π/9.951)=53.18%。"],"finalAnswer":"① 嚴格不可近似（佔 19.2%）；② 若依 5 倍準則：Tp = 0.3157 s, Ts = 2.00 s, %OS = 53.18%","erratum":"⚠️ 考場策略：官方解答僅寫不可近似，但部分考卷評分標準只看 10/2=5 倍；務必兩段並陳保滿分！","pitfalls":["🔴 高危：不要把 9.951 當成 ωn！e⁻²ᵗcos(9.951t) 裡面的 9.951 是阻尼頻率 ωd，直接拿來算 Tp=π/ωd 與 %OS=100e^(−σπ/ωd) 最準。"]},{"id":"c-q7","code":"小考 Q7 (= 課本 4-5)","title":"一階平移系統「速度」之 Ts、Tr 與質量 M 關係式","tags":["必考 10%","一階系統"],"en":"For the system shown in Figure 1, (a) find an equation that relates settling time of the velocity of the mass to M; (b) find an equation that relates rise time of the velocity of the mass to M.","zh":"針對下圖平移機械系統，(a) 求質量塊速度之安定時間 Ts 與質量 M 的關係式；(b) 求上升時間 Tr 與 M 的關係式。","origSvg":"\u003csvg viewBox=\"0 0 460 120\" width=\"100%\" style=\"max-width:440px;display:block;margin:6px auto;\" xmlns=\"http://www.w3.org/2000/svg\"\u003e\n  \u003crect width=\"460\" height=\"120\" fill=\"#FFFFFF\" rx=\"6\" stroke=\"#E2E8F0\"/\u003e\n  \u003cdefs\u003e\u003cmarker id=\"arr7\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\"\u003e\u003cpath d=\"M0,1 L8,5 L0,9 z\" fill=\"#1E293B\"/\u003e\u003c/marker\u003e\u003c/defs\u003e\n  \u003cline x1=\"40\" y1=\"20\" x2=\"40\" y2=\"100\" stroke=\"#1E293B\" stroke-width=\"2.5\"/\u003e\n  \u003cline x1=\"40\" y1=\"60\" x2=\"100\" y2=\"60\" stroke=\"#1E293B\" stroke-width=\"1.8\"/\u003e\n  \u003crect x=\"100\" y=\"44\" width=\"38\" height=\"32\" fill=\"none\" stroke=\"#1E293B\" stroke-width=\"1.8\"/\u003e\n  \u003cline x1=\"114\" y1=\"50\" x2=\"114\" y2=\"70\" stroke=\"#1E293B\" stroke-width=\"2.4\"/\u003e\n  \u003cline x1=\"114\" y1=\"60\" x2=\"180\" y2=\"60\" stroke=\"#1E293B\" stroke-width=\"1.8\"/\u003e\n  \u003ctext x=\"118\" y=\"34\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\"\u003e6 N·s/m\u003c/text\u003e\n  \u003crect x=\"180\" y=\"34\" width=\"90\" height=\"52\" rx=\"4\" fill=\"#F1F5F9\" stroke=\"#1E293B\" stroke-width=\"2\"/\u003e\n  \u003ctext x=\"225\" y=\"65\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\"\u003eM\u003c/text\u003e\n  \u003cline x1=\"270\" y1=\"60\" x2=\"365\" y2=\"60\" stroke=\"#1E293B\" stroke-width=\"2\" marker-end=\"url(#arr7)\"/\u003e\n  \u003ctext x=\"330\" y=\"50\" font-size=\"13\" font-weight=\"700\"\u003ef(t)\u003c/text\u003e\n  \u003cline x1=\"225\" y1=\"18\" x2=\"295\" y2=\"18\" stroke=\"#1E293B\" stroke-width=\"1.6\" marker-end=\"url(#arr7)\"/\u003e\n  \u003ctext x=\"260\" y=\"13\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\"\u003ex(t)\u003c/text\u003e\n  \u003cline x1=\"165\" y1=\"96\" x2=\"290\" y2=\"96\" stroke=\"#64748B\" stroke-width=\"1.4\" stroke-dasharray=\"4,3\"/\u003e\n  \u003ccircle cx=\"202\" cy=\"91\" r=\"4.5\" fill=\"none\" stroke=\"#1E293B\" stroke-width=\"1.5\"/\u003e\n  \u003ccircle cx=\"248\" cy=\"91\" r=\"4.5\" fill=\"none\" stroke=\"#1E293B\" stroke-width=\"1.5\"/\u003e\n\u003c/svg\u003e","assistSvg":"","babySteps":["【抓關鍵字！】題目問的是「速度 velocity v(t)」，不是位移 x(t)！因為加速度 a = dv/dt，寫牛頓第二定律時直接用 v(t) 就變成超簡單的一階系統！","【步驟 1：列力平衡與拉氏轉換】M·(dv/dt) + 6v(t) = f(t) ⇒ (Ms + 6)V(s) = F(s)。","【步驟 2：寫成一階標準型 G(s) = K/(s+a)】把分母 s 的係數化成 1（上下同除以 M）：G(s) = V(s)/F(s) = (1/M) / (s + 6/M)，故極點參數 a = 6/M（時間常數 T = 1/a = M/6）。","【步驟 3：代入一階公式】\n• (a) Ts = 4/a = 4 / (6/M) = (4/6)M = (2/3)M ≈ 0.667M\n• (b) Tr = 2.2/a = 2.2 / (6/M) = (11/30)M ≈ 0.367M。"],"compactSteps":["(Ms + 6)V(s) = F(s) ⇒ G(s) = V(s)/F(s) = (1/M) / (s + 6/M) ⇒ a = 6/M","(a) Ts = 4/a = (2/3)M ≈ 0.667M ； (b) Tr = 2.2/a = (11/30)M ≈ 0.367M"],"finalAnswer":"(a) Ts = (2/3)M ≈ 0.667M ； (b) Tr = (11/30)M ≈ 0.367M","erratum":"","pitfalls":["🟠 警戒：把 V(s) 看成 X(s) 就會多出一個 s 變二階！記住「速度對外力」少一階。"]},{"id":"c-q8","code":"小考 Q8 (= 課本 4-28 變體)","title":"3×3 狀態空間求 Y(s)（⚠️A₂₃ 改為 −1 且務必約分化簡！）","tags":["必考 10%","公因式約分"],"en":"Solve for Y(s) using the Laplace transform method: ẋ = [[0, 1, 0], [-2, -4, -1], [0, 0, -6]] x + [0, 0, 1]ᵀ e⁻ᵗ, y = [0, 0, 1] x, x(0) = 0.","zh":"以拉氏轉換法求解上述 3×3 系統於指數輸入 u(t)=e⁻ᵗ、零初值下之輸出 Y(s)。","origSvg":"","assistSvg":"","babySteps":["【超快解題直覺（先看第 3 列！）】先把第 3 條狀態方程展開：ẋ₃ = 0·x₁ + 0·x₂ − 6x₃ + 1·e⁻ᵗ！你有發現嗎？x₃ 完全不依賴 x₁、x₂，而且輸出 y = [0, 0, 1]x = x₃！","【直解法（30 秒算出答案）】取拉氏轉換：(s+6)X₃(s) = U(s) = 1/(s+1) ⇒ Y(s) = X₃(s) = 1 / [(s+1)(s+6)] = 1/(s²+7s+6)。","【正規矩陣法（寫給教授看滿分過程）】sI−A = [[s, −1, 0], [2, s+4, 1], [0, 0, s+6]]。按第 3 列展開行列式：det(sI−A) = (s+6)[s(s+4)+2] = (s+6)(s²+4s+2)。因 C=[0,0,1] 且 B=[0,0,1]ᵀ，只需算第 (3,3) 格餘因式 C₃₃ = s²+4s+2！故 Y(s) = [(s²+4s+2) / ((s+6)(s²+4s+2))] · [1/(s+1)]，上下約掉 (s²+4s+2) 即得 1/[(s+1)(s+6)] ✔！"],"compactSteps":["U(s)=1/(s+1)；det(sI−A)=(s+6)(s²+4s+2)；因 C=[0 0 1], B=[0 0 1]ᵀ 僅需 C₃₃=s²+4s+2","Y(s) = (s²+4s+2) / [(s+1)(s+6)(s²+4s+2)] = 1 / [(s+1)(s+6)]（第 3 列直解秒驗一致！）"],"finalAnswer":"Y(s) = 1 / [(s + 1)(s + 6)] = 1 / (s² + 7s + 6)","erratum":"⚠️ 勘誤核對：官方 ch04.docx 誤把 C 看成 [1 0 0]；若期末考真的把 C 改成 [1 0 0]，因小考已改 A₂₃=−1，答案會變 −1/[(s+1)(s+6)(s²+4s+2)]！進考場務必看清 C 矩陣！","pitfalls":["🟠 警戒：沒把分子分母的 (s²+4s+2) 約分掉會被扣化簡分！"]},{"id":"c-q9","code":"小考 Q9 (= 課本 4-17b)","title":"彈簧-質量-阻尼二階機械系統求五大指標（⚠️終值陷阱）","tags":["必考 10%","機械建模","官方勘誤"],"en":"Assuming a unit step as the input, calculate ζ, ωn, Ts, Tp, and %OS for the mechanical system shown (M=5 kg, fv=1 N·s/m, K=10 N/m).","zh":"假設輸入 f(t) 為單位步階，試計算下圖機械系統（M=5 kg, fv=1 N·s/m, K=10 N/m）之 ζ、ωn、Ts、Tp 與 %OS。","origSvg":"\u003csvg viewBox=\"0 0 480 135\" width=\"100%\" style=\"max-width:460px;display:block;margin:6px auto;\" xmlns=\"http://www.w3.org/2000/svg\"\u003e\n  \u003crect width=\"480\" height=\"135\" fill=\"#FFFFFF\" rx=\"6\" stroke=\"#E2E8F0\"/\u003e\n  \u003cdefs\u003e\u003cmarker id=\"arr9\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\"\u003e\u003cpath d=\"M0,1 L8,5 L0,9 z\" fill=\"#1E293B\"/\u003e\u003c/marker\u003e\u003c/defs\u003e\n  \u003cline x1=\"42\" y1=\"20\" x2=\"42\" y2=\"115\" stroke=\"#1E293B\" stroke-width=\"2.5\"/\u003e\n  \u003c!-- Spring 10 N/m --\u003e\n  \u003cpolyline points=\"42,42 74,42 82,32 94,52 106,32 118,52 130,32 142,52 150,42 190,42\" fill=\"none\" stroke=\"#1E293B\" stroke-width=\"1.8\"/\u003e\n  \u003ctext x=\"115\" y=\"25\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\"\u003e10 N/m\u003c/text\u003e\n  \u003c!-- Damper 1 N-s/m --\u003e\n  \u003cline x1=\"42\" y1=\"86\" x2=\"96\" y2=\"86\" stroke=\"#1E293B\" stroke-width=\"1.8\"/\u003e\n  \u003crect x=\"96\" y=\"72\" width=\"38\" height=\"28\" fill=\"none\" stroke=\"#1E293B\" stroke-width=\"1.8\"/\u003e\n  \u003cline x1=\"112\" y1=\"77\" x2=\"112\" y2=\"95\" stroke=\"#1E293B\" stroke-width=\"2.4\"/\u003e\n  \u003cline x1=\"112\" y1=\"86\" x2=\"190\" y2=\"86\" stroke=\"#1E293B\" stroke-width=\"1.8\"/\u003e\n  \u003ctext x=\"115\" y=\"114\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\"\u003e1 N·s/m\u003c/text\u003e\n  \u003c!-- Mass 5 kg --\u003e\n  \u003crect x=\"190\" y=\"30\" width=\"96\" height=\"70\" rx=\"4\" fill=\"#F1F5F9\" stroke=\"#1E293B\" stroke-width=\"2\"/\u003e\n  \u003ctext x=\"238\" y=\"70\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\"\u003e5 kg\u003c/text\u003e\n  \u003cline x1=\"286\" y1=\"65\" x2=\"385\" y2=\"65\" stroke=\"#1E293B\" stroke-width=\"2\" marker-end=\"url(#arr9)\"/\u003e\n  \u003ctext x=\"346\" y=\"55\" font-size=\"13\" font-weight=\"700\"\u003ef(t)\u003c/text\u003e\n  \u003cline x1=\"238\" y1=\"18\" x2=\"310\" y2=\"18\" stroke=\"#1E293B\" stroke-width=\"1.6\" marker-end=\"url(#arr9)\"/\u003e\n  \u003ctext x=\"275\" y=\"13\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\"\u003ex(t)\u003c/text\u003e\n  \u003ccircle cx=\"212\" cy=\"105\" r=\"4.5\" fill=\"none\" stroke=\"#1E293B\" stroke-width=\"1.5\"/\u003e\n  \u003ccircle cx=\"264\" cy=\"105\" r=\"4.5\" fill=\"none\" stroke=\"#1E293B\" stroke-width=\"1.5\"/\u003e\n  \u003cline x1=\"180\" y1=\"111\" x2=\"300\" y2=\"111\" stroke=\"#64748B\" stroke-width=\"1.4\" stroke-dasharray=\"4,3\"/\u003e\n\u003c/svg\u003e","assistSvg":"\u003csvg viewBox=\"0 0 540 200\" width=\"100%\" style=\"max-width:540px;display:block;margin:6px auto;\" xmlns=\"http://www.w3.org/2000/svg\"\u003e\n    \u003crect x=\"0\" y=\"0\" width=\"540\" height=\"200\" fill=\"#FAFBFF\" rx=\"8\" stroke=\"#CBD5E1\"/\u003e\n    \u003cline x1=\"48\" y1=\"166\" x2=\"516\" y2=\"166\" stroke=\"#334155\" stroke-width=\"1.6\"/\u003e\n    \u003cline x1=\"48\" y1=\"166\" x2=\"48\" y2=\"20\" stroke=\"#334155\" stroke-width=\"1.6\"/\u003e\n    \u003cline x1=\"48\" y1=\"95.5\" x2=\"516\" y2=\"95.5\" stroke=\"#1D4ED8\" stroke-dasharray=\"5,4\" stroke-width=\"1.2\"/\u003e\n    \u003cpolyline fill=\"none\" stroke=\"#1D4ED8\" stroke-width=\"2.4\" points=\"48.0,166.0 51.3,159.0 54.7,139.9 58.0,113.3 61.4,84.8 64.7,60.2 68.1,44.1 71.4,39.1 74.7,45.5 78.1,61.3 81.4,82.9 84.8,105.6 88.1,124.9 91.5,137.2 94.8,140.6 98.1,134.8 101.5,121.7 104.8,104.3 108.2,86.2 111.5,71.0 114.9,61.6 118.2,59.5 121.5,64.6 124.9,75.4 128.2,89.5 131.6,103.9 134.9,115.8 138.3,122.9 141.6,124.2 144.9,119.7 148.3,110.8 151.6,99.4 155.0,88.0 158.3,78.7 161.7,73.3 165.0,72.6 168.3,76.5 171.7,83.8 175.0,93.0 178.4,102.1 181.7,109.3 185.1,113.4 188.4,113.7 191.7,110.4 195.1,104.3 198.4,96.9 201.8,89.7 205.1,84.1 208.5,81.0 211.8,81.0 215.1,83.9 218.5,88.8 221.8,94.8 225.2,100.5 228.5,104.9 231.9,107.1 235.2,107.0 238.5,104.5 241.9,100.5 245.2,95.7 248.6,91.2 251.9,87.8 255.3,86.1 258.6,86.4 261.9,88.4 265.3,91.7 268.6,95.6 272.0,99.2 275.3,101.8 278.7,103.0 282.0,102.7 285.3,101.0 288.7,98.3 292.0,95.2 295.4,92.4 298.7,90.3 302.1,89.4 305.4,89.8 308.7,91.2 312.1,93.4 315.4,95.9 318.8,98.1 322.1,99.7 325.5,100.3 328.8,100.0 332.1,98.8 335.5,97.0 338.8,95.0 342.2,93.3 345.5,92.0 348.9,91.6 352.2,91.9 355.5,92.9 358.9,94.4 362.2,96.0 365.6,97.3 368.9,98.3 372.3,98.6 375.6,98.3 378.9,97.4 382.3,96.3 385.6,95.0 389.0,93.9 392.3,93.2 395.7,93.0 399.0,93.3 402.3,94.0 405.7,94.9 409.0,95.9 412.4,96.8 415.7,97.3 419.1,97.5 422.4,97.2 425.7,96.6 429.1,95.9 432.4,95.1 435.8,94.4 439.1,94.0 442.5,93.9 445.8,94.1 449.1,94.6 452.5,95.2 455.8,95.9 459.2,96.4 462.5,96.7 465.9,96.8 469.2,96.6 472.5,96.2 475.9,95.7 479.2,95.2 482.6,94.7 485.9,94.5 489.3,94.5 492.6,94.6 495.9,95.0 499.3,95.4 502.6,95.8 506.0,96.1 509.3,96.3 512.7,96.3 516.0,96.1\"/\u003e\n    \u003cline x1=\"71.2\" y1=\"166\" x2=\"71.2\" y2=\"39.0\" stroke=\"#DC2626\" stroke-dasharray=\"3,3\" stroke-width=\"1.2\"/\u003e\n    \u003ccircle cx=\"71.2\" cy=\"39.0\" r=\"4.2\" fill=\"#DC2626\"/\u003e\n    \u003cline x1=\"464.0\" y1=\"166\" x2=\"464.0\" y2=\"95.5\" stroke=\"#059669\" stroke-dasharray=\"3,3\" stroke-width=\"1.2\"/\u003e\n    \u003ccircle cx=\"464.0\" cy=\"95.5\" r=\"4\" fill=\"#059669\"/\u003e\n    \u003ctext x=\"42\" y=\"99.5\" text-anchor=\"end\" font-size=\"11\" fill=\"#1E3A8A\" font-weight=\"700\"\u003e0.1\u003c/text\u003e\n    \u003ctext x=\"77.2\" y=\"35\" font-size=\"11\" fill=\"#DC2626\" font-weight=\"700\"\u003e峰值 c_max=0.180 (Tp=2.23s)\u003c/text\u003e\n    \u003ctext x=\"464\" y=\"181\" text-anchor=\"middle\" font-size=\"11\" fill=\"#059669\" font-weight=\"700\"\u003eTs=40.0s\u003c/text\u003e\n    \u003ctext x=\"516\" y=\"194\" text-anchor=\"end\" font-size=\"11\" fill=\"#475569\"\u003e時間 t (sec)\u003c/text\u003e\n    \u003ctext x=\"516\" y=\"30\" text-anchor=\"end\" font-size=\"11\" fill=\"#1E3A8A\" font-weight=\"700\"\u003ec(t) 步階響應（真實數值繪製）\u003c/text\u003e\n  \u003c/svg\u003e","babySteps":["【步驟 1：阻抗法列轉移函數】三個元件都接在位移 x(t) 上：慣性 5s² + 阻尼 1s + 彈簧 10，故 (5s² + s + 10)X(s) = F(s)。","【步驟 2：首項化為 1（同除以 5）】G(s) = X(s)/F(s) = (1/5) / (s² + 0.2s + 2) = 0.2 / (s² + 0.2s + 2)。","【步驟 3：抓出 ωn 與 σ】ωn² = 2 ⇒ ωn = √2 ≈ 1.414 rad/s；2ζωn = 0.2 ⇒ σ = ζωn = 0.1 ⇒ ζ = 0.1 / 1.4142 = 0.0707。","【步驟 4：算 Ts, Tp, %OS】\n• Ts = 4/σ = 4/0.1 = 40 s\n• ωd = √(ωn² − σ²) = √(2 − 0.01) = √1.99 = 1.4107 rad/s\n• Tp = π/ωd = π/1.4107 = 2.227 s\n• %OS = 100·e^(−0.1π/1.4107) = 80.04%。","【步驟 5：萬一加考終值 c_final？（破除「單位步階終值＝1」盲點！）】因為分子 0.2 ≠ 分母常數 2，單位步階終值不是 1！由終值定理 c_final = lim s·G(s)·(1/s) = G(0) = 0.2/2 = 0.1 m（物理直覺：虎克定律 F=Kx ⇒ 1 N = 10x ⇒ x=0.1 m！）。"],"compactSteps":["(5s²+s+10)X=F ⇒ G(s) = 0.2/(s²+0.2s+2) ⇒ ωn=√2≈1.414, σ=0.1 ⇒ ζ=0.0707","Ts=4/0.1=40 s；ωd=√1.99=1.4107 ⇒ Tp=2.227 s；%OS=100e^(−0.1π/1.4107)=80.04%"],"finalAnswer":"ζ = 0.0707, ωn = 1.414 rad/s, Ts = 40 s, Tp = 2.227 s, %OS = 80.04%（若加問終值 c_final = 0.1 m）","erratum":"⚠️ 勘誤核對：官方 ch04.docx 將終值 c_final = 0.1 誤植為 c_max = 0.1（實際峰值 c_max = 0.1×1.8004 = 0.180 m）。","pitfalls":["🟠 警戒：先確認極點都在 LHP（s = −0.1 ± j1.411）才可用終值定理；單位步階終值是 G(0) 不一定是 1！"]},{"id":"c-img4136","code":"指定考點 IMG_4136","title":"時域狀態空間通解 x(t) = Φ(t)x(0) + ∫Φ(t−τ)Bu(τ)dτ 推導默寫","tags":["必背推導","狀態轉移矩陣"],"en":"Derive the general time-domain solution of the state equation ẋ(t) = Ax(t) + Bu(t) using the Laplace transform and state-transition matrix Φ(t).","zh":"利用拉氏轉換與狀態轉移矩陣 Φ(t)，從頭推導狀態方程式 ẋ(t) = Ax(t) + Bu(t) 之完整時域通解。","origSvg":"","assistSvg":"","babySteps":["【4 行黃金推導（一步接一步默寫）】\n1. 取拉氏轉換：sX(s) − x(0) = AX(s) + BU(s)\n2. 移項合併 X(s)：(sI − A)X(s) = x(0) + BU(s)（⚠️ 一定要補單位矩陣 I，不能寫 s−A！）\n3. 左乘反矩陣：X(s) = (sI − A)⁻¹x(0) + (sI − A)⁻¹BU(s)\n4. 定義狀態轉移矩陣 Φ(t) = L⁻¹{(sI − A)⁻¹} = eᴬᵗ，第二項依摺積定理取反轉換得：\nx(t) = Φ(t)x(0) + ∫₀ᵗ Φ(t − τ) B u(τ) dτ。"],"compactSteps":["sX(s)−x(0)=AX(s)+BU(s) ⇒ (sI−A)X(s)=x(0)+BU(s) ⇒ X(s)=(sI−A)⁻¹x(0)+(sI−A)⁻¹BU(s)","令 Φ(t)=L⁻¹{(sI−A)⁻¹}=eᴬᵗ ⇒ x(t) = Φ(t)x(0) + ∫₀ᵗ Φ(t−τ)Bu(τ)dτ（零輸入＋零狀態響應）"],"finalAnswer":"x(t) = Φ(t)x(0) + ∫₀ᵗ Φ(t − τ) B u(τ) dτ，其中 Φ(t) = L⁻¹{(sI − A)⁻¹} = eᴬᵗ","erratum":"","pitfalls":["🟠 警戒：切記是左乘 (sI−A)⁻¹ 且積分變數為 τ、上下限 0 到 t！"]}]},{"id":"ch5","title":"考區二：Ch.5 勾選 11 題 ＋ Sec 5.7 五種標準型（約佔 40%）","badge":"Ch.5 必考 40%","problems":[{"id":"c-519","code":"Problem 5-19 (超級必考！)","title":"梅森增益法則 Mason's Rule（Fig. P5.16 含自迴路陷阱）","tags":["100% 必背","梅森法則","自迴路陷阱"],"en":"Using Mason's rule, find the transfer function, T(s) = C(s)/R(s), for the system represented in Figure P5.16.","zh":"利用梅森法則（Mason's rule）求圖 P5.16 訊號流程圖之轉移函數 T(s) = C(s)/R(s)。","origSvg":"\u003csvg viewBox=\"0 0 560 175\" width=\"100%\" style=\"max-width:540px;display:block;margin:6px auto;\" xmlns=\"http://www.w3.org/2000/svg\"\u003e\n  \u003crect width=\"560\" height=\"175\" fill=\"#FFFFFF\" rx=\"6\" stroke=\"#E2E8F0\"/\u003e\n  \u003cdefs\u003e\u003cmarker id=\"arr519\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\"\u003e\u003cpath d=\"M0,1 L8,5 L0,9 z\" fill=\"#1E293B\"/\u003e\u003c/marker\u003e\u003c/defs\u003e\n  \u003c!-- Forward line R -\u003e N2 -\u003e N3 -\u003e N4 -\u003e C --\u003e\n  \u003cline x1=\"40\" y1=\"88\" x2=\"140\" y2=\"88\" stroke=\"#1E293B\" stroke-width=\"1.8\" marker-end=\"url(#arr519)\"/\u003e\n  \u003cline x1=\"148\" y1=\"88\" x2=\"255\" y2=\"88\" stroke=\"#1E293B\" stroke-width=\"1.8\" marker-end=\"url(#arr519)\"/\u003e\n  \u003cline x1=\"263\" y1=\"88\" x2=\"370\" y2=\"88\" stroke=\"#1E293B\" stroke-width=\"1.8\" marker-end=\"url(#arr519)\"/\u003e\n  \u003cline x1=\"378\" y1=\"88\" x2=\"485\" y2=\"88\" stroke=\"#1E293B\" stroke-width=\"1.8\" marker-end=\"url(#arr519)\"/\u003e\n  \u003c!-- Nodes --\u003e\n  \u003ccircle cx=\"40\" cy=\"88\" r=\"4.5\" fill=\"#1E293B\"/\u003e\u003ctext x=\"34\" y=\"75\" font-size=\"12\" font-weight=\"700\"\u003eR(s)\u003c/text\u003e\n  \u003ccircle cx=\"148\" cy=\"88\" r=\"4.5\" fill=\"#1E293B\"/\u003e\n  \u003ccircle cx=\"263\" cy=\"88\" r=\"4.5\" fill=\"#1E293B\"/\u003e\n  \u003ccircle cx=\"378\" cy=\"88\" r=\"4.5\" fill=\"#1E293B\"/\u003e\n  \u003ccircle cx=\"493\" cy=\"88\" r=\"4.5\" fill=\"#1E293B\"/\u003e\u003ctext x=\"488\" y=\"75\" font-size=\"12\" font-weight=\"700\"\u003eC(s)\u003c/text\u003e\n  \u003c!-- Gains --\u003e\n  \u003ctext x=\"90\" y=\"78\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\"\u003eG₁\u003c/text\u003e\n  \u003ctext x=\"202\" y=\"78\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\"\u003eG₂\u003c/text\u003e\n  \u003ctext x=\"318\" y=\"78\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\"\u003eG₃\u003c/text\u003e\n  \u003ctext x=\"434\" y=\"78\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\"\u003eG₄\u003c/text\u003e\n  \u003c!-- Self loop at N2 (-1) --\u003e\n  \u003cpath d=\"M144,83 C122,22 174,22 152,83\" fill=\"none\" stroke=\"#1E293B\" stroke-width=\"1.6\" marker-end=\"url(#arr519)\"/\u003e\n  \u003ctext x=\"148\" y=\"30\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\"\u003e−1\u003c/text\u003e\n  \u003c!-- Feedback loops from C(493) to N4(378), N3(263), N2(148) --\u003e\n  \u003cpath d=\"M493,93 Q435,126 382,93\" fill=\"none\" stroke=\"#1E293B\" stroke-width=\"1.6\" marker-end=\"url(#arr519)\"/\u003e\n  \u003ctext x=\"435\" y=\"122\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\"\u003e−1\u003c/text\u003e\n  \u003cpath d=\"M493,93 Q378,150 267,93\" fill=\"none\" stroke=\"#1E293B\" stroke-width=\"1.6\" marker-end=\"url(#arr519)\"/\u003e\n  \u003ctext x=\"378\" y=\"142\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\"\u003e−1\u003c/text\u003e\n  \u003cpath d=\"M493,93 Q320,172 152,93\" fill=\"none\" stroke=\"#1E293B\" stroke-width=\"1.6\" marker-end=\"url(#arr519)\"/\u003e\n  \u003ctext x=\"320\" y=\"164\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\"\u003e−1\u003c/text\u003e\n\u003c/svg\u003e","assistSvg":"\u003csvg viewBox=\"0 0 560 198\" width=\"100%\" style=\"max-width:540px;display:block;margin:6px auto;\" xmlns=\"http://www.w3.org/2000/svg\"\u003e\n  \u003crect width=\"560\" height=\"198\" fill=\"#EFF6FF\" rx=\"8\" stroke=\"#93C5FD\"/\u003e\n  \u003cdefs\u003e\u003cmarker id=\"arr519a\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\"\u003e\u003cpath d=\"M0,1 L8,5 L0,9 z\" fill=\"#1D4ED8\"/\u003e\u003c/marker\u003e\u003c/defs\u003e\n  \u003ctext x=\"14\" y=\"18\" font-size=\"11\" font-weight=\"700\" fill=\"#1E3A8A\"\u003e【解題輔助標註圖】節點標號 N₁～N₅、紅圈自迴路 L₁ 與不接觸組合 (L₁,L₃)、(L₁,L₄)\u003c/text\u003e\n  \u003cline x1=\"40\" y1=\"88\" x2=\"140\" y2=\"88\" stroke=\"#1D4ED8\" stroke-width=\"2.4\" marker-end=\"url(#arr519a)\"/\u003e\n  \u003cline x1=\"148\" y1=\"88\" x2=\"255\" y2=\"88\" stroke=\"#1D4ED8\" stroke-width=\"2.4\" marker-end=\"url(#arr519a)\"/\u003e\n  \u003cline x1=\"263\" y1=\"88\" x2=\"370\" y2=\"88\" stroke=\"#1D4ED8\" stroke-width=\"2.4\" marker-end=\"url(#arr519a)\"/\u003e\n  \u003cline x1=\"378\" y1=\"88\" x2=\"485\" y2=\"88\" stroke=\"#1D4ED8\" stroke-width=\"2.4\" marker-end=\"url(#arr519a)\"/\u003e\n  \u003ccircle cx=\"40\" cy=\"88\" r=\"5\" fill=\"#1E3A8A\"/\u003e\u003ctext x=\"40\" y=\"75\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#1E3A8A\"\u003eN₁(R)\u003c/text\u003e\n  \u003ccircle cx=\"148\" cy=\"88\" r=\"5\" fill=\"#DC2626\"/\u003e\u003ctext x=\"128\" y=\"106\" font-size=\"11\" font-weight=\"700\" fill=\"#DC2626\"\u003eN₂\u003c/text\u003e\n  \u003ccircle cx=\"263\" cy=\"88\" r=\"5\" fill=\"#1E3A8A\"/\u003e\u003ctext x=\"255\" y=\"106\" font-size=\"11\" font-weight=\"700\" fill=\"#1E3A8A\"\u003eN₃\u003c/text\u003e\n  \u003ccircle cx=\"378\" cy=\"88\" r=\"5\" fill=\"#059669\"/\u003e\u003ctext x=\"370\" y=\"106\" font-size=\"11\" font-weight=\"700\" fill=\"#059669\"\u003eN₄\u003c/text\u003e\n  \u003ccircle cx=\"493\" cy=\"88\" r=\"5\" fill=\"#1E3A8A\"/\u003e\u003ctext x=\"498\" y=\"75\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#1E3A8A\"\u003eN₅(C)\u003c/text\u003e\n  \u003ctext x=\"90\" y=\"78\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1D4ED8\"\u003eG₁\u003c/text\u003e\n  \u003ctext x=\"202\" y=\"78\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1D4ED8\"\u003eG₂\u003c/text\u003e\n  \u003ctext x=\"318\" y=\"78\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1D4ED8\"\u003eG₃\u003c/text\u003e\n  \u003ctext x=\"434\" y=\"78\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1D4ED8\"\u003eG₄\u003c/text\u003e\n  \u003c!-- L1 Self loop RED --\u003e\n  \u003cpath d=\"M144,83 C122,28 174,28 152,83\" fill=\"none\" stroke=\"#DC2626\" stroke-width=\"2.3\"/\u003e\n  \u003ctext x=\"148\" y=\"38\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#DC2626\"\u003eL₁=−1 (僅碰N₂!)\u003c/text\u003e\n  \u003c!-- L4 green, L3 teal, L2 orange --\u003e\n  \u003cpath d=\"M493,93 Q435,124 382,93\" fill=\"none\" stroke=\"#059669\" stroke-width=\"2\"/\u003e\n  \u003ctext x=\"444\" y=\"131\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#059669\"\u003eL₄=−G₄ (不碰L₁)\u003c/text\u003e\n  \u003cpath d=\"M493,93 Q378,154 267,93\" fill=\"none\" stroke=\"#0D9488\" stroke-width=\"1.8\"/\u003e\n  \u003ctext x=\"372\" y=\"156\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0D9488\"\u003eL₃=−G₃G₄ (不碰L₁)\u003c/text\u003e\n  \u003cpath d=\"M493,93 Q320,186 152,93\" fill=\"none\" stroke=\"#D97706\" stroke-width=\"1.8\" stroke-dasharray=\"5,3\"/\u003e\n  \u003ctext x=\"245\" y=\"186\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#B45309\"\u003eL₂=−G₂G₃G₄ (與L₁共碰N₂)\u003c/text\u003e\n\u003c/svg\u003e","babySteps":["【步驟 1：幫節點編號並找前向路徑 Tₖ】從左到右標為 N₁(R), N₂, N₃, N₄, N₅(C)。從 R 到 C 只有 1 條路：T₁ = G₁G₂G₃G₄。因為它走遍所有 5 個節點，沒有迴路能不碰到它 ⇒ Δ₁ = 1。","【步驟 2：列出全部 4 條獨立迴路（寫出經過的節點！）】\n• L₁ = −1（節點 {N₂} ← ⚠️ 最容易漏掉的自迴路！）\n• L₂ = −G₂G₃G₄（節點 {N₂, N₃, N₄, N₅}）\n• L₃ = −G₃G₄（節點 {N₃, N₄, N₅}）\n• L₄ = −G₄（節點 {N₄, N₅}）。","【步驟 3：找兩兩不接觸迴路對（比對節點集合有無交集）】\n• L₁={N₂} 與 L₃={N₃,N₄,N₅}：無交集 ✔ ⇒ L₁L₃ = (−1)(−G₃G₄) = +G₃G₄\n• L₁={N₂} 與 L₄={N₄,N₅}：無交集 ✔ ⇒ L₁L₄ = (−1)(−G₄) = +G₄\n• 其餘組合都共用 N₂ 或 N₅，全部相碰！亦無三三不接觸。","【步驟 4：代公式算 Δ（千萬小心負負得正！）】Δ = 1 − (L₁+L₂+L₃+L₄) + (L₁L₃+L₁L₄) = 1 − (−1 − G₂G₃G₄ − G₃G₄ − G₄) + (G₃G₄ + G₄) = 1 + 1 + G₂G₃G₄ + G₃G₄ + G₄ + G₃G₄ + G₄ = 2 + G₂G₃G₄ + 2G₃G₄ + 2G₄。","【步驟 5：組合最終答案】T(s) = (T₁Δ₁)/Δ = G₁G₂G₃G₄ / (2 + G₂G₃G₄ + 2G₃G₄ + 2G₄)。"],"compactSteps":["前向路徑：T₁ = G₁G₂G₃G₄，Δ₁ = 1","4 迴路：L₁=−1 ({N₂}), L₂=−G₂G₃G₄, L₃=−G₃G₄, L₄=−G₄；不接觸對：L₁L₃=+G₃G₄, L₁L₄=+G₄","Δ = 1 − (−1−G₂G₃G₄−G₃G₄−G₄) + (G₃G₄+G₄) = 2 + G₂G₃G₄ + 2G₃G₄ + 2G₄"],"finalAnswer":"T(s) = G₁G₂G₃G₄ / (2 + G₂G₃G₄ + 2G₃G₄ + 2G₄)","erratum":"","pitfalls":["🔴 高危：忘記數自迴路 L₁=−1 會讓常數項錯成 1、且漏掉兩組不接觸迴路對，整題全毀！"]},{"id":"c-img4190","code":"Sec 5.7 (IMG_4190)","title":"五種狀態空間標準型（PV / Cascade / Parallel / CC / OC）速成對照","tags":["必考 10%","五種標準型","轉置對偶"],"en":"Represent G₁(s) = 24 / [(s+2)(s+3)(s+4)] and G₂(s) = (s²+7s+2) / (s³+9s²+26s+24) in Phase-Variable (PV), Cascade, Parallel, Controller Canonical (CC), and Observer Canonical (OC) forms.","zh":"將 G₁(s) 與 G₂(s) 分別表示為相變數型(PV)、串聯型(Cascade)、並聯型(Parallel)、控制器標準型(CC)與觀測器標準型(OC)。","origSvg":"","assistSvg":"","babySteps":["【白話記憶法】五種標準型其實只要背 2 組就能推全部：\n1. PV（相變數型，最常考）：A 的上副對角全填 1，最底列把分母係數「變號且由常數往高次」填 [−24, −26, −9]；B = [0, 0, 1]ᵀ；C 把分子係數「由常數往高次」填 [2, 7, 1]。\n2. CC（控制器標準型）：把 PV 的狀態順序完全倒轉！A 第一列放負分母(高→常) [−9, −26, −24]，下副對角全 1；B = [1, 0, 0]ᵀ；C 由高次往常數填 [1, 7, 2]。\n3. OC（觀測器標準型）：直接把 CC 整組做轉置對偶！A_OC = A_CCᵀ（第一行負分母、上副對角 1）、B_OC = C_CCᵀ = [1, 7, 2]ᵀ、C_OC = B_CCᵀ = [1, 0, 0]。\n4. Cascade（串聯型）：把分母拆成三節一階串起來，對角線放極點 −4, −3, −2，上副對角填 1，B = [0, 0, 24]ᵀ，C = [1, 0, 0]。\n5. Parallel（並聯型）：先部分分式展開 24/[(s+2)(s+3)(s+4)] = 12/(s+2) − 24/(s+3) + 12/(s+4)，對角線放 diag(−2, −3, −4)，留數放 B = [12, −24, 12]ᵀ，C = [1, 1, 1]（留數放 C、B 放 [1,1,1]ᵀ 亦等價！）。"],"compactSteps":["① PV (G₂): A=[[0,1,0],[0,0,1],[-24,-26,-9]], B=[0,0,1]ᵀ, C=[2,7,1]","② Cascade (G₁): A=[[-4,1,0],[0,-3,1],[0,0,-2]], B=[0,0,24]ᵀ, C=[1,0,0]","③ Parallel (G₁): A=diag(-2,-3,-4), B=[12,-24,12]ᵀ, C=[1,1,1]","④ CC (G₂): A=[[-9,-26,-24],[1,0,0],[0,1,0]], B=[1,0,0]ᵀ, C=[1,7,2]；⑤ OC = CC 之轉置對偶 (Aᵀ, B↔Cᵀ)"],"finalAnswer":"口訣：PV 底列負分母(常→高)、C 分子(常→高)；CC 與 OC 互為轉置對偶；重根並聯改 Jordan 型在右上角補 1！","erratum":"","pitfalls":["🟠 警戒：分子係數在 PV 是「常數→高次」[2,7,1]，在 CC 是「高次→常數」[1,7,2]，順序千萬別寫反！"]},{"id":"c-5-block","code":"Problems 5-2, 5-3, 5-4, 5-5","title":"方塊圖化簡四大經典勾選題（含梅森秒殺驗算）","tags":["Ch.5 勾選","方塊圖化簡"],"en":"Reduce the block diagrams shown in Figures P5.2, P5.3, P5.4 (to unity-feedback), and P5.5 to single equivalent transfer functions T(s).","zh":"將圖 P5.2、P5.3、P5.4（化為等效單位負回授系統）與 P5.5 之方塊圖化簡為單一等效轉移函數 T(s)。","origSvg":"","assistSvg":"","babySteps":["【5-2（關鍵：G₄ 引出點在輸出端 C）】用梅森公式完全不怕移錯點：兩條前向路徑 T₁=G₁G₂, T₂=G₃（Δ₁=Δ₂=1）；三條迴路 L₁=−G₂G₄, L₂=−G₁G₂H, L₃=−G₃H（全接觸）。故 T(s) = (G₃ + G₁G₂) / [1 + H(G₃ + G₁G₂) + G₂G₄]。","【5-3】先合併右下並聯得 G₃(G₄+G₆G₇)；把 G₂ 取出點向右移越過 G₅（變成 G₂/G₅）；此時外層變成前向 G₁G₅ 搭配三條並聯負回授 Heq = G₈ + G₂/G₅ + G₃(G₄+G₆G₇)，代入 G/(1+GH) 化簡即得。","【5-4（題目要求「等效單位負回授」！）】⚠️ 保留最外圈 −1 回授不動，只化簡前向路徑 G(s)：左段 4s·[s/(s+1)] + 3s = (7s²+3s)/(s+1)；右段 [1/(s+2)] 帶並聯負回授 (1+2=3) 得 [1/(s+2)]/[1+3/(s+2)] = 1/(s+5)。兩段相乘得 G(s) = (7s²+3s)/[(s+1)(s+5)]！","【5-5】由內往外剝洋蔥：左並聯 (G₂+G₃) 配負回授 G₁ 得 (G₂+G₃)/[1+G₁(G₂+G₃)]；串聯 G₅ 後與 G₄ 並聯相加；右邊乘局部負回授 G₆/(1+G₆)；最後套最外圈負回授 G₇ 通分整理。"],"compactSteps":["5-2：T(s) = (G₃ + G₁G₂) / [1 + H(G₃ + G₁G₂) + G₂G₄]","5-3：T(s) = G₁G₅ / [1 + G₁(G₂ + G₅G₈ + G₅G₃G₄ + G₅G₃G₆G₇)]","5-4：等效單位回授前向 G(s) = (7s²+3s) / [(s+1)(s+5)]（閉迴路 T = (7s²+3s)/(8s²+9s+5)）","5-5：T(s) = G₆(G₄+G₅G₂+G₅G₃) / {[1+G₁(G₂+G₃)](1+G₆) + G₆G₇(G₄+G₅G₂+G₅G₃)}"],"finalAnswer":"四題皆可用「梅森法則」30 秒交叉驗算，避免方塊搬移出錯！","erratum":"","pitfalls":["🟠 警戒：5-4 題目問的是「單位負回授前向方塊 G(s)」，別順手把最外圈 −1 合併掉忘記留單位回授！"]},{"id":"c-5-6-8","code":"Problems 5-6 \u0026 5-8 (⚠️雙勘誤)","title":"回授系統時域指標與多迴路轉移函數（抓包官方 Word 兩處錯誤）","tags":["Ch.5 勾選","🔴 官方勘誤"],"en":"5-6: For a unity-feedback system with G(s) = 121/[s(s+11)], determine if underdamped and find %OS, Ts, Tp.  5-8: Find the closed-loop transfer function T(s) for Figure P5.8.","zh":"5-6：已知單位負回授系統開迴路 G(s)=121/[s(s+11)]，判別是否欠阻尼並求 %OS、Ts、Tp。5-8：求圖 P5.8 之閉迴路轉移函數 T(s)。","origSvg":"","assistSvg":"","babySteps":["【5-6 零跳步】閉迴路 T(s) = G/(1+G) = 121 / (s²+11s+121)。對照標準型：ωn = √121 = 11 rad/s；σ = 11/2 = 5.5 ⇒ ζ = 5.5/11 = 0.5 \u003c 1（Yes, underdamped 欠阻尼！）；ωd = 11√(1−0.25) = 11×(√3/2) = 9.5263 rad/s。所以 %OS = 100·e^(−0.5π/0.866) = 16.30%、Ts = 4/5.5 = 0.7273 s、Tp = π / 9.5263 = 0.3298 s（⚠️ 官方 ch05.docx 錯按成 1.0938 s！）。","【5-8 梅森法抓包官方漏項】前向路徑 2 條：T₁ = 2, T₂ = 6s（Δ₁=Δ₂=1）。獨立迴路共有 5 條：L₁=−2, L₂=−6s, L₃=−4/s, L₄=−12, L₅=−2s（全部互相接觸）。故 Δ = 1 − (−2−6s−4/s−12−2s) = 15 + 8s + 4/s。上下同乘 s 得 T(s) = (2s+6s²)/(8s²+15s+4) = 2s(3s+1)/(8s²+15s+4)！"],"compactSteps":["5-6：T=121/(s²+11s+121) ⇒ ωn=11, ζ=0.5 (Underdamped), ωd=9.5263 ⇒ %OS=16.30%, Ts=0.7273s, Tp=0.3298s","5-8：T₁=2, T₂=6s；5 迴路和 = −14−8s−4/s ⇒ Δ = 15+8s+4/s ⇒ T(s) = 2s(3s+1) / (8s²+15s+4)"],"finalAnswer":"5-6：Yes, %OS=16.30%, Ts=0.7273s, Tp=0.3298s ｜ 5-8：T(s) = 2s(3s+1) / (8s²+15s+4)","erratum":"⚠️ 勘誤核對：官方 ch05.docx 在 5-6 誤將 Tp 算成 1.0938 s（正確 0.3298 s）；在 5-8 漏算第 5 條迴路 L₅=−2s 致分母誤寫為 6s²+15s+4（正確為 8s²+15s+4）。","pitfalls":["🔴 高危：5-8 一共有 5 條迴路，少數一條 L₅=−2s 就會變成官方錯答 6s²！"]},{"id":"c-5-ss","code":"Problems 5-17, 5-22, 5-32, 5-33","title":"狀態空間標準型、相似轉換 (5-32) 與對角化 (5-33)","tags":["Ch.5 勾選","fx-991CW Matrix","特徵值對角化"],"en":"5-17: Find PV \u0026 Cascade forms for 200/[(s+10)(s+20)(s+30)]. 5-22: Find PV forms with zeros. 5-32: Apply similarity transformation z = P⁻¹x. 5-33: Diagonalize the given 3×3 state-space system.","zh":"5-17 求 PV 與串聯型；5-22 求含零點系統之 PV 型；5-32 計算相似轉換新狀態方程；5-33 對 3×3 系統進行特徵值對角化。","origSvg":"","assistSvg":"","babySteps":["【5-17】展開分母 (s+10)(s+20)(s+30) = (s²+30s+200)(s+30) = s³+60s²+1100s+6000。PV 底列 [−6000, −1100, −60]、B=[0,0,200]ᵀ、C=[1,0,0]；Cascade 對角 (−30, −20, −10)、上副對角全 1。","【5-22】含零點時 A、B 完全照分母寫，只把分子係數「由常數項往高次」填進 C！\n• (a) (s+3)/(s²+2s+7) ⇒ C=[3, 1]\n• (b) (s²+2s+6)/(s³+5s²+2s+1) ⇒ C=[6, 2, 1]\n• (c) (s³+2s²+7s+1)/(s⁴+3s³+5s²+6s+4) ⇒ C=[1, 7, 2, 1]。","【5-32（相似轉換秒殺技）】題目直接給 z = P⁻¹x 的轉換矩陣（也就是 P⁻¹，det = −307）。公式：Ã = P⁻¹AP、B̃ = P⁻¹B、C̃ = CP。用 Casio fx-991CW Matrix 模式存入 MatA=P⁻¹, MatB=A, MatC=B, MatD=C，直接按 MatA×MatB×MatA⁻¹ 即得 Ã，驗算對角跡 tr(Ã) = −5 = tr(A) ✔！","【5-33（對角化 3 步驟）】\n1. 求特徵值：det(λI−A) = λ³−2λ²−5λ+6 = (λ−1)(λ+2)(λ−3) = 0 ⇒ λ = 1, −2, 3（fx-991CW Polynomial(3) 秒解！）。\n2. 逐個代入 (λᵢI−A)vᵢ = 0 解出三個特徵向量組成轉換矩陣 P = [[1,2,1],[1,−3,−2],[2,1,1]]，求逆 P⁻¹ = (1/4)[[1,1,1],[5,1,−3],[−7,−3,5]]（符號依行順序對應 λ=1,−2,3）。\n3. 代入 Ã = diag(1, −2, 3)、B̃ = P⁻¹B = [3/2, 1/2, −3/2]ᵀ、C̃ = CP = [7, 12, 9]。"],"compactSteps":["5-17：s³+60s²+1100s+6000 ⇒ PV 底列 [−6000,−1100,−60]；Cascade 對角 (−30,−20,−10)","5-22：C 由常數往高次抄：(a)[3,1]；(b)[6,2,1]；(c)[1,7,2,1]","5-32：Ã=P⁻¹AP (tr=−5), B̃=[−58, 63, −12]ᵀ, C̃=[1.5668, 3.0423, 2.7329]","5-33：λ=1,−2,3 ⇒ ż = diag(1,−2,3)z + [3/2, 1/2, −3/2]ᵀr，y = [7, 12, 9]z"],"finalAnswer":"5-32 用 fx-991CW Matrix 鍵 10 秒算完並驗 tr(Ã)=tr(A)；5-33 對角化結果 ż=diag(1,−2,3)z+[3/2,1/2,−3/2]ᵀr, y=[7,12,9]z","erratum":"","pitfalls":["🟠 警戒：5-32 題目給的矩陣是 P⁻¹ 不是 P！公式是 P⁻¹AP，千萬別乘反成 PAP⁻¹。"]}]},{"id":"ch6","title":"考區三：Ch.6 Sec 6-1（老師 PPTX P.1～14 必考定義解釋，佔 10%）","badge":"Ch.6 必考 1 大題","problems":[{"id":"c-ch6-def","code":"Ch.6 Sec 6-1 (P.1～P.14)","title":"系統穩定度兩大定義（自然響應 vs. BIBO）、s 平面分區與羅斯表基礎","tags":["必考定義 10%","老師語音強調","中英雙語滿分範本"],"en":"Explain system stability via (1) Natural Response, (2) BIBO definition, and (3) Closed-loop pole locations in the s-plane; state the sufficient/necessary coefficient conditions and basic Routh table construction.","zh":"依自然響應、BIBO 定義與 s 平面閉迴路極點位置說明穩定、邊限穩定與不穩定，並說明係數充分／必要條件與羅斯表基本建法。","origSvg":"","assistSvg":"\u003csvg viewBox=\"0 0 540 196\" width=\"100%\" style=\"max-width:520px;display:block;margin:6px auto;\" xmlns=\"http://www.w3.org/2000/svg\"\u003e\n  \u003crect width=\"540\" height=\"196\" fill=\"#FFFFFF\" rx=\"8\" stroke=\"#CBD5E1\"/\u003e\n  \u003crect x=\"14\" y=\"24\" width=\"236\" height=\"156\" fill=\"#ECFDF5\" rx=\"4\"/\u003e\n  \u003crect x=\"262\" y=\"24\" width=\"264\" height=\"156\" fill=\"#FEF2F2\" rx=\"4\"/\u003e\n  \u003cline x1=\"256\" y1=\"16\" x2=\"256\" y2=\"184\" stroke=\"#D97706\" stroke-width=\"3\"/\u003e\n  \u003cline x1=\"14\" y1=\"98\" x2=\"526\" y2=\"98\" stroke=\"#334155\" stroke-width=\"1.5\"/\u003e\n  \u003ctext x=\"264\" y=\"21\" font-size=\"12\" font-weight=\"700\" fill=\"#B45309\"\u003ejω 虛軸\u003c/text\u003e\n  \u003ctext x=\"518\" y=\"92\" text-anchor=\"end\" font-size=\"12\" font-weight=\"700\" fill=\"#334155\"\u003eσ (實軸)\u003c/text\u003e\n  \u003ctext x=\"132\" y=\"44\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#065F46\"\u003eLHP 左半平面 (Re \u0026lt; 0)\u003c/text\u003e\n  \u003ctext x=\"132\" y=\"62\" text-anchor=\"middle\" font-size=\"11\" fill=\"#047857\"\u003e全部閉迴路極點在此 ⇒ 穩定 (Stable)\u003c/text\u003e\n  \u003ctext x=\"132\" y=\"78\" text-anchor=\"middle\" font-size=\"11\" fill=\"#047857\"\u003e自然響應 e⁻ᵃᵗ → 0\u003c/text\u003e\n  \u003ctext x=\"394\" y=\"44\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#991B1B\"\u003eRHP 右半平面 (Re \u0026gt; 0)\u003c/text\u003e\n  \u003ctext x=\"394\" y=\"62\" text-anchor=\"middle\" font-size=\"11\" fill=\"#B91C1C\"\u003e只要 ≥ 1 顆極點在此 ⇒ 不穩定 (Unstable)\u003c/text\u003e\n  \u003ctext x=\"394\" y=\"78\" text-anchor=\"middle\" font-size=\"11\" fill=\"#B91C1C\"\u003e自然響應 e⁺ᵃᵗ → ∞\u003c/text\u003e\n  \u003ctext x=\"132\" y=\"132\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"700\" fill=\"#059669\"\u003e×\u003c/text\u003e\n  \u003ctext x=\"132\" y=\"152\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#065F46\"\u003e安全極點\u003c/text\u003e\n  \u003ctext x=\"256\" y=\"66\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#D97706\"\u003e×\u003c/text\u003e\n  \u003ctext x=\"256\" y=\"136\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#D97706\"\u003e×\u003c/text\u003e\n  \u003crect x=\"266\" y=\"132\" width=\"174\" height=\"38\" rx=\"5\" fill=\"#FFFFFF\" fill-opacity=\"0.92\" stroke=\"#FCD34D\"/\u003e\n  \u003ctext x=\"272\" y=\"147\" font-size=\"10\" font-weight=\"700\" fill=\"#B45309\"\u003e虛軸單根＝邊限穩定 (BIBO不穩!)\u003c/text\u003e\n  \u003ctext x=\"272\" y=\"163\" font-size=\"10\" font-weight=\"700\" fill=\"#DC2626\"\u003e虛軸重根(≥2重)＝直接不穩定!\u003c/text\u003e\n  \u003ctext x=\"480\" y=\"132\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"700\" fill=\"#DC2626\"\u003e×\u003c/text\u003e\n  \u003ctext x=\"480\" y=\"152\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#991B1B\"\u003e爆炸極點\u003c/text\u003e\n\u003c/svg\u003e","babySteps":["【老師語音重點①：三大設計需求與 Eq. (6.1)】設計控制系統三大要求：Transient response（暫態響應）、Stability（穩定度，最重要！）、Steady-state errors（穩態誤差）。總響應 c(t) = c_forced(t) + c_natural(t)。","【老師語音重點②：自然響應定義（LTI, t→∞）】\n• Stable（穩定）：自然響應趨近於 0 (approaches zero)。\n• Unstable（不穩定）：自然響應無界增長 (grows without bound → ∞)。\n• Marginally stable（邊限穩定）：既不衰減也不增長，維持常數或等幅振盪 (neither decays nor grows; remains constant or oscillates)。","【老師語音重點③：BIBO 定義（抓關鍵字 every vs. any！）】\n• Stable：每一個（every）有界輸入都產生有界輸出。\n• Unstable：只要任何一個（any）有界輸入產生無界輸出。\n• 🔥 必考陷阱：邊限穩定系統（例如 G(s)=1/s，極點在原點單根）在 BIBO 定義下屬於「不穩定 Unstable」！因為輸入有界單位步階 u(t)=1 時，輸出是斜坡 t → ∞（無界！）。","【老師語音重點④：s 平面閉迴路極點三區】\n• Stable：閉迴路極點全部位於 LHP (Re \u003c 0)。\n• Marginally stable：無 RHP 極點，且虛軸 (jω-axis) 上僅有簡單單根（multiplicity = 1）。\n• Unstable：至少有 1 顆 RHP 極點，及／或虛軸上有重根（multiplicity \u003e 1）。","【老師語音重點⑤：P.12 係數檢查與 P.13–14 羅斯表】\n• 若係數不同號 ⇒ 必不穩定；若缺 s 次方項 ⇒ 不穩定或頂多邊限穩定。\n• 但「係數全正且不缺項」只是「必要條件」，並非「充分條件」！經典反例：s³ + s² + s + 6 = (s+2)(s²−s+3)，係數全正不缺項，卻有 2 顆 RHP 極點（0.5 ± j1.658）！\n• 羅斯表（Table 6.1/6.2）：前兩列跳格填 (a₄, a₂, a₀) 與 (a₃, a₁, 0)；下一列公式 = (左下×右上 − 左上×右下) ÷ 左下樞軸。第一欄變號次數 = RHP 極點個數！（反例第一欄為 [1, 1, −5, 6] ⇒ +→−→+ 變號 2 次 ⇒ 2 顆 RHP 極點 ✔）。"],"compactSteps":["自然響應 (t→∞)：Stable → 0；Marginally stable → constant/oscillates；Unstable → ∞ (grows without bound)","BIBO：Stable: every bounded input → bounded output；Unstable: any bounded input → unbounded output（邊限穩定屬 BIBO 不穩定！）","閉迴路極點：Stable 全在 LHP；Marginally stable 虛軸單根(無RHP)；Unstable ≥1 RHP 極點或虛軸重根","P.12 反例：s³+s²+s+6 係數全正不缺項但羅斯表首行 [1,1,−5,6] 變號 2 次 ⇒ 不穩定！"],"finalAnswer":"4 大防扣分紅線：① every vs. any 必對準；② 必寫「閉迴路極點」；③ 虛軸要區分單根/重根；④ 全正不缺項≠保證穩定！","erratum":"","pitfalls":["🔴 高危：BIBO 定義下 Marginally stable 是 UNSTABLE！這是 Ch.6 選擇／問答最愛考的送分陷阱。"]}]}],"vocab45":[["Time constant","時間常數","Ch.4"],["Percent overshoot (%OS)","超越量百分比","Ch.4"],["Rise time","上升時間","Ch.4"],["Peak time","峰值時間","Ch.4"],["Settling time","安定時間","Ch.4"],["Damping ratio","阻尼比","Ch.4"],["Natural frequency","自然頻率","Ch.4"],["Overdamped","過阻尼","Ch.4"],["Underdamped","欠阻尼","Ch.4"],["Critically damped","臨界阻尼","Ch.4"],["Undamped","無阻尼","Ch.4"],["Forced response","強制響應","Ch.4"],["Natural response","自然響應","Ch.4"],["Transient / Steady-state","暫態 / 穩態","Ch.4"],["Dominant poles","主導極點","Ch.4"],["Pole-zero cancellation","極零點對消","Ch.4"],["State-space representation","狀態空間表示法","Ch.4"],["State-transition matrix","狀態轉移矩陣","Ch.4"],["Block diagram reduction","方塊圖化簡","Ch.5"],["Summing junction","加減點（加總點）","Ch.5"],["Pickoff point","取出點（分支點）","Ch.5"],["Cascade / Parallel form","串聯型 / 並聯型","Ch.5"],["Unity-feedback system","單位回授系統","Ch.5"],["Signal-flow graph (SFG)","訊號流程圖","Ch.5"],["Node / Branch","節點 / 分支","Ch.5"],["Mason's rule","梅森法則","Ch.5"],["Forward-path gain","前向路徑增益","Ch.5"],["Loop gain / Self-loop","迴路增益 / 自迴路","Ch.5"],["Nontouching loops","不接觸迴路","Ch.5"],["Phase-variable form","相變數型","Ch.5"],["Controller canonical form","控制器標準型","Ch.5"],["Observer canonical form","觀測器標準型","Ch.5"],["Similarity transformation","相似轉換","Ch.5"],["Diagonalization / Decoupled","對角化 / 解耦","Ch.5"],["Eigenvalue / Eigenvector","特徵值 / 特徵向量","Ch.5"],["Transfer function","轉移函數","Ch.5"],["Stability / Instability","穩定度 / 不穩定性","Ch.6"],["Marginal stability","邊限穩定","Ch.6"],["Linear, time-invariant (LTI)","線性非時變","Ch.6"],["Bounded-input, bounded-output (BIBO)","有界輸入、有界輸出","Ch.6"],["Closed-loop poles","閉迴路極點","Ch.6"],["Characteristic equation","特徵方程式","Ch.6"],["Left / Right half-plane","左半平面 / 右半平面","Ch.6"],["Simple pole / Multiplicity","簡單單根 / 重數","Ch.6"],["Routh-Hurwitz criterion","羅斯-赫維茲準則","Ch.6"]],"sentences14":[["Ch.4 S5","The output response of a system is the sum of two responses: the forced response and the natural response.","系統的輸出響應是兩種響應之和：強制響應與自然響應。"],["Ch.4 S17","Rise time is defined as the time for the waveform to go from 0.1 to 0.9 of its final value.","上升時間定義為波形從終值的 0.1 上升至 0.9 所需的時間。"],["Ch.4 S19","Settling time is defined as the time for the response to reach, and stay within, 2% of its final value.","安定時間定義為響應到達並保持在終值 ±2% 內所需的時間。"],["Ch.4 S43 (已考Q10f)","Variations of damping ratio alone yield the complete range of overdamped, critically damped, underdamped, and undamped responses.","僅靠阻尼比的變化，就能產生過阻尼、臨界阻尼、欠阻尼與無阻尼等完整範圍的響應。"],["Ch.4 S47","Peak time, Tp, is the time required to reach the first, or maximum, peak.","峰值時間 Tp 是波形到達第一個（亦即最大）峰值所需的時間。"],["Ch.5 S38","Loop gain: The product of branch gains found by traversing a path that starts at a node and ends at the same node, following the direction of the signal flow, without passing through any other node more than once.","迴路增益：順訊號流方向由某節點出發回到同一節點、且不重複經過他點之路徑上，各分支增益之乘積。"],["Ch.5 S40","Forward-path gain: The product of gains found by traversing a path from the input node to the output node of the signal-flow graph in the direction of signal flow.","前向路徑增益：順訊號流方向，從訊號流程圖輸入節點走到輸出節點之路徑上，各分支增益之乘積。"],["Ch.5 S74","Systems can be represented with different state variables even though the transfer function relating the output to the input remains the same.","即使描述輸出與輸入關係的轉移函數不變，系統仍可用不同的狀態變數來表示。"],["Ch.5 S81","A diagonal system matrix has the advantage that each state equation is a function of only one state variable. Hence, each differential equation can be solved independently. We say that the equations are decoupled.","對角系統矩陣的優點在於每個狀態方程式只含一個狀態變數，故每個微分方程皆可獨立求解，稱為解耦。"],["Ch.5 S82","The eigenvectors of the matrix A are all nonzero vectors which under the transformation A become multiples of themselves.","矩陣 A 的特徵向量是指所有非零向量，經矩陣 A 轉換後會變成自身常數倍的向量。"],["Ch.6 S4","Three requirements enter into the design of a control system: transient response, stability, and steady-state errors. Stability is the most important system specification.","控制系統設計包含三項需求：暫態響應、穩定度與穩態誤差；其中穩定度是最重要的系統規格。"],["Ch.6 S5","A linear, time-invariant system is stable if the natural response approaches zero as time approaches infinity.","若一個線性非時變系統的自然響應隨時間趨近無窮大而趨近於零，則該系統穩定。"],["Ch.6 S6","A system is stable if every bounded input yields a bounded output. A system is unstable if any bounded input yields an unbounded output.","若每一個有界輸入都產生有界輸出則系統穩定；若任何一個有界輸入產生無界輸出則不穩定。"],["Ch.6 S8","Stable systems have closed-loop transfer functions with poles only in the left half-plane.","穩定系統的閉迴路轉移函數，其極點全部只位於左半平面。"]],"quiz":[{"id":"cq1","level":"小考原題模擬 (Q2 / 4-29)","q":"針對系統 ẋ=[[-5,0],[-1,-2]]x+[3,1]ᵀu(t), y=[1,0]x, x(0)=[1,0]ᵀ 於單位步階輸入，正確的 y(t) 為何？","opts":["0.2 + 2.8e⁻⁵ᵗ","0.6 + 0.4e⁻⁵ᵗ","0.6 − 0.6e⁻⁵ᵗ","1.0 + 0.6e⁻²ᵗ"],"ans":1,"exp":"x₁(0)+3/s = (s+3)/s，乘 1/(s+5) 得 0.6/s + 0.4/(s+5) ⇒ y(t)=0.6+0.4e⁻⁵ᵗ（代入 t=0 得 1 ✔，官方 0.2+2.8e⁻⁵ᵗ 為勘誤）。"},{"id":"cq2","level":"小考原題模擬 (Q3)","q":"單位負回授開迴路 G(s)=K/[s(s+α)]，欲達 %OS=10% 與 Ts=0.17s，參數 α 約為何？","opts":["23.53","47.06","39.80","1584.2"],"ans":1,"exp":"Ts = 4/(ζωn) = 0.17 ⇒ ζωn = 23.529，而 α = 2ζωn = 8/0.17 ≈ 47.06（K=ωn²≈1584.23）。"},{"id":"cq3","level":"小考原題模擬 (Q1 / 4-8)","q":"求 3×3 系統 G(s)=C(sI−A)⁻¹B 時，可用來 3 秒秒驗「分母 s² 項係數」與「分子 s² 項係數」的關係分別為何？","opts":["+tr(A) 與 BC","−tr(A) 與 CB","det(A) 與 CB","−tr(A) 與 det(A)"],"ans":1,"exp":"特徵多項式 det(sI−A) = s³ − tr(A)s² + ...；由初值與高頻展開知分子 s² 項係數必為 CB（4-8 中 −tr(A)=−19, CB=−10）。"},{"id":"cq4","level":"小考原題模擬 (Q9 / 4-17b)","q":"彈簧質量阻尼系統 G(s) = 0.2/(s²+0.2s+2) 施加單位步階輸入，其穩態終值 c_final 為何？","opts":["1.0 m","0.2 m","0.1 m","0.18 m"],"ans":2,"exp":"極點皆在 LHP，由終值定理 c_final = G(0) = 0.2/2 = 0.1 m（虎克定律 F=Kx ⇒ 1=10x ⇒ x=0.1 m；0.18 m 是峰值 c_max）。"},{"id":"cq5","level":"Ch.5 必考題 (5-19)","q":"Problem 5-19（Fig. P5.16）使用梅森法則時，分母 Δ 的正確結果為何？","opts":["1 + G₂G₃G₄ + G₃G₄ + G₄","2 + G₂G₃G₄ + G₃G₄ + G₄","2 + G₂G₃G₄ + 2G₃G₄ + 2G₄","1 + 2G₂G₃G₄ + 2G₃G₄ + 2G₄"],"ans":2,"exp":"共有 4 條迴路（含自迴路 L₁=−1）與 2 組不接觸迴路對 L₁L₃=+G₃G₄、L₁L₄=+G₄，合併得 Δ = 2 + G₂G₃G₄ + 2G₃G₄ + 2G₄。"},{"id":"cq6","level":"Ch.5 勘誤題 (5-8)","q":"Problem 5-8 經梅森法則獨立驗算後，正確閉迴路轉移函數 T(s) 之分母為何？","opts":["6s² + 15s + 4","8s² + 15s + 4","8s² + 13s + 4","6s² + 14s + 4"],"ans":1,"exp":"共有 5 條迴路（−2, −6s, −4/s, −12, −2s），Δ = 15 + 8s + 4/s，通分得分母 8s²+15s+4（官方漏加 L₅=−2s 寫錯成 6s²）。"},{"id":"cq7","level":"Ch.5 標準型 (Sec 5.7)","q":"針對 G₂(s)=(s²+7s+2)/(s³+9s²+26s+24)，在相變數型 (PV) 中輸出矩陣 C 應如何填寫？","opts":["[1, 7, 2]","[2, 7, 1]","[−24, −26, −9]","[1, 0, 0]"],"ans":1,"exp":"PV 型由常數項往高次抄分子係數 ⇒ C = [2, 7, 1]（CC 型才是由高往低 [1, 7, 2]）。"},{"id":"cq8","level":"Ch.6 定義必考","q":"在 BIBO（有界輸入有界輸出）穩定度定義下，一個「邊限穩定（Marginally Stable）」系統屬於下列何者？","opts":["BIBO 穩定","BIBO 不穩定","視極點是否實數而定","無法由 BIBO 判定"],"ans":1,"exp":"例如積分器 1/s（虛軸原點單根）輸入有界單位步階 u(t)=1，輸出為斜坡 t → ∞ 無界，故 BIBO 定義歸類為 Unstable！"},{"id":"cq9","level":"Ch.6 羅斯表反例","q":"特徵多項式 s³ + s² + s + 6 = 0 係數全正且不缺項，利用羅斯表檢驗可得知其有幾顆右半平面 (RHP) 極點？","opts":["0 顆（穩定）","1 顆","2 顆","3 顆"],"ans":2,"exp":"羅斯表第一欄為 [1, 1, (1−6)/1=−5, 6]，符號 +→+→−→+ 共變號 2 次 ⇒ 有 2 顆 RHP 極點（0.5 ± j1.658）。"},{"id":"cq10","level":"小考 Q8 (4-28 變體)","q":"系統 A=[[0,1,0],[-2,-4,-1],[0,0,-6]], B=[0,0,1]ᵀ, C=[0,0,1], u(t)=e⁻ᵗ, x(0)=0，化到最簡之 Y(s) 為何？","opts":["(s²+4s+2)/[(s+1)(s+6)]","1/[(s+1)(s+6)]","−1/[(s+1)(s+6)(s²+4s+2)]","1/(s+6)"],"ans":1,"exp":"第 3 列獨立 (s+6)X₃ = 1/(s+1)，而 Y=X₃ ⇒ Y(s) = 1/[(s+1)(s+6)]（分子分母的 s²+4s+2 必須約掉）。"}],"flashcards":[{"cat":"核心公式","front":"Ch.4 一階與二階指標","back":"一階 K/(s+a)：Tr=2.2/a, Ts=4/a；二階分母 s²+2ζωns+ωn²：ωn=√常數, σ=ζωn=一次項/2, ωd=ωn√(1−ζ²), Ts=4/σ, Tp=π/ωd, %OS=100·e^(−σπ/ωd)；反推 ζ = −ln(%OS/100)/√[π²+ln²(%OS/100)]"},{"cat":"核心公式","front":"Ch.4 狀態空間拉氏解","back":"極點 det(sI−A)=0；G(s)=C(sI−A)⁻¹B；含初值 Y(s)=C(sI−A)⁻¹[x(0)+BU(s)]（⚠️ 必約掉分子分母公因式！）"},{"cat":"核心公式","front":"Ch.5 方塊圖與梅森法則","back":"負回授 G/(1+GH)；梅森 T=(ΣTₖΔₖ)/Δ，Δ=1−ΣLᵢ+ΣLᵢLⱼ−…（⚠️ 5-19 必數自迴路 L₁=−1！）"},{"cat":"核心公式","front":"Ch.5 五種標準型與相似轉換","back":"PV 上副對角全 1、底列負分母(常→高)；CC 與 OC 互為轉置對偶(Aᵀ, B↔Cᵀ)；z=P⁻¹x ⇒ Ã=P⁻¹AP, B̃=P⁻¹B, C̃=CP"},{"cat":"核心公式","front":"Ch.6 Sec 6-1 穩定度與羅斯表","back":"自然響應 (→0 / 振盪 / →∞) vs. BIBO (every/any，邊限穩定屬 BIBO 不穩定！)；係數全正不缺項≠穩定(反例 s³+s²+s+6)；羅斯表第一欄變號次數＝RHP 極點數"},{"cat":"勘誤防雷","front":"⚠️ Q2 (4-29) 常見錯誤：官方 ch04.docx 寫 0.2 + 2.8e⁻⁵ᵗ","back":"✅ 正確核對：正確 y(t) = 0.6 + 0.4e⁻⁵ᵗ（因 y(0)=1 且 y(∞)=0.6，官方把 1+3/s 誤寫成 (3s+1)/s！）"},{"cat":"勘誤防雷","front":"⚠️ Q6 (4-24d) 常見錯誤：單純用 5 倍準則直接近似或直接寫不可近似","back":"✅ 正確核對：採「雙殺保險」：① 嚴格不可近似（衰減係數佔合成振幅 19.2%）；② 若依 5 倍準則近似得 Tp=0.3157s, Ts=2.00s, %OS=53.18%"},{"cat":"勘誤防雷","front":"⚠️ Q8 (4-28 變體) 常見錯誤：官方看錯 C=[1 0 0] 且小考改 A₂₃=−1","back":"✅ 正確核對：依小考 C=[0 0 1] 約分後為 1/[(s+1)(s+6)]；若試卷改 C=[1 0 0] 則為 −1/[(s+1)(s+6)(s²+4s+2)]"},{"cat":"勘誤防雷","front":"⚠️ Q9 (4-17b) 常見錯誤：官方 ch04.docx 誤將 c_final 印成 c_max","back":"✅ 正確核對：終值 c_final = G(0) = 0.1 m（非 c_max！峰值是 0.1×1.8004 = 0.180 m）"},{"cat":"勘誤防雷","front":"⚠️ Ch.5 (5-6 \u0026 5-8) 常見錯誤：5-6 官方 Tp=1.0938s；5-8 分母 6s²+15s+4","back":"✅ 正確核對：5-6 正確 Tp=π/9.5263=0.3298 s；5-8 漏加迴路 L₅=−2s，正確分母 8s²+15s+4！"},{"cat":"Ch.4 鎖定必考","front":"小考 Q1 (= 課本 4-8)：3×3 狀態空間求轉移函數 G(s) 與系統極點\n給定上述 3×3 狀態空間系統（初始狀態為零），試求轉移函數 G(s) = Y(s)/U(s) 與對應之系統極點。","back":"🎯 答案：G(s) = (−10s² + 88s − 45) / (s³ − 19s² + 41s + 285) ； Poles: s = 15, 6.796, −2.796\n📝 骨架：sI−A = [[s−8, 2, −3], [0, s−1, −4], [−7, −9, s−10]] ⇒ Δ(s) = det(sI−A) = s³ − 19s² + 41s + 285 = (s−15)(s²−4s−19)"},{"cat":"Ch.4 鎖定必考","front":"小考 Q2 (= 課本 4-29)：拉氏轉換解含初值狀態方程求 y(t)（⚠️官方解答重大勘誤）\n當輸入 u(t) 為單位步階時，利用拉氏轉換求系統輸出 y(t)（含非零初始狀態 x(0) = [1, 0]ᵀ）。","back":"🎯 答案：y(t) = 0.6 + 0.4 e⁻⁵ᵗ (t ≥ 0)\n📝 骨架：U(s)=1/s ⇒ x(0)+BU(s) = [ 1+3/s , 1/s ]ᵀ = [ (s+3)/s , 1/s ]ᵀ"},{"cat":"Ch.4 鎖定必考","front":"小考 Q3 (設計新題)：單位負回授二階規格（%OS=10%, Ts=0.17s）反求 K 與 α\n求下圖單位負回授系統中之參數 K 與 α，使系統產生 10% 超越量與 0.17 秒之安定時間。","back":"🎯 答案：α = 47.06 (8/0.17) ； K = 1584.23\n📝 骨架：T(s) = K / (s² + αs + K) ⇒ α = 2ζωn, K = ωn²"},{"cat":"Ch.4 鎖定必考","front":"小考 Q4 (= 課本 4-13a,b)：由標準二階轉移函數求五大時域指標（不考 Tr）\n針對上述兩組標準二階系統，分別計算阻尼比 ζ、自然頻率 ωn、安定時間 Ts、峰值時間 Tp 與超越量百分比 %OS。","back":"🎯 答案：(a) ζ=0.375, ωn=4, Ts=2.667s, Tp=0.847s, %OS=28.06% ｜ (b) ζ=0.05, ωn=0.2, Ts=400s, Tp=15.73s, %OS=85.45%\n📝 骨架：(a) ωn=4, σ=1.5 ⇒ ζ=0.375, ωd=3.7081 ⇒ Ts=2.667 s, Tp=0.847 s, %OS=28.06%"},{"cat":"Ch.4 鎖定必考","front":"小考 Q5 (= 課本 4-27)：含正弦輸入 sin(3t) 與非零初值之狀態方程求 Y(s)\n給定上述 2×2 狀態空間系統（輸入為 sin 3t、非零初值 [3, 1]ᵀ），求輸出之拉氏轉換 Y(s)。","back":"🎯 答案：Y(s) = (5s³ − 15s² + 54s − 150) / [(s² + 5)(s² + 9)]\n📝 骨架：U(s)=3/(s²+9) ⇒ x(0)+BU(s) = [3s²+30, s²+12]ᵀ / (s²+9)"},{"cat":"Ch.4 鎖定必考","front":"小考 Q6 (= 課本 4-24d)：高階時域響應能否近似二階系統？（考場雙殺保險寫法！）\n判斷上述響應是否可近似為二階系統響應；若可以，求其峰值時間 Tp、安定時間 Ts 與超越量百分比 %OS。","back":"🎯 答案：① 嚴格不可近似（佔 19.2%）；② 若依 5 倍準則：Tp = 0.3157 s, Ts = 2.00 s, %OS = 53.18%\n📝 骨架：Part A (嚴格判定)：實極點 −10 雖為 −2 之 5 倍，但 |−0.001667| / √(0.008667²+0.0008040²) = 19.2% 非遠小於震盪振幅，嚴格不可近似。"},{"cat":"Ch.4 鎖定必考","front":"小考 Q7 (= 課本 4-5)：一階平移系統「速度」之 Ts、Tr 與質量 M 關係式\n針對下圖平移機械系統，(a) 求質量塊速度之安定時間 Ts 與質量 M 的關係式；(b) 求上升時間 Tr 與 M 的關係式。","back":"🎯 答案：(a) Ts = (2/3)M ≈ 0.667M ； (b) Tr = (11/30)M ≈ 0.367M\n📝 骨架：(Ms + 6)V(s) = F(s) ⇒ G(s) = V(s)/F(s) = (1/M) / (s + 6/M) ⇒ a = 6/M"},{"cat":"Ch.4 鎖定必考","front":"小考 Q8 (= 課本 4-28 變體)：3×3 狀態空間求 Y(s)（⚠️A₂₃ 改為 −1 且務必約分化簡！）\n以拉氏轉換法求解上述 3×3 系統於指數輸入 u(t)=e⁻ᵗ、零初值下之輸出 Y(s)。","back":"🎯 答案：Y(s) = 1 / [(s + 1)(s + 6)] = 1 / (s² + 7s + 6)\n📝 骨架：U(s)=1/(s+1)；det(sI−A)=(s+6)(s²+4s+2)；因 C=[0 0 1], B=[0 0 1]ᵀ 僅需 C₃₃=s²+4s+2"},{"cat":"Ch.4 鎖定必考","front":"小考 Q9 (= 課本 4-17b)：彈簧-質量-阻尼二階機械系統求五大指標（⚠️終值陷阱）\n假設輸入 f(t) 為單位步階，試計算下圖機械系統（M=5 kg, fv=1 N·s/m, K=10 N/m）之 ζ、ωn、Ts、Tp 與 %OS。","back":"🎯 答案：ζ = 0.0707, ωn = 1.414 rad/s, Ts = 40 s, Tp = 2.227 s, %OS = 80.04%（若加問終值 c_final = 0.1 m）\n📝 骨架：(5s²+s+10)X=F ⇒ G(s) = 0.2/(s²+0.2s+2) ⇒ ωn=√2≈1.414, σ=0.1 ⇒ ζ=0.0707"},{"cat":"Ch.4 鎖定必考","front":"指定考點 IMG_4136：時域狀態空間通解 x(t) = Φ(t)x(0) + ∫Φ(t−τ)Bu(τ)dτ 推導默寫\n利用拉氏轉換與狀態轉移矩陣 Φ(t)，從頭推導狀態方程式 ẋ(t) = Ax(t) + Bu(t) 之完整時域通解。","back":"🎯 答案：x(t) = Φ(t)x(0) + ∫₀ᵗ Φ(t − τ) B u(τ) dτ，其中 Φ(t) = L⁻¹{(sI − A)⁻¹} = eᴬᵗ\n📝 骨架：sX(s)−x(0)=AX(s)+BU(s) ⇒ (sI−A)X(s)=x(0)+BU(s) ⇒ X(s)=(sI−A)⁻¹x(0)+(sI−A)⁻¹BU(s)"},{"cat":"Ch.5 必考 40%","front":"Problem 5-19 (超級必考！)：梅森增益法則 Mason's Rule（Fig. P5.16 含自迴路陷阱）\n利用梅森法則（Mason's rule）求圖 P5.16 訊號流程圖之轉移函數 T(s) = C(s)/R(s)。","back":"🎯 答案：T(s) = G₁G₂G₃G₄ / (2 + G₂G₃G₄ + 2G₃G₄ + 2G₄)\n📝 骨架：前向路徑：T₁ = G₁G₂G₃G₄，Δ₁ = 1"},{"cat":"Ch.5 必考 40%","front":"Sec 5.7 (IMG_4190)：五種狀態空間標準型（PV / Cascade / Parallel / CC / OC）速成對照\n將 G₁(s) 與 G₂(s) 分別表示為相變數型(PV)、串聯型(Cascade)、並聯型(Parallel)、控制器標準型(CC)與觀測器標準型(OC)。","back":"🎯 答案：口訣：PV 底列負分母(常→高)、C 分子(常→高)；CC 與 OC 互為轉置對偶；重根並聯改 Jordan 型在右上角補 1！\n📝 骨架：① PV (G₂): A=[[0,1,0],[0,0,1],[-24,-26,-9]], B=[0,0,1]ᵀ, C=[2,7,1]"},{"cat":"Ch.5 必考 40%","front":"Problems 5-2, 5-3, 5-4, 5-5：方塊圖化簡四大經典勾選題（含梅森秒殺驗算）\n將圖 P5.2、P5.3、P5.4（化為等效單位負回授系統）與 P5.5 之方塊圖化簡為單一等效轉移函數 T(s)。","back":"🎯 答案：四題皆可用「梅森法則」30 秒交叉驗算，避免方塊搬移出錯！\n📝 骨架：5-2：T(s) = (G₃ + G₁G₂) / [1 + H(G₃ + G₁G₂) + G₂G₄]"},{"cat":"Ch.5 必考 40%","front":"Problems 5-6 \u0026 5-8 (⚠️雙勘誤)：回授系統時域指標與多迴路轉移函數（抓包官方 Word 兩處錯誤）\n5-6：已知單位負回授系統開迴路 G(s)=121/[s(s+11)]，判別是否欠阻尼並求 %OS、Ts、Tp。5-8：求圖 P5.8 之閉迴路轉移函數 T(s)。","back":"🎯 答案：5-6：Yes, %OS=16.30%, Ts=0.7273s, Tp=0.3298s ｜ 5-8：T(s) = 2s(3s+1) / (8s²+15s+4)\n📝 骨架：5-6：T=121/(s²+11s+121) ⇒ ωn=11, ζ=0.5 (Underdamped), ωd=9.5263 ⇒ %OS=16.30%, Ts=0.7273s, Tp=0.3298s"},{"cat":"Ch.5 必考 40%","front":"Problems 5-17, 5-22, 5-32, 5-33：狀態空間標準型、相似轉換 (5-32) 與對角化 (5-33)\n5-17 求 PV 與串聯型；5-22 求含零點系統之 PV 型；5-32 計算相似轉換新狀態方程；5-33 對 3×3 系統進行特徵值對角化。","back":"🎯 答案：5-32 用 fx-991CW Matrix 鍵 10 秒算完並驗 tr(Ã)=tr(A)；5-33 對角化結果 ż=diag(1,−2,3)z+[3/2,1/2,−3/2]ᵀr, y=[7,12,9]z\n📝 骨架：5-17：s³+60s²+1100s+6000 ⇒ PV 底列 [−6000,−1100,−60]；Cascade 對角 (−30,−20,−10)"},{"cat":"Ch.6 必考 1 大題","front":"Ch.6 Sec 6-1 (P.1～P.14)：系統穩定度兩大定義（自然響應 vs. BIBO）、s 平面分區與羅斯表基礎\n依自然響應、BIBO 定義與 s 平面閉迴路極點位置說明穩定、邊限穩定與不穩定，並說明係數充分／必要條件與羅斯表基本建法。","back":"🎯 答案：4 大防扣分紅線：① every vs. any 必對準；② 必寫「閉迴路極點」；③ 虛軸要區分單根/重根；④ 全正不缺項≠保證穩定！\n📝 骨架：自然響應 (t→∞)：Stable → 0；Marginally stable → constant/oscillates；Unstable → ∞ (grows without bound)"},{"cat":"英翻中單字 (Ch.4)","front":"Time constant","back":"時間常數"},{"cat":"英翻中單字 (Ch.4)","front":"Percent overshoot (%OS)","back":"超越量百分比"},{"cat":"英翻中單字 (Ch.4)","front":"Rise time","back":"上升時間"},{"cat":"英翻中單字 (Ch.4)","front":"Peak time","back":"峰值時間"},{"cat":"英翻中單字 (Ch.4)","front":"Settling time","back":"安定時間"},{"cat":"英翻中單字 (Ch.4)","front":"Damping ratio","back":"阻尼比"},{"cat":"英翻中單字 (Ch.4)","front":"Natural frequency","back":"自然頻率"},{"cat":"英翻中單字 (Ch.4)","front":"Overdamped","back":"過阻尼"},{"cat":"英翻中單字 (Ch.4)","front":"Underdamped","back":"欠阻尼"},{"cat":"英翻中單字 (Ch.4)","front":"Critically damped","back":"臨界阻尼"},{"cat":"英翻中單字 (Ch.4)","front":"Undamped","back":"無阻尼"},{"cat":"英翻中單字 (Ch.4)","front":"Forced response","back":"強制響應"},{"cat":"英翻中單字 (Ch.4)","front":"Natural response","back":"自然響應"},{"cat":"英翻中單字 (Ch.4)","front":"Transient / Steady-state","back":"暫態 / 穩態"},{"cat":"英翻中單字 (Ch.4)","front":"Dominant poles","back":"主導極點"},{"cat":"英翻中單字 (Ch.4)","front":"Pole-zero cancellation","back":"極零點對消"},{"cat":"英翻中單字 (Ch.4)","front":"State-space representation","back":"狀態空間表示法"},{"cat":"英翻中單字 (Ch.4)","front":"State-transition matrix","back":"狀態轉移矩陣"},{"cat":"英翻中單字 (Ch.5)","front":"Block diagram reduction","back":"方塊圖化簡"},{"cat":"英翻中單字 (Ch.5)","front":"Summing junction","back":"加減點（加總點）"},{"cat":"英翻中單字 (Ch.5)","front":"Pickoff point","back":"取出點（分支點）"},{"cat":"英翻中單字 (Ch.5)","front":"Cascade / Parallel form","back":"串聯型 / 並聯型"},{"cat":"英翻中單字 (Ch.5)","front":"Unity-feedback system","back":"單位回授系統"},{"cat":"英翻中單字 (Ch.5)","front":"Signal-flow graph (SFG)","back":"訊號流程圖"},{"cat":"英翻中單字 (Ch.5)","front":"Node / Branch","back":"節點 / 分支"},{"cat":"英翻中單字 (Ch.5)","front":"Mason's rule","back":"梅森法則"},{"cat":"英翻中單字 (Ch.5)","front":"Forward-path gain","back":"前向路徑增益"},{"cat":"英翻中單字 (Ch.5)","front":"Loop gain / Self-loop","back":"迴路增益 / 自迴路"},{"cat":"英翻中單字 (Ch.5)","front":"Nontouching loops","back":"不接觸迴路"},{"cat":"英翻中單字 (Ch.5)","front":"Phase-variable form","back":"相變數型"},{"cat":"英翻中單字 (Ch.5)","front":"Controller canonical form","back":"控制器標準型"},{"cat":"英翻中單字 (Ch.5)","front":"Observer canonical form","back":"觀測器標準型"},{"cat":"英翻中單字 (Ch.5)","front":"Similarity transformation","back":"相似轉換"},{"cat":"英翻中單字 (Ch.5)","front":"Diagonalization / Decoupled","back":"對角化 / 解耦"},{"cat":"英翻中單字 (Ch.5)","front":"Eigenvalue / Eigenvector","back":"特徵值 / 特徵向量"},{"cat":"英翻中單字 (Ch.5)","front":"Transfer function","back":"轉移函數"},{"cat":"英翻中單字 (Ch.6)","front":"Stability / Instability","back":"穩定度 / 不穩定性"},{"cat":"英翻中單字 (Ch.6)","front":"Marginal stability","back":"邊限穩定"},{"cat":"英翻中單字 (Ch.6)","front":"Linear, time-invariant (LTI)","back":"線性非時變"},{"cat":"英翻中單字 (Ch.6)","front":"Bounded-input, bounded-output (BIBO)","back":"有界輸入、有界輸出"},{"cat":"英翻中單字 (Ch.6)","front":"Closed-loop poles","back":"閉迴路極點"},{"cat":"英翻中單字 (Ch.6)","front":"Characteristic equation","back":"特徵方程式"},{"cat":"英翻中單字 (Ch.6)","front":"Left / Right half-plane","back":"左半平面 / 右半平面"},{"cat":"英翻中單字 (Ch.6)","front":"Simple pole / Multiplicity","back":"簡單單根 / 重數"},{"cat":"英翻中單字 (Ch.6)","front":"Routh-Hurwitz criterion","back":"羅斯-赫維茲準則"},{"cat":"PPTX原句 (Ch.4 S5)","front":"The output response of a system is the sum of two responses: the forced response and the natural response.","back":"系統的輸出響應是兩種響應之和：強制響應與自然響應。"},{"cat":"PPTX原句 (Ch.4 S17)","front":"Rise time is defined as the time for the waveform to go from 0.1 to 0.9 of its final value.","back":"上升時間定義為波形從終值的 0.1 上升至 0.9 所需的時間。"},{"cat":"PPTX原句 (Ch.4 S19)","front":"Settling time is defined as the time for the response to reach, and stay within, 2% of its final value.","back":"安定時間定義為響應到達並保持在終值 ±2% 內所需的時間。"},{"cat":"PPTX原句 (Ch.4 S43 (已考Q10f))","front":"Variations of damping ratio alone yield the complete range of overdamped, critically damped, underdamped, and undamped responses.","back":"僅靠阻尼比的變化，就能產生過阻尼、臨界阻尼、欠阻尼與無阻尼等完整範圍的響應。"},{"cat":"PPTX原句 (Ch.4 S47)","front":"Peak time, Tp, is the time required to reach the first, or maximum, peak.","back":"峰值時間 Tp 是波形到達第一個（亦即最大）峰值所需的時間。"},{"cat":"PPTX原句 (Ch.5 S38)","front":"Loop gain: The product of branch gains found by traversing a path that starts at a node and ends at the same node, following the direction of the signal flow, without passing through any other node more than once.","back":"迴路增益：順訊號流方向由某節點出發回到同一節點、且不重複經過他點之路徑上，各分支增益之乘積。"},{"cat":"PPTX原句 (Ch.5 S40)","front":"Forward-path gain: The product of gains found by traversing a path from the input node to the output node of the signal-flow graph in the direction of signal flow.","back":"前向路徑增益：順訊號流方向，從訊號流程圖輸入節點走到輸出節點之路徑上，各分支增益之乘積。"},{"cat":"PPTX原句 (Ch.5 S74)","front":"Systems can be represented with different state variables even though the transfer function relating the output to the input remains the same.","back":"即使描述輸出與輸入關係的轉移函數不變，系統仍可用不同的狀態變數來表示。"},{"cat":"PPTX原句 (Ch.5 S81)","front":"A diagonal system matrix has the advantage that each state equation is a function of only one state variable. Hence, each differential equation can be solved independently. We say that the equations are decoupled.","back":"對角系統矩陣的優點在於每個狀態方程式只含一個狀態變數，故每個微分方程皆可獨立求解，稱為解耦。"},{"cat":"PPTX原句 (Ch.5 S82)","front":"The eigenvectors of the matrix A are all nonzero vectors which under the transformation A become multiples of themselves.","back":"矩陣 A 的特徵向量是指所有非零向量，經矩陣 A 轉換後會變成自身常數倍的向量。"},{"cat":"PPTX原句 (Ch.6 S4)","front":"Three requirements enter into the design of a control system: transient response, stability, and steady-state errors. Stability is the most important system specification.","back":"控制系統設計包含三項需求：暫態響應、穩定度與穩態誤差；其中穩定度是最重要的系統規格。"},{"cat":"PPTX原句 (Ch.6 S5)","front":"A linear, time-invariant system is stable if the natural response approaches zero as time approaches infinity.","back":"若一個線性非時變系統的自然響應隨時間趨近無窮大而趨近於零，則該系統穩定。"},{"cat":"PPTX原句 (Ch.6 S6)","front":"A system is stable if every bounded input yields a bounded output. A system is unstable if any bounded input yields an unbounded output.","back":"若每一個有界輸入都產生有界輸出則系統穩定；若任何一個有界輸入產生無界輸出則不穩定。"},{"cat":"PPTX原句 (Ch.6 S8)","front":"Stable systems have closed-loop transfer functions with poles only in the left half-plane.","back":"穩定系統的閉迴路轉移函數，其極點全部只位於左半平面。"}]};
+const STORE_KEY = 'ee_study_v1_' + DATA.id;
+const MAX_IMPORT_BYTES = 262144;
+
+function el(tag, cls, txt) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (txt !== undefined) n.textContent = txt;
+  return n;
+}
+
+// Safe storage with memory fallback
+let memFallback = null;
+function loadState() {
+  const def = { schemaVersion: 1, topic: DATA.id, mastery: {}, notes: {}, mistakes: [] };
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return memFallback || def;
+    const parsed = JSON.parse(raw);
+    return sanitizeImport(parsed, def);
+  } catch (_) {
+    return memFallback || def;
+  }
+}
+function saveState(st) {
+  memFallback = st;
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(st)); } catch (_) {}
+  updateProgressSummary();
+}
+function sanitizeImport(obj, base) {
+  if (!obj || typeof obj !== 'object') return base;
+  const out = { schemaVersion: 1, topic: DATA.id, mastery: { ...base.mastery }, notes: { ...base.notes }, mistakes: Array.isArray(base.mistakes) ? [...base.mistakes] : [] };
+  const bad = new Set(['__proto__', 'constructor', 'prototype']);
+  if (obj.mastery && typeof obj.mastery === 'object') {
+    for (const k of Object.keys(obj.mastery)) {
+      if (!bad.has(k) && ['good', 'mid', 'bad'].includes(obj.mastery[k])) out.mastery[k] = obj.mastery[k];
+    }
+  }
+  if (obj.notes && typeof obj.notes === 'object') {
+    for (const k of Object.keys(obj.notes)) {
+      if (!bad.has(k) && typeof obj.notes[k] === 'string') out.notes[k] = obj.notes[k].slice(0, 4000);
+    }
+  }
+  if (Array.isArray(obj.mistakes)) {
+    const set = new Set(out.mistakes);
+    obj.mistakes.forEach((m) => { if (typeof m === 'string' && !bad.has(m)) set.add(m); });
+    out.mistakes = Array.from(set);
+  }
+  return out;
+}
+
+let state = loadState();
+let viewMode = 'full'; // 'full' | 'compact'
+let activeChapter = 'all';
+let activeMasteryFilter = 'all';
+let activeNoteSlot = 'general';
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(showToast._tid);
+  showToast._tid = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+function copyText(txt, okMsg) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => showToast(okMsg)).catch(() => fallbackCopy(txt, okMsg));
+  } else fallbackCopy(txt, okMsg);
+}
+function fallbackCopy(txt, okMsg) {
+  const ta = document.createElement('textarea');
+  ta.value = txt; document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); showToast(okMsg); } catch (_) { showToast('請手動複製內容'); }
+  document.body.removeChild(ta);
+}
+function downloadFile(name, content, mime) {
+  try {
+    const blob = new Blob([content], { type: mime });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    showToast('已匯出 ' + name);
+  } catch (_) {
+    copyText(content, '下載受限，已改為複製到剪貼簿');
+  }
+}
+
+function updateProgressSummary() {
+  const allProbs = DATA.chapters.flatMap((c) => c.problems);
+  const done = allProbs.filter((p) => state.mastery[p.id] === 'good').length;
+  const bad = state.mistakes.length;
+  document.getElementById('progSummary').textContent = '熟悉 ' + done + '/' + allProbs.length + ' 題 ｜ 錯題本 ' + bad + ' 題';
+}
+
+// Safely attach static trusted SVG strings generated at build time (never user input)
+function mountStaticSvg(container, svgMarkup) {
+  if (!svgMarkup) return;
+  const parser = new DOMParser();
+  const doc = parser.parseFromString('<div xmlns="http://www.w3.org/1999/xhtml">' + svgMarkup + '</div>', 'text/html');
+  Array.from(doc.body.firstChild.childNodes).forEach((n) => container.appendChild(document.importNode(n, true)));
+}
+
+function renderBank() {
+  const root = document.getElementById('tab-bank');
+  root.textContent = '';
+
+  // Collapsible 90s cheat sheet + errata
+  const det = document.createElement('details');
+  det.className = 'info-banner';
+  const sum = document.createElement('summary');
+  sum.textContent = '📌 展開 90 秒核心公式總覽 ＋ 考場策略 ＋ 勘誤總表（共 ' + DATA.errataSummary.length + ' 處核對）';
+  det.appendChild(sum);
+  DATA.cheatSheet90s.forEach((c) => {
+    const d = el('div', '', '');
+    d.style.marginTop = '6px';
+    d.appendChild(el('strong', '', c.title + '：'));
+    d.appendChild(el('span', 'mono', c.formula));
+    det.appendChild(d);
+  });
+  DATA.errataSummary.forEach((e) => {
+    det.appendChild(el('div', 'err-banner', '⚠️ ' + e.id + '：' + e.right));
+  });
+  root.appendChild(det);
+
+  // Filters
+  const fBar = el('div', 'filter-bar');
+  const chOpts = [{ id: 'all', label: '全部章節' }, ...DATA.chapters.map((c) => ({ id: c.id, label: c.badge }))];
+  chOpts.forEach((o) => {
+    const b = el('button', 'chip' + (activeChapter === o.id ? ' active' : ''), o.label);
+    b.type = 'button';
+    b.addEventListener('click', () => { activeChapter = o.id; renderBank(); });
+    fBar.appendChild(b);
+  });
+  [
+    ['all', '全部狀態'], ['bad', '🔥 必錯'], ['mid', '🤔 模糊'], ['good', '✅ 熟悉']
+  ].forEach(([k, lbl]) => {
+    const b = el('button', 'chip' + (activeMasteryFilter === k ? ' active' : ''), lbl);
+    b.type = 'button';
+    b.addEventListener('click', () => { activeMasteryFilter = k; renderBank(); });
+    fBar.appendChild(b);
+  });
+  root.appendChild(fBar);
+
+  // Problems
+  DATA.chapters.forEach((ch) => {
+    if (activeChapter !== 'all' && activeChapter !== ch.id) return;
+    ch.problems.forEach((p) => {
+      const m = state.mastery[p.id] || '';
+      if (activeMasteryFilter !== 'all' && m !== activeMasteryFilter) return;
+
+      const card = el('article', 'prob-card');
+      const head = el('div', 'prob-head');
+      head.appendChild(el('h2', 'prob-title', p.code + '｜' + p.title));
+      const meta = el('div', 'prob-meta');
+      p.tags.forEach((tg) => meta.appendChild(el('span', 'tag-pill', tg)));
+      head.appendChild(meta);
+      card.appendChild(head);
+
+      // Pure original section (Rule 6)
+      const orig = el('div', 'orig-sec');
+      orig.appendChild(el('div', 'sec-tag', '📌 原題與純淨原圖（100% 原樣保留・零提前解題提示）'));
+      orig.appendChild(el('div', 'orig-en', p.en));
+      orig.appendChild(el('div', 'orig-zh', '【中文對照】' + p.zh));
+      if (p.origSvg) {
+        const sh = el('div', 'svg-holder');
+        mountStaticSvg(sh, p.origSvg);
+        orig.appendChild(sh);
+      }
+      card.appendChild(orig);
+
+      // Action bar
+      const acts = el('div', 'prob-actions');
+      const toggleSol = el('button', 'btn-sm active', '展開詳解 ▼');
+      toggleSol.type = 'button'; toggleSol.setAttribute('aria-expanded', 'false');
+
+      const mGroup = el('div', 'mastery-group');
+      [['good', '✅ 熟悉'], ['mid', '🤔 模糊'], ['bad', '🔥 必錯']].forEach(([val, lbl]) => {
+        const mb = el('button', 'm-btn' + (m === val ? ' sel-' + val : ''), lbl);
+        mb.type = 'button';
+        mb.addEventListener('click', () => {
+          state.mastery[p.id] = val;
+          if (val === 'bad' && !state.mistakes.includes(p.id)) state.mistakes.push(p.id);
+          if (val === 'good') state.mistakes = state.mistakes.filter((x) => x !== p.id);
+          saveState(state); renderBank();
+        });
+        mGroup.appendChild(mb);
+      });
+      const nBtn = el('button', 'm-btn', state.notes[p.id] ? '📝 有筆記' : '📝 記筆記');
+      nBtn.type = 'button';
+      nBtn.addEventListener('click', () => openNoteSlot(p.id, p.code + ' 筆記'));
+      mGroup.appendChild(nBtn);
+
+      acts.appendChild(toggleSol); acts.appendChild(mGroup);
+      card.appendChild(acts);
+
+      // Collapsible Solution Panel
+      const sol = el('div', 'sol-panel');
+      sol.hidden = true;
+      toggleSol.addEventListener('click', () => {
+        sol.hidden = !sol.hidden;
+        toggleSol.setAttribute('aria-expanded', String(!sol.hidden));
+        toggleSol.textContent = sol.hidden ? '展開詳解 ▼' : '收合詳解 ▲';
+      });
+
+      sol.appendChild(el('div', 'sec-tag', viewMode === 'full' ? '📘 保母級零跳步詳解' : '⚡ 考場滿分精簡骨架'));
+      const ol = el('ol', 'step-ol');
+      (viewMode === 'full' ? p.babySteps : p.compactSteps).forEach((st) => ol.appendChild(el('li', '', st)));
+      sol.appendChild(ol);
+
+      if (p.assistSvg) {
+        const aw = el('div', 'assist-wrap');
+        aw.appendChild(el('div', 'sec-tag', '🔎 【解題輔助標註圖】（與原題附圖完全分離）'));
+        mountStaticSvg(aw, p.assistSvg);
+        sol.appendChild(aw);
+      }
+
+      const ans = el('div', 'ans-red maskable', '🎯 標準答案：' + p.finalAnswer);
+      ans.title = '考前遮蔽模式下點擊揭曉';
+      ans.addEventListener('click', () => ans.classList.toggle('peeked'));
+      sol.appendChild(ans);
+
+      if (p.erratum) sol.appendChild(el('div', 'err-banner', p.erratum));
+      (p.pitfalls || []).forEach((pf) => sol.appendChild(el('div', 'pit-banner', pf)));
+
+      card.appendChild(sol);
+      root.appendChild(card);
+    });
+  });
+
+  // Control Systems Vocab & 14 Sentences Section
+  if (DATA.vocab45.length) {
+    const vDet = document.createElement('details');
+    vDet.className = 'info-banner';
+    const vSum = document.createElement('summary');
+    vSum.textContent = '🔤 考區四：英翻中必背 45 單字 ＋ 14 句老師 PPTX 原文定義句（點擊展開背誦）';
+    vDet.appendChild(vSum);
+    DATA.vocab45.forEach(([en, zh, ch]) => {
+      const row = el('div', 'coord-row');
+      row.appendChild(el('strong', '', '[' + ch + '] ' + en + '  ➜  '));
+      const z = el('span', 'maskable', zh);
+      z.style.padding = '2px 6px'; z.style.borderRadius = '4px'; z.style.cursor = 'pointer';
+      z.addEventListener('click', () => z.classList.toggle('peeked'));
+      row.appendChild(z);
+      vDet.appendChild(row);
+    });
+    DATA.sentences14.forEach(([src, en, zh]) => {
+      const row = el('div', 'coord-row');
+      row.appendChild(el('div', '', '[' + src + '] ' + en));
+      const z = el('div', 'maskable', '➜ ' + zh);
+      z.style.fontWeight = '700'; z.style.cursor = 'pointer';
+      z.addEventListener('click', () => z.classList.toggle('peeked'));
+      row.appendChild(z);
+      vDet.appendChild(row);
+    });
+    root.appendChild(vDet);
+  }
+}
+
+// MODE 2: iPhone 5-Minute Commute Flashcards
+let flashDeck = [];
+let flashIdx = 0;
+let flashFlipped = false;
+function initFlashDeck(count = 5) {
+  const pool = [...DATA.flashcards].sort(() => Math.random() - 0.5);
+  flashDeck = pool.slice(0, Math.min(count, pool.length));
+  flashIdx = 0; flashFlipped = false;
+  renderFlash();
+}
+function renderFlash() {
+  const root = document.getElementById('tab-flash');
+  root.textContent = '';
+  const wrap = el('div', 'flash-wrap');
+  const top = el('div', 'inline-actions');
+  top.style.justifyContent = 'center';
+  const b5 = el('button', 'btn-sm active', '⚡ 重新抽 5 張（5 分鐘通勤）');
+  b5.addEventListener('click', () => initFlashDeck(5));
+  const b15 = el('button', 'btn-sm', '抽 15 張加練');
+  b15.addEventListener('click', () => initFlashDeck(15));
+  top.appendChild(b5); top.appendChild(b15);
+  wrap.appendChild(top);
+
+  if (!flashDeck.length) initFlashDeck(5);
+  const c = flashDeck[flashIdx];
+  wrap.appendChild(el('div', 'sec-tag', '進度：第 ' + (flashIdx + 1) + ' / ' + flashDeck.length + ' 張（單手點擊卡片翻面）'));
+
+  const card = el('div', 'flash-card');
+  card.setAttribute('role', 'button'); card.tabIndex = 0;
+  card.appendChild(el('span', 'flash-cat', c.cat));
+  card.appendChild(el('div', 'flash-text', flashFlipped ? c.back : c.front));
+  card.appendChild(el('div', 'flash-hint', flashFlipped ? '👆 再點一次翻回題目' : '👆 點一下揭曉答案'));
+  const flip = () => { flashFlipped = !flashFlipped; renderFlash(); };
+  card.addEventListener('click', flip);
+  card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
+  wrap.appendChild(card);
+
+  const rate = el('div', 'flash-rate');
+  [['good', '✅ 熟悉下一張'], ['mid', '🤔 模糊下一張'], ['bad', '🔥 必錯收錄']].forEach(([val, lbl]) => {
+    const rb = el('button', 'm-btn', lbl);
+    rb.addEventListener('click', () => {
+      state.mastery['fc_' + c.front.slice(0, 18)] = val;
+      saveState(state);
+      flashIdx = (flashIdx + 1) % flashDeck.length;
+      flashFlipped = false;
+      showToast(val === 'bad' ? '已標記必錯加強！' : '已紀錄熟練度');
+      renderFlash();
+    });
+    rate.appendChild(rb);
+  });
+  wrap.appendChild(rate);
+  root.appendChild(wrap);
+}
+
+// MODE 3: High-Pressure Timed Mock Exam + Mistake Book
+let quizItems = [];
+let quizPicked = {};
+let quizSubmitted = false;
+let quizSec = 0;
+let quizTimerId = null;
+function startQuiz(minutes, onlyMistakes) {
+  clearInterval(quizTimerId);
+  const base = onlyMistakes ? DATA.quiz.filter((q) => state.mistakes.includes(q.id)) : DATA.quiz;
+  quizItems = (base.length ? base : DATA.quiz).slice().sort(() => Math.random() - 0.5);
+  quizPicked = {}; quizSubmitted = false;
+  quizSec = minutes * 60;
+  if (minutes > 0) {
+    quizTimerId = setInterval(() => {
+      quizSec--;
+      const tp = document.getElementById('quizTimer');
+      if (tp) tp.textContent = '⏱️ ' + formatSec(Math.max(0, quizSec));
+      if (quizSec <= 0) { clearInterval(quizTimerId); submitQuiz(); }
+    }, 1000);
+  }
+  renderQuiz();
+}
+function formatSec(s) {
+  return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+}
+function submitQuiz() {
+  clearInterval(quizTimerId);
+  quizSubmitted = true;
+  let score = 0;
+  quizItems.forEach((q) => {
+    if (quizPicked[q.id] === q.ans) {
+      score++;
+      state.mistakes = state.mistakes.filter((x) => x !== q.id);
+    } else if (!state.mistakes.includes(q.id)) {
+      state.mistakes.push(q.id);
+    }
+  });
+  saveState(state);
+  showToast('得分：' + score + ' / ' + quizItems.length + '（錯題已自動收進錯題本！）');
+  renderQuiz();
+}
+function renderQuiz() {
+  const root = document.getElementById('tab-quiz');
+  root.textContent = '';
+  if (!quizItems.length) quizItems = DATA.quiz.slice();
+
+  const head = el('div', 'quiz-head');
+  const btns = el('div', 'inline-actions');
+  [
+    ['不限時重抽', 0, false], ['30分模考', 30, false], ['60分模考', 60, false], ['🔥 只練錯題本', 0, true]
+  ].forEach(([lbl, m, onlyM]) => {
+    const b = el('button', 'btn-sm', lbl);
+    b.addEventListener('click', () => startQuiz(m, onlyM));
+    btns.appendChild(b);
+  });
+  head.appendChild(btns);
+  const tp = el('div', 'timer-pill mono', quizSec > 0 ? '⏱️ ' + formatSec(quizSec) : '⏱️ 自由練習');
+  tp.id = 'quizTimer';
+  head.appendChild(tp);
+  root.appendChild(head);
+
+  quizItems.forEach((q, idx) => {
+    const qc = el('div', 'q-card');
+    qc.appendChild(el('div', 'sec-tag', '第 ' + (idx + 1) + ' 題 ｜ ' + q.level));
+    qc.appendChild(el('div', 'orig-en', q.q));
+    q.opts.forEach((op, oi) => {
+      let cls = 'opt-btn';
+      if (!quizSubmitted && quizPicked[q.id] === oi) cls += ' picked';
+      if (quizSubmitted) {
+        if (oi === q.ans) cls += ' correct';
+        else if (quizPicked[q.id] === oi) cls += ' wrong';
+      }
+      const ob = el('button', cls, String.fromCharCode(65 + oi) + '. ' + op);
+      ob.type = 'button';
+      ob.disabled = quizSubmitted;
+      ob.addEventListener('click', () => { quizPicked[q.id] = oi; renderQuiz(); });
+      qc.appendChild(ob);
+    });
+    if (quizSubmitted) {
+      qc.appendChild(el('div', 'err-banner', '📖 詳解：' + q.exp));
+    }
+    root.appendChild(qc);
+  });
+
+  if (!quizSubmitted) {
+    const sub = el('button', 'btn-toggle active', '✅ 交卷批改並自動歸檔錯題');
+    sub.style.width = '100%';
+    sub.addEventListener('click', submitQuiz);
+    root.appendChild(sub);
+  }
+}
+
+
+    function renderTools(root) {
+      root.textContent = '';
+      // Tool 1: 2nd-order step response & s-plane + Eq 4.39
+      const card1 = el('div', 'tool-panel');
+      card1.appendChild(el('h3', 'panel-h3', '🎛️ 工具 1：二階系統步階響應 & s 平面極點模擬器（數值模擬）'));
+      const ctrlRow = el('div', 'slider-grid');
+      let zeta = 0.40, wn = 4.0, showWarn = true;
+
+      const makeSlider = (label, min, max, step, init, onCh) => {
+        const w = el('label', 'slider-box');
+        const head = el('div', 'slider-head');
+        head.appendChild(el('span', '', label));
+        const valSpan = el('strong', 'mono', String(init));
+        head.appendChild(valSpan);
+        const inp = document.createElement('input');
+        inp.type = 'range'; inp.min = min; inp.max = max; inp.step = step; inp.value = init;
+        inp.addEventListener('input', () => { valSpan.textContent = inp.value; onCh(parseFloat(inp.value)); });
+        w.appendChild(head); w.appendChild(inp);
+        return { w, inp, valSpan };
+      };
+
+      const sZ = makeSlider('阻尼比 ζ（安全起點 0.40）', -0.25, 1.6, 0.05, zeta, (v) => { zeta = v; draw(); });
+      const sW = makeSlider('自然頻率 ωn (rad/s)', 0.5, 16, 0.5, wn, (v) => { wn = v; draw(); });
+      ctrlRow.appendChild(sZ.w); ctrlRow.appendChild(sW.w);
+      card1.appendChild(ctrlRow);
+
+      const actRow = el('div', 'inline-actions');
+      const warnBtn = el('button', 'btn-sm', '危險區警戒層：開');
+      warnBtn.setAttribute('aria-pressed', 'true');
+      warnBtn.addEventListener('click', () => {
+        showWarn = !showWarn;
+        warnBtn.textContent = '危險區警戒層：' + (showWarn ? '開' : '關');
+        warnBtn.setAttribute('aria-pressed', String(showWarn));
+        draw();
+      });
+      const resetBtn = el('button', 'btn-sm', '重設安全起點');
+      resetBtn.addEventListener('click', () => {
+        zeta = 0.40; wn = 4.0;
+        sZ.inp.value = '0.4'; sZ.valSpan.textContent = '0.4';
+        sW.inp.value = '4'; sW.valSpan.textContent = '4';
+        draw();
+      });
+      actRow.appendChild(warnBtn); actRow.appendChild(resetBtn);
+      card1.appendChild(actRow);
+
+      const metricsBox = el('div', 'metrics-strip');
+      card1.appendChild(metricsBox);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 620; canvas.height = 230; canvas.className = 'sim-canvas';
+      card1.appendChild(canvas);
+
+      // Eq. 4.39 calculator
+      const eqBox = el('div', 'mini-calc');
+      eqBox.appendChild(el('strong', '', '🧮 Eq. (4.39) %OS 反推阻尼比 ζ：'));
+      const osInp = document.createElement('input');
+      osInp.type = 'number'; osInp.min = '0.1'; osInp.max = '99.9'; osInp.step = '0.5'; osInp.value = '10';
+      osInp.className = 'num-inp'; osInp.setAttribute('aria-label', '輸入 %OS');
+      const osOut = el('span', 'mono calc-out', '');
+      const calcOS = () => {
+        const v = parseFloat(osInp.value);
+        if (!Number.isFinite(v) || v <= 0 || v >= 100) { osOut.textContent = '請輸入 0 < %OS < 100'; return; }
+        const ln = Math.log(v / 100);
+        const z = -ln / Math.sqrt(Math.PI * Math.PI + ln * ln);
+        osOut.textContent = ' ⇒ ζ = ' + z.toFixed(4) + '（ln=' + ln.toFixed(4) + '）';
+      };
+      osInp.addEventListener('input', calcOS);
+      calcOS();
+      eqBox.appendChild(osInp); eqBox.appendChild(el('span', '', '%')); eqBox.appendChild(osOut);
+      card1.appendChild(eqBox);
+      root.appendChild(card1);
+
+      function draw() {
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width, H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = '#FAFBFF'; ctx.fillRect(0, 0, W, H);
+
+        // Left: Step Response (0..380), Right: s-plane (400..605)
+        const pL = 42, pR = 370, pT = 22, pB = 195;
+        const tMax = Math.max(4, Math.min(20, 12 / Math.max(0.5, wn)));
+        const unstable = zeta <= 0;
+        const isDanger = zeta <= 0;
+
+        if (isDanger && showWarn) {
+          ctx.fillStyle = 'rgba(220,38,38,0.12)';
+          ctx.fillRect(pL, pT, pR - pL, pB - pT);
+        }
+
+        // Axes
+        ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(pL, pB); ctx.lineTo(pR, pB); ctx.moveTo(pL, pB); ctx.lineTo(pL, pT); ctx.stroke();
+
+        // Target y=1 line
+        const yMax = unstable ? 3.0 : 2.1;
+        const sy = (y) => pB - (Math.max(-0.5, Math.min(yMax, y)) / yMax) * (pB - pT);
+        const sx = (t) => pL + (t / tMax) * (pR - pL);
+        ctx.strokeStyle = '#93C5FD'; ctx.setLineDash([5, 4]);
+        ctx.beginPath(); ctx.moveTo(pL, sy(1)); ctx.lineTo(pR, sy(1)); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Plot exact response
+        ctx.strokeStyle = unstable ? '#DC2626' : '#1D4ED8'; ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        for (let i = 0; i <= 180; i++) {
+          const t = (i / 180) * tMax;
+          let y = 1;
+          if (Math.abs(zeta - 1) < 1e-3) {
+            y = 1 - Math.exp(-wn * t) * (1 + wn * t);
+          } else if (zeta > 1) {
+            const s1 = -wn * (zeta - Math.sqrt(zeta * zeta - 1));
+            const s2 = -wn * (zeta + Math.sqrt(zeta * zeta - 1));
+            y = 1 + (s2 * Math.exp(s1 * t) - s1 * Math.exp(s2 * t)) / (s1 - s2);
+          } else if (zeta > 0) {
+            const wd = wn * Math.sqrt(1 - zeta * zeta);
+            const phi = Math.atan2(Math.sqrt(1 - zeta * zeta), zeta);
+            y = 1 - (Math.exp(-zeta * wn * t) / Math.sqrt(1 - zeta * zeta)) * Math.sin(wd * t + phi);
+          } else if (Math.abs(zeta) < 1e-4) {
+            y = 1 - Math.cos(wn * t);
+          } else {
+            const wd = wn * Math.sqrt(Math.max(0.01, 1 - zeta * zeta));
+            y = 1 - Math.exp(-zeta * wn * t) * Math.cos(wd * t);
+          }
+          const px = sx(t), py = sy(y);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = '#1E3A8A'; ctx.font = 'bold 11px sans-serif';
+        ctx.fillText('步階響應 c(t) [數值模擬：標準二階系統]', pL + 4, 15);
+
+        // s-plane on right
+        const cx = 505, cy = 110, sc = 12;
+        ctx.fillStyle = '#ECFDF5'; ctx.fillRect(405, pT, 100, pB - pT);
+        ctx.fillStyle = showWarn ? 'rgba(220,38,38,0.14)' : '#FEF2F2'; ctx.fillRect(505, pT, 100, pB - pT);
+        ctx.strokeStyle = '#D97706'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(cx, pT); ctx.lineTo(cx, pB); ctx.stroke();
+        ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(405, cy); ctx.lineTo(605, cy); ctx.stroke();
+        ctx.fillStyle = '#1E3A8A'; ctx.fillText('s 平面極點', 468, 15);
+
+        // Draw poles
+        const drawPole = (re, im) => {
+          const px = Math.max(412, Math.min(598, cx + re * sc));
+          const py = Math.max(pT + 8, Math.min(pB - 8, cy - im * sc));
+          ctx.strokeStyle = re >= 0 ? '#DC2626' : '#059669'; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.moveTo(px - 5, py - 5); ctx.lineTo(px + 5, py + 5);
+          ctx.moveTo(px + 5, py - 5); ctx.lineTo(px - 5, py + 5); ctx.stroke();
+        };
+        if (Math.abs(zeta) < 1) {
+          const re = -zeta * wn, im = wn * Math.sqrt(1 - zeta * zeta);
+          drawPole(re, im); drawPole(re, -im);
+        } else {
+          drawPole(-wn * (zeta - Math.sqrt(zeta * zeta - 1)), 0);
+          drawPole(-wn * (zeta + Math.sqrt(zeta * zeta - 1)), 0);
+        }
+
+        // Update metrics
+        metricsBox.textContent = '';
+        const status = zeta < 0 ? '🔴 高危：RHP 不穩定發散！' : Math.abs(zeta) < 1e-4 ? '🟠 警戒：虛軸邊限穩定（BIBO 不穩定！）' : zeta < 1 ? '✅ 欠阻尼穩定 (LHP)' : zeta === 1 ? '✅ 臨界阻尼穩定' : '✅ 過阻尼穩定';
+        metricsBox.appendChild(el('span', 'metric-pill', status));
+        if (zeta > 0 && zeta < 1) {
+          const sig = zeta * wn, wd = wn * Math.sqrt(1 - zeta * zeta);
+          const os = 100 * Math.exp((-sig * Math.PI) / wd);
+          metricsBox.appendChild(el('span', 'metric-pill mono', 'Ts=' + (4 / sig).toFixed(2) + 's'));
+          metricsBox.appendChild(el('span', 'metric-pill mono', 'Tp=' + (Math.PI / wd).toFixed(2) + 's'));
+          metricsBox.appendChild(el('span', 'metric-pill mono', '%OS=' + os.toFixed(1) + '%'));
+        }
+      }
+      draw();
+
+      // Tool 2: Cubic Routh Table Stability Checker
+      const card2 = el('div', 'tool-panel');
+      card2.appendChild(el('h3', 'panel-h3', '📋 工具 2：三次特徵多項式羅斯表（Routh Table）秒檢器'));
+      const rRow = el('div', 'routh-inputs');
+      const coeffs = [1, 1, 1, 6];
+      const labels = ['a₃ (s³)', 'a₂ (s²)', 'a₁ (s¹)', 'a₀ (常數)'];
+      const rInps = coeffs.map((c, idx) => {
+        const b = el('label', 'routh-cell');
+        b.appendChild(el('span', '', labels[idx]));
+        const i = document.createElement('input');
+        i.type = 'number'; i.step = '1'; i.value = String(c); i.className = 'num-inp';
+        i.addEventListener('input', calcRouth);
+        b.appendChild(i); rRow.appendChild(b);
+        return i;
+      });
+      card2.appendChild(rRow);
+      const rOut = el('div', 'routh-out mono');
+      card2.appendChild(rOut);
+      root.appendChild(card2);
+
+      function calcRouth() {
+        const [a3, a2, a1, a0] = rInps.map((i) => parseFloat(i.value) || 0);
+        if (a3 === 0) { rOut.textContent = '請輸入非零最高次係數 a₃'; return; }
+        const piv = Math.abs(a2) < 1e-9 ? 1e-6 : a2;
+        const b1 = (a2 * a1 - a3 * a0) / piv;
+        const col = [a3, a2, b1, a0];
+        let changes = 0;
+        for (let k = 0; k < 3; k++) if (col[k] * col[k + 1] < 0) changes++;
+        rOut.textContent = '第一欄：[ ' + col.map((x) => x.toFixed(2)).join(' , ') + ' ]  ⇒  變號 ' + changes + ' 次（' + (changes === 0 && col.every((x) => x > 0) ? '✅ 全部極點在 LHP（穩定！）' : '🔴 不穩定：共有 ' + changes + ' 顆 RHP 極點！') + '）';
+      }
+      calcRouth();
+    }
+    
+
+// NOTES & SYNC
+function openNoteSlot(slot, label) {
+  activeNoteSlot = slot;
+  document.getElementById('noteSlotTitle').textContent = label;
+  document.getElementById('noteInput').value = state.notes[slot] || '';
+  document.getElementById('noteDrawer').classList.add('open');
+}
+document.getElementById('noteFab').addEventListener('click', () => {
+  const dr = document.getElementById('noteDrawer');
+  if (dr.classList.contains('open')) dr.classList.remove('open');
+  else openNoteSlot('general', DATA.name + ' 總筆記');
+});
+document.getElementById('noteClose').addEventListener('click', () => document.getElementById('noteDrawer').classList.remove('open'));
+document.getElementById('noteInput').addEventListener('input', (e) => {
+  state.notes[activeNoteSlot] = e.target.value;
+  saveState(state);
+});
+document.getElementById('btnCopyNote').addEventListener('click', () => copyText(state.notes[activeNoteSlot] || '', '已複製本則筆記'));
+document.getElementById('btnExportJson').addEventListener('click', () => {
+  downloadFile(DATA.slug + '_notes.json', JSON.stringify({ ...state, exportedAt: new Date().toISOString() }, null, 2), 'application/json');
+});
+document.getElementById('btnExportMd').addEventListener('click', () => {
+  const lines = ['# ' + DATA.name + ' 複習筆記', ''];
+  Object.keys(state.notes).forEach((k) => { if (state.notes[k]) lines.push('## [SLOT:' + k + ']', state.notes[k], ''); });
+  downloadFile(DATA.slug + '_notes.md', lines.join('\n'), 'text/markdown');
+});
+
+// Sync Modal
+document.getElementById('btnSyncOpen').addEventListener('click', () => {
+  const raw = JSON.stringify({ ...state, exportedAt: new Date().toISOString() });
+  document.getElementById('syncText').value = raw;
+  document.getElementById('syncModal').classList.add('open');
+});
+document.getElementById('btnCloseSync').addEventListener('click', () => document.getElementById('syncModal').classList.remove('open'));
+document.getElementById('btnCopySync').addEventListener('click', () => copyText(document.getElementById('syncText').value, '已複製同步碼！貼到另一台裝置即可合併'));
+document.getElementById('btnApplySync').addEventListener('click', () => {
+  const txt = document.getElementById('syncText').value.trim();
+  if (!txt || txt.length > MAX_IMPORT_BYTES) { showToast('同步內容無效或超過上限'); return; }
+  try {
+    const parsed = JSON.parse(txt);
+    if (parsed.schemaVersion !== 1 || parsed.topic !== DATA.id) {
+      showToast('匯入失敗：科目或 schemaVersion 不符'); return;
+    }
+    state = sanitizeImport(parsed, state);
+    saveState(state);
+    renderBank(); renderQuiz();
+    document.getElementById('syncModal').classList.remove('open');
+    showToast('✅ 已安全合併進度與筆記！');
+  } catch (_) {
+    showToast('JSON 格式解析失敗');
+  }
+});
+
+// Top Controls & Tab Switching
+document.getElementById('btnFull').addEventListener('click', () => {
+  viewMode = 'full';
+  document.getElementById('btnFull').classList.add('active');
+  document.getElementById('btnCompact').classList.remove('active');
+  renderBank();
+});
+document.getElementById('btnCompact').addEventListener('click', () => {
+  viewMode = 'compact';
+  document.getElementById('btnCompact').classList.add('active');
+  document.getElementById('btnFull').classList.remove('active');
+  renderBank();
+});
+document.getElementById('btnMask').addEventListener('click', () => {
+  const on = document.body.classList.toggle('mask-on');
+  const b = document.getElementById('btnMask');
+  b.classList.toggle('active', on);
+  b.textContent = '🙈 考前遮蔽：' + (on ? '開（點擊揭曉）' : '關');
+});
+
+document.querySelectorAll('.tab-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const target = btn.getAttribute('data-tab');
+    document.querySelectorAll('.tab-btn').forEach((x) => x.classList.toggle('active', x === btn));
+    document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('active', p.id === 'tab-' + target));
+    if (target === 'flash') renderFlash();
+    if (target === 'quiz') renderQuiz();
+    if (target === 'tools') renderTools(document.getElementById('tab-tools'));
+  });
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    document.getElementById('noteDrawer').classList.remove('open');
+    document.getElementById('syncModal').classList.remove('open');
+  }
+});
+
+// Boot
+updateProgressSummary();
+renderBank();
+renderTools(document.getElementById('tab-tools'));
+</script>
+</body>
+</html>
