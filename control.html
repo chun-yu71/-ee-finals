@@ -332,7 +332,7 @@ function mParse(src) {
       } else if (cmd === 'xrightarrow') {
         const g = mReadGroup(src, i); i = g.next; nodes.push({ type: 'lim', lo: mParse(g.content), arrow: true });
       } else if (cmd === 'left' || cmd === 'right') {
-        const dl = src[i] || ''; i++; if (dl && dl !== '.') nodes.push({ type: 'delim', text: dl });
+        const dl = src[i] || ''; i++; if (dl && dl !== '.') nodes.push(attach({ type: 'delim', text: dl }));
       } else if (MATH_UP.has(cmd)) { nodes.push(attach({ type: 'func', text: MATH_SYM[cmd] })); }
       else if (MATH_SYM[cmd]) {
         const isOp = ['cdot','times','pm','mp','approx','neq','le','ge','ll','gg','to','Rightarrow','Leftrightarrow','leftrightarrow','perp','parallel','in','sim'].includes(cmd);
