@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<title>微算機概論｜12題實戰＋五大單元互動網站</title>
+<style>
+  :root { --pri: #0F766E; --dark: #115E59; --light: #F0FDFA; --bdr: #5EEAD4; --acc: #0F766E; --bg: #F8FAFC; --card: #FFFFFF; --ink: #0F172A; --muted: #475569; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif; background: var(--bg); color: var(--ink); font-size: 15px; line-height: 1.78; padding-bottom: 84px; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Consolas, "Microsoft JhengHei", monospace; }
+  
+  .math-inline {
+    font-family: "Cambria Math", "STIX Two Math", "Times New Roman", Georgia, serif;
+    font-size: 1.07em; line-height: 1.25; white-space: normal;
+  }
+  .math-block {
+    font-family: "Cambria Math", "STIX Two Math", "Times New Roman", Georgia, serif;
+    font-size: 1.11em; line-height: 1.32; margin: 5px 0; padding: 5px 10px;
+    background: rgba(255,255,255,0.82); border-radius: 6px; text-align: center;
+    border: 1px solid #E2E8F0; overflow-x: auto;
+  }
+  .m-var { font-style: italic; font-weight: 500; }
+  .m-num, .m-func, .m-txt, .m-sym { font-style: normal; }
+  .m-func { margin-right: 0.14em; }
+  .m-bf { font-weight: 800; font-style: normal; }
+  .m-bf .m-var { font-style: normal; font-weight: 800; }
+  .m-bin { margin: 0 0.2em; }
+  .m-sp { display: inline-block; width: 0.28em; }
+  .m-prime { font-style: normal; margin-left: 0.04em; }
+  .m-sup { font-size: 0.72em; vertical-align: 0.45em; line-height: 0; margin-left: 0.03em; }
+  .m-sub { font-size: 0.72em; vertical-align: -0.26em; line-height: 0; margin-left: 0.03em; }
+  .m-sc-wrap { display: inline-flex; align-items: baseline; }
+  .m-subsup { display: inline-flex; flex-direction: column; font-size: 0.68em; line-height: 1.05; vertical-align: middle; margin-left: 0.06em; text-align: left; }
+  .m-sup-s { transform: translateY(-0.18em); }
+  .m-sub-s { transform: translateY(0.12em); }
+  .m-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 0.16em; line-height: 1.15; font-size: 0.92em; }
+  .m-num-box { padding: 0 0.24em 0.08em; border-bottom: 1.15px solid currentColor; text-align: center; }
+  .m-den-box { padding: 0.08em 0.24em 0; text-align: center; }
+  .m-sqrt { display: inline-flex; align-items: stretch; vertical-align: middle; margin: 0 0.1em; }
+  .m-rad { font-size: 1.2em; line-height: 1; margin-right: -0.04em; transform: translateY(0.06em); }
+  .m-rad-body { border-top: 1.2px solid currentColor; padding: 0.12em 0.22em 0 0.14em; display: inline-block; line-height: 1.35; }
+  .m-mat { display: inline-flex; align-items: stretch; vertical-align: middle; margin: 2px 0.2em; }
+  .m-br-l { width: 5px; border: 1.5px solid currentColor; border-right: none; border-radius: 2px 0 0 2px; }
+  .m-br-r { width: 5px; border: 1.5px solid currentColor; border-left: none; border-radius: 0 2px 2px 0; }
+  .m-mat-tbl { border-collapse: collapse; margin: 0 2px; }
+  .m-mat-tbl td { padding: 1px 6px; text-align: center; font-size: 0.92em; line-height: 1.25; }
+  .m-bigop { display: inline-flex; align-items: center; vertical-align: middle; margin: 0 0.1em; }
+  .m-big-sym { font-size: 1.52em; line-height: 0.95; font-weight: 400; }
+  .m-big-lims { display: inline-flex; flex-direction: column; justify-content: space-between; font-size: 0.65em; line-height: 1.05; margin-left: 0.05em; height: 2.1em; }
+  .m-big-hi, .m-big-lo { align-self: flex-start; }
+  .m-lim { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1; margin: 0 0.16em; }
+  .m-lim-w { font-style: normal; }
+  .m-lim-lo { font-size: 0.66em; margin-top: 1px; }
+  .m-acc { display: inline-block; position: relative; line-height: 1.1; }
+  .m-acc-mark { position: absolute; left: 50%; transform: translateX(-50%); top: -0.46em; font-size: 0.78em; line-height: 1; font-style: normal; font-weight: 700; pointer-events: none; }
+  .m-acc-dot .m-acc-mark { top: -0.42em; font-size: 0.95em; }
+  .m-acc-vec .m-acc-mark { top: -0.52em; font-size: 0.72em; }
+  .m-acc-base { display: inline-block; }
+
+
+  .topbar { position: sticky; top: 0; z-index: 40; background: linear-gradient(135deg, var(--dark), var(--pri)); color: #FFF; padding: 12px 16px; box-shadow: 0 3px 12px rgba(15,23,42,0.16); }
+  .topbar-inner { max-width: 1020px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .brand-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .home-btn { color: #FFF; text-decoration: none; font-weight: 800; font-size: 13px; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.4); padding: 7px 12px; border-radius: 999px; min-height: 44px; display: inline-flex; align-items: center; }
+  .site-title { margin: 0; font-size: 19px; font-weight: 900; }
+  .calc-badge { background: #FEF08A; color: #1E293B; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; }
+
+  .controls-bar { background: #FFFFFF; border-bottom: 2px solid var(--bdr); padding: 10px 16px; }
+  .controls-inner { max-width: 1020px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+  .toggle-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  .btn-toggle, .btn-sm { min-height: 44px; padding: 8px 14px; border-radius: 10px; border: 1.5px solid var(--bdr); background: #FFFFFF; color: var(--dark); font-weight: 800; font-size: 13.5px; cursor: pointer; }
+  .btn-toggle.active, .btn-sm.active { background: var(--pri); color: #FFFFFF; border-color: var(--pri); }
+  .btn-mask.active { background: #DC2626; color: #FFFFFF; border-color: #DC2626; }
+
+  .nav-tabs { max-width: 1020px; margin: 12px auto 0; padding: 0 16px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .tab-btn { flex: 1; min-width: 120px; min-height: 46px; border: 1.5px solid var(--bdr); background: #FFFFFF; color: var(--dark); border-radius: 12px; font-size: 14px; font-weight: 800; cursor: pointer; }
+  .tab-btn.active { background: var(--pri); color: #FFFFFF; border-color: var(--pri); box-shadow: 0 3px 10px rgba(0,0,0,0.12); }
+
+  main { max-width: 1020px; margin: 14px auto; padding: 0 16px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .info-banner { background: var(--light); border: 1.5px solid var(--bdr); border-left: 5px solid var(--pri); border-radius: 12px; padding: 12px 15px; margin-bottom: 12px; }
+  .info-banner summary { font-weight: 800; color: var(--dark); cursor: pointer; min-height: 36px; display: flex; align-items: center; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .chip { min-height: 40px; padding: 6px 12px; border-radius: 999px; border: 1.5px solid #CBD5E1; background: #FFF; color: #334155; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .chip.active { background: var(--dark); color: #FFF; border-color: var(--dark); }
+
+  .prob-card { background: var(--card); border: 1.5px solid #CBD5E1; border-radius: 14px; margin-bottom: 16px; overflow: hidden; box-shadow: 0 2px 6px rgba(15,23,42,0.05); }
+  .prob-head { background: var(--dark); color: #FFF; padding: 11px 15px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+  .prob-title { margin: 0; font-size: 15.5px; font-weight: 800; }
+  .prob-meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .tag-pill { background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+  .tag-s { background: #DC2626; }
+  .tag-a { background: #D97706; }
+
+  .orig-sec { padding: 13px 15px; background: #FFF; border-bottom: 1.5px dashed #CBD5E1; }
+  .sec-tag { font-size: 12px; font-weight: 800; color: #475569; margin-bottom: 5px; }
+  .orig-en { font-weight: 600; color: #0F172A; margin-bottom: 6px; line-height: 1.9; overflow-x: auto; }
+  .orig-zh { color: #334155; font-size: 14.5px; line-height: 1.85; }
+  .svg-holder { margin-top: 8px; overflow-x: auto; }
+
+  .prob-actions { padding: 10px 15px; background: #F8FAFC; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+  .mastery-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  .m-btn { min-height: 44px; padding: 6px 12px; border-radius: 9px; border: 1.5px solid #CBD5E1; background: #FFF; font-weight: 700; font-size: 13px; cursor: pointer; }
+  .m-btn.sel-good { background: #059669; color: #FFF; border-color: #059669; }
+  .m-btn.sel-mid { background: #D97706; color: #FFF; border-color: #D97706; }
+  .m-btn.sel-bad { background: #DC2626; color: #FFF; border-color: #DC2626; }
+
+  .sol-panel { padding: 14px 15px; background: #FAFCFF; border-top: 1px solid #E2E8F0; }
+  .step-ol { margin: 6px 0 10px; padding-left: 20px; }
+  .step-ol li { margin-bottom: 10px; line-height: 1.95; }
+  .assist-wrap { border: 1.5px solid var(--bdr); background: var(--light); border-radius: 10px; padding: 10px; margin: 10px 0; overflow-x: auto; }
+  .ans-red { border: 2px solid #DC2626; background: #FEF2F2; color: #991B1B; border-radius: 10px; padding: 10px 13px; font-weight: 700; font-size: 15.2px; line-height: 1.95; margin-top: 8px; cursor: pointer; overflow-x: auto; }
+  body.mask-on .maskable { background: #1E293B !important; color: transparent !important; user-select: none; border-color: #334155 !important; }
+  body.mask-on .maskable.peeked { background: #FEF2F2 !important; color: #991B1B !important; border-color: #DC2626 !important; }
+  .err-banner { margin-top: 8px; padding: 8px 12px; background: #FFFBEB; border-left: 4px solid #D97706; color: #92400E; font-size: 13.5px; border-radius: 4px; line-height: 1.85; }
+  .pit-banner { margin-top: 8px; padding: 8px 12px; background: #FFF1F2; border-left: 4px solid #E11D48; color: #9F1239; font-size: 13.5px; border-radius: 4px; line-height: 1.85; }
+
+  .flash-wrap { max-width: 560px; margin: 0 auto; text-align: center; }
+  .flash-card { min-height: 240px; background: #FFF; border: 2.5px solid var(--pri); border-radius: 18px; padding: 24px 18px; display: flex; flex-direction: column; justify-content: center; align-items: center; cursor: pointer; box-shadow: 0 8px 24px rgba(15,23,42,0.08); margin: 12px 0; }
+  .flash-cat { background: var(--light); color: var(--dark); border: 1px solid var(--bdr); padding: 4px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 800; margin-bottom: 12px; }
+  .flash-text { font-size: 16px; font-weight: 700; line-height: 1.9; width: 100%; overflow-x: auto; }
+  .flash-hint { margin-top: 14px; font-size: 12.5px; color: var(--muted); }
+  .flash-rate { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 10px; }
+
+  .quiz-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 12px; background: #FFF; padding: 12px; border-radius: 12px; border: 1.5px solid var(--bdr); }
+  .timer-pill { font-size: 16px; font-weight: 900; color: #DC2626; background: #FEF2F2; padding: 6px 12px; border-radius: 999px; border: 1.5px solid #FCA5A5; }
+  .q-card { background: #FFF; border: 1.5px solid #CBD5E1; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+  .opt-btn { display: block; width: 100%; text-align: left; min-height: 46px; padding: 10px 14px; margin-top: 7px; border: 1.5px solid #CBD5E1; border-radius: 10px; background: #FFF; font-size: 14.5px; cursor: pointer; font-weight: 600; line-height: 1.85; }
+  .opt-btn.picked { border-color: var(--pri); background: var(--light); color: var(--dark); font-weight: 800; }
+  .opt-btn.correct { border-color: #059669; background: #ECFDF5; color: #065F46; }
+  .opt-btn.wrong { border-color: #DC2626; background: #FEF2F2; color: #991B1B; }
+
+  .tool-panel { background: #FFF; border: 1.5px solid var(--bdr); border-radius: 14px; padding: 16px; margin-bottom: 16px; }
+  .panel-h3 { margin: 0 0 12px; color: var(--dark); font-size: 16px; }
+  .inline-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  .coord-info { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .coord-row { background: #F8FAFC; padding: 8px 10px; border-radius: 8px; border-left: 4px solid var(--pri); font-size: 14.2px; line-height: 1.88; overflow-x: auto; }
+  .sym-card { background: #F8FAFC; border: 1px solid #CBD5E1; border-left: 4px solid var(--pri); border-radius: 9px; padding: 9px 12px; margin-bottom: 8px; }
+  .sym-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; margin-bottom: 4px; }
+  .sym-unit { background: var(--light); color: var(--dark); border: 1px solid var(--bdr); padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+  .drill-q { font-weight: 700; font-size: 15.5px; margin-bottom: 8px; line-height: 1.9; }
+  .drill-hint { background: #FFFBEB; padding: 8px 10px; border-radius: 8px; margin-top: 6px; color: #92400E; font-weight: 700; line-height: 1.85; }
+  .drill-ans { background: #ECFDF5; padding: 8px 10px; border-radius: 8px; margin-top: 6px; color: #065F46; font-weight: 800; line-height: 1.9; }
+
+  .note-fab { position: fixed; right: 16px; bottom: 78px; z-index: 50; min-height: 48px; padding: 10px 16px; border-radius: 999px; border: none; background: var(--dark); color: #FFF; font-weight: 800; font-size: 14px; cursor: pointer; box-shadow: 0 6px 18px rgba(15,23,42,0.28); }
+  .note-drawer { position: fixed; right: 16px; bottom: 132px; width: 340px; max-width: calc(100vw - 24px); background: #FFF; border: 2px solid var(--pri); border-radius: 16px; z-index: 60; box-shadow: 0 12px 32px rgba(15,23,42,0.24); display: none; flex-direction: column; overflow: hidden; }
+  .note-drawer.open { display: flex; }
+  .note-head { background: var(--pri); color: #FFF; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; font-weight: 800; }
+  .note-body { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .note-body textarea { width: 100%; min-height: 110px; border: 1.5px solid #CBD5E1; border-radius: 10px; padding: 8px; font-size: 14px; font-family: inherit; }
+  .note-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 80; display: none; align-items: center; justify-content: center; padding: 16px; }
+  .modal-bg.open { display: flex; }
+  .modal-box { background: #FFF; border-radius: 16px; max-width: 480px; width: 100%; padding: 18px; border: 2px solid var(--pri); }
+  .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 86px; z-index: 90; background: #0F172A; color: #FFF; padding: 10px 18px; border-radius: 999px; font-weight: 700; font-size: 13.5px; display: none; box-shadow: 0 6px 18px rgba(0,0,0,0.25); }
+  .toast.show { display: block; }
+  footer { max-width: 1020px; margin: 24px auto 12px; padding: 12px 16px; text-align: center; font-size: 12.5px; color: #64748B; border-top: 1px solid #CBD5E1; }
+
+  @media (max-width: 768px) {
+    .nav-tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; margin: 0; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); background: #FFFFFF; border-top: 2px solid var(--bdr); box-shadow: 0 -4px 12px rgba(15,23,42,0.08); }
+    .tab-btn { min-width: 0; font-size: 12.5px; padding: 6px 4px; border-radius: 10px; }
+    .note-drawer { left: 8px; right: 8px; bottom: 72px; width: auto; max-width: none; }
+  }
+
+  .kw-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; background: var(--light); border: 1px solid var(--bdr); border-radius: 10px; padding: 7px 10px; margin-bottom: 8px; }
+  .kw-lbl { font-size: 12px; font-weight: 900; color: var(--dark); }
+  .kw-chip { display: inline-block; background: #fff; border: 1px solid var(--pri); color: var(--dark); border-radius: 999px; padding: 2px 9px; font-size: 12px; font-weight: 700; }
+  .hint-scaf { background: #FFFBEB; border: 1.5px dashed #F59E0B; border-radius: 10px; padding: 8px 11px; margin-bottom: 10px; font-size: 13px; color: #78350F; }
+  .hint-scaf summary { cursor: pointer; font-weight: 900; color: #92400E; font-size: 12.8px; }
+  .hint-scaf-row { margin-top: 4px; line-height: 1.55; }
+  .code-chip { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.9em; background: #F1F5F9; color: #0F172A; border: 1px solid #CBD5E1; border-radius: 5px; padding: 0 4px; }
+
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-row">
+        <a class="home-btn" href="index.html">← 全科首頁</a>
+        <h1 class="site-title">微算機概論（12 題實戰＋速查）</h1>
+        <span class="calc-badge">💻 STM32 五大單元實戰</span>
+      </div>
+      <div id="progSummary" style="font-size:13px;font-weight:700;"></div>
+    </div>
+  </header>
+
+  <div class="controls-bar">
+    <div class="controls-inner">
+      <div class="toggle-group">
+        <button id="btnFull" class="btn-toggle active" type="button">📘 白紙保母超詳算</button>
+        <button id="btnCompact" class="btn-toggle" type="button">⚡ 考場精簡骨架</button>
+        <button id="btnMask" class="btn-toggle btn-mask" type="button">🙈 考前遮蔽：關</button>
+      </div>
+      <button id="btnSyncOpen" class="btn-sm" type="button">🔄 跨裝置同步 / 匯出入</button>
+    </div>
+  </div>
+
+  <nav class="nav-tabs" aria-label="功能切換">
+    <button class="tab-btn active" data-tab="bank" type="button">📚 12題實戰庫</button>
+    <button class="tab-btn" data-tab="symbols" type="button">🔤 符號字典</button>
+    <button class="tab-btn" data-tab="flash" type="button">⚡ 5分快刷</button>
+    <button class="tab-btn" data-tab="quiz" type="button">⏱️ 仿真模考</button>
+    <button class="tab-btn" data-tab="tools" type="button">🛠️ 互動工具</button>
+  </nav>
+
+  <main>
+    <section id="tab-bank" class="panel active"></section>
+    <section id="tab-symbols" class="panel"></section>
+    <section id="tab-flash" class="panel"></section>
+    <section id="tab-quiz" class="panel"></section>
+    <section id="tab-tools" class="panel"></section>
+  </main>
+
+  <button id="noteFab" class="note-fab" type="button">📝 筆記</button>
+  <aside id="noteDrawer" class="note-drawer" aria-label="浮動筆記">
+    <div class="note-head">
+      <span id="noteSlotTitle">本頁筆記</span>
+      <button id="noteClose" class="btn-sm" style="min-height:32px;padding:2px 10px;" type="button">✕</button>
+    </div>
+    <div class="note-body">
+      <textarea id="noteInput" placeholder="在這裡記下易錯點、符號提醒或推導筆記..."></textarea>
+      <div class="note-btns">
+        <button id="btnCopyNote" class="btn-sm" type="button">複製本則</button>
+        <button id="btnExportJson" class="btn-sm" type="button">匯出 JSON</button>
+        <button id="btnExportMd" class="btn-sm" type="button">匯出 MD</button>
+      </div>
+    </div>
+  </aside>
+
+  <div id="syncModal" class="modal-bg" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <h3 style="margin-top:0;color:var(--dark);">🔄 iPad ↔ iPhone 學習進度與筆記同步</h3>
+      <p style="font-size:13.5px;color:#475569;margin-top:0;">把下方同步碼複製貼到另一台裝置即可合併保留所有筆記、熟練度與錯題本！</p>
+      <textarea id="syncText" style="width:100%;height:110px;border:1.5px solid #CBD5E1;border-radius:10px;padding:8px;font-family:monospace;font-size:12px;"></textarea>
+      <div class="inline-actions">
+        <button id="btnCopySync" class="btn-sm active" type="button">複製目前同步碼</button>
+        <button id="btnApplySync" class="btn-sm" type="button">合併匯入貼上內容</button>
+        <button id="btnCloseSync" class="btn-sm" type="button">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <footer>僅供電機工程學習、公式驗證與考前複習參考；全數 12 題皆經獨立程式數值與符號交叉驗算。</footer>
+
+<script>
+'use strict';
+const DATA = {"id":"mcu","slug":"microcomputer","name":"微算機概論","enName":"Microcomputers (STM32 / Cortex-M)","scopeLabel":"42 張課程照片五大單元（RCC・Timer/PWM・I²C・DAC/ADC 黑板題・USART/RS-232）＝ 速查總表 ＋ 12 道必考實戰題","calcMode":"standard","calcShort":"💻 STM32 五大單元實戰","priorityGuide":[{"tier":"🔥 S 級（老師紅／綠筆畫記＋黑板計算 9 題）","desc":"RCC 時脈樹/APB2、SysTick 1ms、PWM 週期公式、I²C 波形、ADC 取樣定理與兩大黑板計算題（2.0V→0x8E3、300V 分壓→56.18V）、RS-232 負邏輯與 DB9。"},{"tier":"⭐ A 級（延伸比較與協定 3 題）","desc":"三類 Timer 比較與 RCR、I²C 10-bit (11110) 與 Clock Stretching、8-bit 加權型 DAC。"}],"cheatSheet90s":[{"title":"單元一 RCC 時脈","formula":"HSI 16MHz RC、HSE 4~26MHz (bypass HI-Z)、PLL 啟用不可改、LSI 32k→IWDG、LSE 32.768k→RTC；AHB 無 32；APB2 高速＝UART1/SPI1/TIM1/ADC1,2/GPIO；Timer 倍頻 presc!=1 ×2"},{"title":"單元二 Timer & PWM","formula":"SysTick 24-bit `1→0` 觸發（72MHz 1ms=72000）；`TIM2,5` 32-bit；`TIM1,8` Break+Deadtime+RCR；$T_{\\text{PWM}}=\\frac{(\\text{ARR}+1)(\\text{PSC}+1)}{\\text{TIMxCLK}}$；PWM 1 上數 `CNT<CCR` 出 1"},{"title":"單元三 I²C","formula":"Open-Drain + 上拉電阻成 Wired-AND；START=`SCL=H, SDA 1→0`；STOP=`SCL=H, SDA 0→1`；`SCL=L` 改、`SCL=H` 採；`ACK=0`；10-bit 前綴 `11110`；Clock Stretching＝Slave 拉低 SCL"},{"title":"單元四＆五 ADC / RS-232","formula":"$\\Delta V=V_{\\text{ref}}/2^N$；$f_s\\ge 2f_{\\max}$；$2.0/3.6\\times 4095=2275=\\text{0x8E3}$；300V→3V $R_1:R_2=1:99$、`0x2FFH` $=767\\to 56.18\\text{V}$；RS-232 負邏輯 ($-3\\sim-25\\text{V}=1$)、DB9 Pin 2 RXD / 3 TXD / 5 GND"}],"calcTips":["記死 3 大計算公式：SysTick `72MHz/1000=72000`、PWM `(ARR+1)(PSC+1)/TIMxCLK`、300V 分壓 `1:99` 與 `0x2FF=767→56.18V`！","注意原投影片 3 處誤植：IMG_4087 APB2、IMG_4088 LSI、IMG_4223 ADC。"],"errataSummary":[{"id":"IMG_4087 投影片誤植","wrong":"第 2 點印成「APB1 高速外設」","right":"正確應為 **APB2**（UART1, SPI1, Timer1, ADC1/2, GPIO）"},{"id":"IMG_4088 投影片誤植","wrong":"標題印成「LSE & LSE 32KHz」","right":"第一個內部 32 kHz RC 振盪器應為 **LSI**"},{"id":"IMG_4223 / 4226 誤植","wrong":"4223 中文標題寫數位類比；4226 $R_f=R$ 寫分母 $2^8$","right":"4223 實為 **ADC**；4226 嚴格分母須 $R_f=R/2$ 才得 $2^8$"}],"symbolDict":[{"cat":"⏱️ 單元一＆二：RCC / Timer 暫存器速查","rows":[{"sym":"`HSI / HSE / LSI / LSE`","name":"四大振盪器","unit":"Hz","meaning":"HSI 16MHz 內部 RC、HSE 4~26MHz 外部晶振、LSI 32kHz→IWDG、LSE 32.768kHz→RTC。"},{"sym":"`0xE000E010` (`STK_CTRL`)","name":"SysTick 控制暫存器","unit":"32-bit","meaning":"B16 `COUNTFLAG`、B2 `CLKSOURCE`、B1 `TICKINT`、B0 `ENABLE`；`1→0` 觸發。"},{"sym":"`ARR / PSC / CCR / RCR`","name":"Timer 四核心暫存器","unit":"16/32-bit","meaning":"ARR 決定週期、PSC 分頻、CCR 決定 Duty Cycle、RCR 決定每 `RCR+1` 次才生 UEV。"}]},{"cat":"🔌 單元三＆五：I²C / USART / RS-232 速查","rows":[{"sym":"`SDA / SCL`","name":"I²C 雙線","unit":"Open-Drain","meaning":"需外接上拉電阻成 Wired-AND；SCL 永遠由 Master 產生；`ACK=0`(LOW)。"},{"sym":"`Clock Skew` / `Fan-out`","name":"時鐘偏移 / 扇出","unit":"上限 20","meaning":"路徑長差或單級扇出 $>20$ 導致偏移，用多層邏輯閘改善。"},{"sym":"`Pin 2 / 3 / 5`","name":"DB9 核心三腳","unit":"DTE 公頭","meaning":"Pin 2 `RXD`、Pin 3 `TXD`、Pin 5 `GND`；RS-232 負邏輯負壓=1、正壓=0！"}]},{"cat":"📈 單元四：DAC / ADC 核心參數","rows":[{"sym":"$\\Delta V = V_{\\text{ref}}/2^N$","name":"解析度 (1 LSB)","unit":"V / mV","meaning":"5V 12-bit = `1.22 mV`；3.6V 12-bit 2.0V = `2275 = 0x8E3`。"},{"sym":"`Injected` vs. `Regular`","name":"STM32 ADC 群組","unit":"Channel","meaning":"`Regular` 依序掃描；`Injected` 外部觸發「插隊優先處理」！"}]}],"toolbox":[{"title":"五大單元 90 秒考前核心總圖（Clock Tree）","analogy":"記住時脈從左（HSI/HSE/PLL）→ SW → AHB → APB1(低)/APB2(高) 與 Timer 倍頻規則！","formula":"If (APB presc == 1) Timer ×1 else Timer ×2；APB2 = UART1, SPI1, TIM1, ADC1/2, GPIO","steps":"✅ 搭配互動工具 0（ADC/分壓計算器）與工具 1（PWM/SysTick 計算器）考前刷 3 遍！","svg":"<svg viewBox=\"0 0 560 144\" width=\"100%\" style=\"max-width:540px;display:block;margin:4px auto;background:#fff;border:1px solid #99f6e4;border-radius:7px\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"a1\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"5\" markerHeight=\"5\" orient=\"auto-start-reverse\"><path d=\"M0 1 L10 5 L0 9 z\" fill=\"#0f766e\"/></marker></defs><rect x=\"8\" y=\"8\" width=\"92\" height=\"24\" rx=\"5\" fill=\"#ecfeff\" stroke=\"#0891b2\"/><text x=\"54\" y=\"23\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#155e75\">HSI 16MHz</text><rect x=\"8\" y=\"40\" width=\"92\" height=\"24\" rx=\"5\" fill=\"#ecfeff\" stroke=\"#0891b2\"/><text x=\"54\" y=\"55\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#155e75\">HSE 4~26MHz</text><rect x=\"8\" y=\"74\" width=\"92\" height=\"24\" rx=\"5\" fill=\"#f0fdfa\" stroke=\"#0f766e\"/><text x=\"54\" y=\"89\" font-size=\"8.8\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#115e59\">LSI 32k → IWDG</text><rect x=\"8\" y=\"106\" width=\"92\" height=\"24\" rx=\"5\" fill=\"#f0fdfa\" stroke=\"#0f766e\"/><text x=\"54\" y=\"121\" font-size=\"8.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#115e59\">LSE 32.768k → RTC</text><rect x=\"122\" y=\"22\" width=\"72\" height=\"32\" rx=\"5\" fill=\"#fef3c7\" stroke=\"#d97706\"/><text x=\"158\" y=\"36\" font-size=\"9\" font-weight=\"800\" text-anchor=\"middle\" fill=\"#92400e\">PLL</text><text x=\"158\" y=\"48\" font-size=\"7.5\" text-anchor=\"middle\" fill=\"#78350f\">/M ×N /P,/Q</text><polygon points=\"214,14 250,22 250,56 214,64\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-width=\"1.3\"/><text x=\"232\" y=\"42\" font-size=\"9\" font-weight=\"800\" text-anchor=\"middle\" fill=\"#991b1b\">SW</text><rect x=\"278\" y=\"24\" width=\"74\" height=\"30\" rx=\"5\" fill=\"#e0f2fe\" stroke=\"#0284c7\"/><text x=\"315\" y=\"37\" font-size=\"8.8\" font-weight=\"800\" text-anchor=\"middle\" fill=\"#075985\">AHB PRESC</text><text x=\"315\" y=\"48\" font-size=\"7.2\" text-anchor=\"middle\" fill=\"#0369a1\">/1..16,64..512</text><rect x=\"382\" y=\"6\" width=\"168\" height=\"22\" rx=\"4\" fill=\"#f8fafc\" stroke=\"#64748b\"/><text x=\"466\" y=\"20\" font-size=\"8.3\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#0f172a\">HCLK (CPU/Mem/DMA) &amp; FCLK</text><rect x=\"382\" y=\"34\" width=\"168\" height=\"22\" rx=\"4\" fill=\"#ecfdf5\" stroke=\"#059669\"/><text x=\"466\" y=\"48\" font-size=\"8.3\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#065f46\">/8 → SysTick</text><rect x=\"382\" y=\"64\" width=\"168\" height=\"30\" rx=\"4\" fill=\"#fffbeb\" stroke=\"#d97706\"/><text x=\"466\" y=\"77\" font-size=\"8.3\" font-weight=\"800\" text-anchor=\"middle\" fill=\"#92400e\">APB1 (低速 ≤36MHz)</text><text x=\"466\" y=\"89\" font-size=\"7.3\" text-anchor=\"middle\" fill=\"#78350f\">TIM2~4, I2C, UART2/3, SPI2, CAN, USB</text><rect x=\"382\" y=\"100\" width=\"168\" height=\"34\" rx=\"4\" fill=\"#fef2f2\" stroke=\"#dc2626\"/><text x=\"466\" y=\"113\" font-size=\"8.3\" font-weight=\"800\" text-anchor=\"middle\" fill=\"#991b1b\">APB2 (高速 ≤80MHz) 🔥</text><text x=\"466\" y=\"126\" font-size=\"7.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#7f1d1d\">UART1, SPI1, TIM1, ADC1/2, GPIO</text><line x1=\"100\" y1=\"20\" x2=\"212\" y2=\"24\" stroke=\"#0f766e\" stroke-width=\"1.2\" marker-end=\"url(#a1)\"/><line x1=\"100\" y1=\"52\" x2=\"120\" y2=\"42\" stroke=\"#0f766e\" stroke-width=\"1.2\" marker-end=\"url(#a1)\"/><line x1=\"194\" y1=\"38\" x2=\"212\" y2=\"38\" stroke=\"#0f766e\" stroke-width=\"1.2\" marker-end=\"url(#a1)\"/><line x1=\"250\" y1=\"39\" x2=\"276\" y2=\"39\" stroke=\"#dc2626\" stroke-width=\"1.5\" marker-end=\"url(#a1)\"/><line x1=\"352\" y1=\"39\" x2=\"366\" y2=\"39\" stroke=\"#0f766e\" stroke-width=\"1.4\"/><line x1=\"366\" y1=\"17\" x2=\"366\" y2=\"117\" stroke=\"#0f766e\" stroke-width=\"1.4\"/><line x1=\"366\" y1=\"17\" x2=\"380\" y2=\"17\" stroke=\"#0f766e\" stroke-width=\"1.3\" marker-end=\"url(#a1)\"/><line x1=\"366\" y1=\"45\" x2=\"380\" y2=\"45\" stroke=\"#0f766e\" stroke-width=\"1.3\" marker-end=\"url(#a1)\"/><line x1=\"366\" y1=\"79\" x2=\"380\" y2=\"79\" stroke=\"#0f766e\" stroke-width=\"1.3\" marker-end=\"url(#a1)\"/><line x1=\"366\" y1=\"117\" x2=\"380\" y2=\"117\" stroke=\"#0f766e\" stroke-width=\"1.3\" marker-end=\"url(#a1)\"/><rect x=\"115\" y=\"82\" width=\"234\" height=\"44\" rx=\"5\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-dasharray=\"3,2\"/><text x=\"232\" y=\"99\" font-size=\"8.2\" font-weight=\"800\" text-anchor=\"middle\" fill=\"#0f766e\">🔥 Timer 倍頻：If (APB presc==1) ×1 else ×2</text><text x=\"232\" y=\"116\" font-size=\"7.8\" text-anchor=\"middle\" fill=\"#475569\">AHB 分頻共 9 種（無 32！）</text></svg>"}],"flashcards":[{"cat":"RCC 必考","front":"LSI (32 kHz) 與 LSE (32.768 kHz) 各驅動什麼？","back":"**LSI** 驅動獨立看門狗 (**IWDG**) 與自動喚醒 (AWU)；**LSE** 驅動即時時鐘 (**RTC**)！"},{"cat":"RCC 紅框","front":"APB2（高速外設）掛載哪 6 個必背週邊？","back":"**`UART1、SPI1、Timer1、ADC1、ADC2、GPIO`**（原投影片 IMG_4087 誤植成 APB1！）。"},{"cat":"Timer 必考","front":"STM32F103 @ 72 MHz，SysTick 1 ms 初始值與觸發瞬間為何？","back":"初始值 $= 72{,}000{,}000 / 1000 = \\mathbf{72{,}000}$；在計數器從 **`1 → 0`** 瞬間設 `COUNTFLAG` 並觸發中斷！"},{"cat":"PWM 紅線","front":"STM32 PWM 輸出脈波週期公式與 PWM 1 Mode 上數規則？","back":"$T = \\frac{(\\text{TIM\\_Period}+1)(\\text{TIM\\_Prescaler}+1)}{\\text{TIMxCLK}}$；PWM 1 上數 `CNT < CCRx` 輸出 **`1`**（PWM 2 反相）。"},{"cat":"I²C 波形","front":"I²C 的 START、STOP 與資料取樣時機為何？","back":"START：`SCL=H, SDA 1→0`；STOP：`SCL=H, SDA 0→1`；**`SCL=L` 改資料、`SCL=H` 穩定取樣**！"},{"cat":"I²C 10-bit","front":"I²C 10-bit 定址第 1 Byte 的固定前 5 位元與 ACK 電位為何？","back":"前 5 位固定 **`11110`**；**`ACK = 0`**（Slave 拉低 SDA）！"},{"cat":"🔥 黑板題 1","front":"STM32G474 12-bit ADC (0~3.6V)，2.0V 轉成十進位與十六進位碼？","back":"$\\frac{2.0}{3.6}\\times 4095 = \\mathbf{2275 = \\text{0x8E3}}$！"},{"cat":"🔥 黑板題 2","front":"300V PFC 母線壓到 3V 的分壓比 $R_1:R_2$ 與 `0x2FFH` 對應電壓？","back":"$R_1:R_2 = \\mathbf{1:99}$（$10\\text{k}:990\\text{k}$）；`0x2FFH` $= 767 \\implies \\frac{767}{4096}\\times 300 = \\mathbf{56.18\\text{ V}}$！"},{"cat":"RS-232","front":"RS-232 邏輯 1/0 的電位範圍與 DB9 核心三腳為何？","back":"負邏輯：**$-3\\sim -25\\text{V}=1$** (marking)、**$+3\\sim +25\\text{V}=0$** (spacing)；DB9：**Pin 2 RXD、Pin 3 TXD、Pin 5 GND**！"}],"quiz":[{"id":"ucq1","level":"🔥 S級・RCC","q":"STM32 中驅動獨立看門狗 (IWDG) 與即時時鐘 (RTC) 的時脈分別為何？","opts":["HSI / HSE","LSI (32kHz) / LSE (32.768kHz)","LSE / LSI","PLL / PLLI2S"],"ans":1,"exp":"LSI (32kHz 內部 RC) 驅動 IWDG；LSE (32.768kHz 外部晶振) 驅動 RTC！"},{"id":"ucq2","level":"🔥 S級・SysTick","q":"SysTick 24-bit 遞減計數器在何時設定 `COUNTFLAG` 並觸發中斷？","opts":["從 `1 → 0` 遞減瞬間","從 `0 → RELOAD` 瞬間","計數到一半時","啟用 `ENABLE` 瞬間"],"ans":0,"exp":"老師紅框重點：`Triggers when counter decrement from 1 to 0`！"},{"id":"ucq3","level":"🔥 S級・PWM","q":"若 `TIMxCLK = 72 MHz, PSC = 71, ARR = 999`，則 PWM 輸出頻率為何？","opts":["72 kHz","10 kHz","1 kHz","720 Hz"],"ans":2,"exp":"$T = (999+1)(71+1)/(72\\times 10^6) = 1\\text{ ms} \\implies f = 1\\text{ kHz}$！"},{"id":"ucq4","level":"🔥 S級・I²C","q":"關於 I²C 通訊協定的敘述，下列何者正確？","opts":["SCL=High 時允許 SDA 變換資料","ACK 成功時 SDA 為 High (1)","10-bit 模式第 1 Byte 前 5 位固定為 `10101`","START 為 `SCL=High` 且 `SDA` 由高拉低（負緣 `1→0`）"],"ans":3,"exp":"START=`SCL=H, SDA 1→0`；`SCL=L` 才改資料、`ACK=0`、10-bit 前綴 `11110`！"},{"id":"ucq5","level":"🔥 S級・黑板題 1","q":"12-bit ADC（0～3.6 V）輸入 2.0 V 時，對應的十六進位讀值為何？","opts":["`0x7FF`","`0x8E3` (2275)","`0x2FF` (767)","`0xF00`"],"ans":1,"exp":"$(2.0/3.6)\\times 4095 = 2275 = 8\\times 256 + 14\\times 16 + 3 = \\text{0x8E3}$！"},{"id":"ucq6","level":"🔥 S級・黑板題 2","q":"用 0~3V 12-bit ADC 量測 300V PFC 母線，分壓電阻比 $R_1:R_2$ 與讀值 `0x2FFH` 對應電壓各為何？","opts":["`1:99` 且 `56.18 V`","`1:100` 且 `56.18 V`","`1:99` 且 `150 V`","`1:100` 且 `76.7 V`"],"ans":0,"exp":"$R_1/(R_1+R_2)=1/100 \\implies R_1:R_2=1:99$；`0x2FFH`=767 $\\implies 767/4096\\times 300=56.18\\text{ V}$！"},{"id":"ucq7","level":"🔥 S級・ADC","q":"STM32 ADC 中哪個群組等待外部觸發並「插隊優先處理」？","opts":["Regular group","Analog MUX","Injected group","Schmitt trigger"],"ans":2,"exp":"Regular 依序掃描，**Injected** 外部觸發後插隊優先處理！"},{"id":"ucq8","level":"🔥 S級・RS-232","q":"RS-232 的邏輯「1」電壓範圍與 DB9 老師綠筆強調的核心三支腳位分別為何？","opts":["$+3\\sim +25\\text{V}$；Pin 1, 2, 3","$+3\\sim +25\\text{V}$；Pin 2, 3, 5","$-3\\sim -25\\text{V}$；Pin 1, 4, 5","$-3\\sim -25\\text{V}$；Pin 2 (RXD), Pin 3 (TXD), Pin 5 (GND)"],"ans":3,"exp":"RS-232 為負邏輯（$-3\\sim -25\\text{V}=1$），DB9 核心三腳為 Pin 2 RXD、Pin 3 TXD、Pin 5 GND！"}],"chapters":[{"id":"u1","badge":"單元一 RCC (2題)","title":"單元一：STM32 時脈系統 RCC（HSI/HSE/PLL/LSI/LSE/Clock Tree）","problems":[{"id":"mcu-01","num":1,"priority":"🔥 S 級・觀念必考","code":"Ch.RCC #1","title":"STM32 五大時脈來源特性、HSE Bypass 與 PLL 配置鐵則","practiceTitle":"STM32 五大時脈來源特性、HSE Bypass 與 PLL 配置鐵則","tags":["🔥 S 級","Ch.RCC"],"en":"Compare STM32 clock sources (HSI/HSE/PLL/LSI/LSE), HSE bypass vs. crystal, and PLL rules.","zh":"比較 HSI/HSE/PLL/LSI/LSE 頻率與用途，說明 HSE bypass vs. crystal 差異與 PLL 啟用／自動禁用規則。","origSvg":"","assistSvg":"","keywords":["HSI 16MHz / LSI 32kHz / LSE 32.768kHz","HSE bypass → OSC_OUT HI-Z","PLL 啟用後不可改參數"],"hintBox":{"formulas":"`RCC_CR` (HSI/HSE)、`RCC_PLLCFGR` (M,N,P,Q)、`RCC_CSR` (LSI)、`RCC_BDCR` (LSE)","constants":"就緒旗標：`HSIRDY / HSERDY / LSIRDY / LSERDY`","reminder":"LSI→IWDG、LSE→RTC；進 Stop/Standby 或 HSE 故障時 PLL 硬體自動關閉！"},"babySteps":["HSI 16MHz 內部 RC（啟動快，25°C 1% 校準）；HSE 4~26MHz 外部晶振（bypass 時 `OSC_OUT` 為 HI-Z）；PLL 產生 SYSCLK 與 USB 48MHz，PLLI2S 供 I²S；LSI 32kHz→IWDG；LSE 32.768kHz→RTC。","PLL 啟用後不可改參數；進入 Stop/Standby 或 HSE 故障時硬體自動禁用兩個 PLL。"],"compactSteps":["HSI 16M / HSE 4~26M (bypass HI-Z) / LSI 32k→IWDG / LSE 32.768k→RTC；PLL 啟用鎖定、Stop/Standby/HSE 故障自動關。"],"finalAnswer":"HSI=16MHz RC、HSE bypass `OSC_OUT`=HI-Z、LSI=32kHz→IWDG、LSE=32.768kHz→RTC；PLL 啟用不可改且 Stop/Standby/HSE 故障自動關閉。","erratum":"⚠️ 原投影片 IMG_4088 標題誤植「LSE & LSE」，第一個應為 LSI！","pitfalls":["⚠️ 穩定旗標未置 1 前不釋放時脈！"]},{"id":"mcu-02","num":2,"priority":"🔥 S 級・紅框必考","code":"Ch.RCC #2","title":"Clock Tree 匯流排分配、APB2 高速外設與 Timer 倍頻規則","practiceTitle":"Clock Tree 匯流排分配、APB2 高速外設與 Timer 倍頻規則","tags":["🔥 S 級","Ch.RCC"],"en":"State SYSCLK sources, AHB prescalers, APB2 peripherals, and compute PCLK1 & APB1 timer clock for HCLK=72MHz, APB1/2.","zh":"寫出 SYSCLK 三來源、AHB 分頻因子、APB2 高速外設清單，並計算 HCLK=72MHz、APB1 分頻=2 時之 PCLK1 與 APB1 Timer 時脈。","origSvg":"","assistSvg":"<svg viewBox=\"0 0 560 144\" width=\"100%\" style=\"max-width:540px;display:block;margin:4px auto;background:#fff;border:1px solid #99f6e4;border-radius:7px\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"a1\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"5\" markerHeight=\"5\" orient=\"auto-start-reverse\"><path d=\"M0 1 L10 5 L0 9 z\" fill=\"#0f766e\"/></marker></defs><rect x=\"8\" y=\"8\" width=\"92\" height=\"24\" rx=\"5\" fill=\"#ecfeff\" stroke=\"#0891b2\"/><text x=\"54\" y=\"23\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#155e75\">HSI 16MHz</text><rect x=\"8\" y=\"40\" width=\"92\" height=\"24\" rx=\"5\" fill=\"#ecfeff\" stroke=\"#0891b2\"/><text x=\"54\" y=\"55\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#155e75\">HSE 4~26MHz</text><rect x=\"8\" y=\"74\" width=\"92\" height=\"24\" rx=\"5\" fill=\"#f0fdfa\" stroke=\"#0f766e\"/><text x=\"54\" y=\"89\" font-size=\"8.8\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#115e59\">LSI 32k → IWDG</text><rect x=\"8\" y=\"106\" width=\"92\" height=\"24\" rx=\"5\" fill=\"#f0fdfa\" stroke=\"#0f766e\"/><text x=\"54\" y=\"121\" font-size=\"8.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#115e59\">LSE 32.768k → RTC</text><rect x=\"122\" y=\"22\" width=\"72\" height=\"32\" rx=\"5\" fill=\"#fef3c7\" stroke=\"#d97706\"/><text x=\"158\" y=\"36\" font-size=\"9\" font-weight=\"800\" text-anchor=\"middle\" fill=\"#92400e\">PLL</text><text x=\"158\" y=\"48\" font-size=\"7.5\" text-anchor=\"middle\" fill=\"#78350f\">/M ×N /P,/Q</text><polygon points=\"214,14 250,22 250,56 214,64\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-width=\"1.3\"/><text x=\"232\" y=\"42\" font-size=\"9\" font-weight=\"800\" text-anchor=\"middle\" fill=\"#991b1b\">SW</text><rect x=\"278\" y=\"24\" width=\"74\" height=\"30\" rx=\"5\" fill=\"#e0f2fe\" stroke=\"#0284c7\"/><text x=\"315\" y=\"37\" font-size=\"8.8\" font-weight=\"800\" text-anchor=\"middle\" fill=\"#075985\">AHB PRESC</text><text x=\"315\" y=\"48\" font-size=\"7.2\" text-anchor=\"middle\" fill=\"#0369a1\">/1..16,64..512</text><rect x=\"382\" y=\"6\" width=\"168\" height=\"22\" rx=\"4\" fill=\"#f8fafc\" stroke=\"#64748b\"/><text x=\"466\" y=\"20\" font-size=\"8.3\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#0f172a\">HCLK (CPU/Mem/DMA) &amp; FCLK</text><rect x=\"382\" y=\"34\" width=\"168\" height=\"22\" rx=\"4\" fill=\"#ecfdf5\" stroke=\"#059669\"/><text x=\"466\" y=\"48\" font-size=\"8.3\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#065f46\">/8 → SysTick</text><rect x=\"382\" y=\"64\" width=\"168\" height=\"30\" rx=\"4\" fill=\"#fffbeb\" stroke=\"#d97706\"/><text x=\"466\" y=\"77\" font-size=\"8.3\" font-weight=\"800\" text-anchor=\"middle\" fill=\"#92400e\">APB1 (低速 ≤36MHz)</text><text x=\"466\" y=\"89\" font-size=\"7.3\" text-anchor=\"middle\" fill=\"#78350f\">TIM2~4, I2C, UART2/3, SPI2, CAN, USB</text><rect x=\"382\" y=\"100\" width=\"168\" height=\"34\" rx=\"4\" fill=\"#fef2f2\" stroke=\"#dc2626\"/><text x=\"466\" y=\"113\" font-size=\"8.3\" font-weight=\"800\" text-anchor=\"middle\" fill=\"#991b1b\">APB2 (高速 ≤80MHz) 🔥</text><text x=\"466\" y=\"126\" font-size=\"7.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#7f1d1d\">UART1, SPI1, TIM1, ADC1/2, GPIO</text><line x1=\"100\" y1=\"20\" x2=\"212\" y2=\"24\" stroke=\"#0f766e\" stroke-width=\"1.2\" marker-end=\"url(#a1)\"/><line x1=\"100\" y1=\"52\" x2=\"120\" y2=\"42\" stroke=\"#0f766e\" stroke-width=\"1.2\" marker-end=\"url(#a1)\"/><line x1=\"194\" y1=\"38\" x2=\"212\" y2=\"38\" stroke=\"#0f766e\" stroke-width=\"1.2\" marker-end=\"url(#a1)\"/><line x1=\"250\" y1=\"39\" x2=\"276\" y2=\"39\" stroke=\"#dc2626\" stroke-width=\"1.5\" marker-end=\"url(#a1)\"/><line x1=\"352\" y1=\"39\" x2=\"366\" y2=\"39\" stroke=\"#0f766e\" stroke-width=\"1.4\"/><line x1=\"366\" y1=\"17\" x2=\"366\" y2=\"117\" stroke=\"#0f766e\" stroke-width=\"1.4\"/><line x1=\"366\" y1=\"17\" x2=\"380\" y2=\"17\" stroke=\"#0f766e\" stroke-width=\"1.3\" marker-end=\"url(#a1)\"/><line x1=\"366\" y1=\"45\" x2=\"380\" y2=\"45\" stroke=\"#0f766e\" stroke-width=\"1.3\" marker-end=\"url(#a1)\"/><line x1=\"366\" y1=\"79\" x2=\"380\" y2=\"79\" stroke=\"#0f766e\" stroke-width=\"1.3\" marker-end=\"url(#a1)\"/><line x1=\"366\" y1=\"117\" x2=\"380\" y2=\"117\" stroke=\"#0f766e\" stroke-width=\"1.3\" marker-end=\"url(#a1)\"/><rect x=\"115\" y=\"82\" width=\"234\" height=\"44\" rx=\"5\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-dasharray=\"3,2\"/><text x=\"232\" y=\"99\" font-size=\"8.2\" font-weight=\"800\" text-anchor=\"middle\" fill=\"#0f766e\">🔥 Timer 倍頻：If (APB presc==1) ×1 else ×2</text><text x=\"232\" y=\"116\" font-size=\"7.8\" text-anchor=\"middle\" fill=\"#475569\">AHB 分頻共 9 種（無 32！）</text></svg>","keywords":["SW 三選一","AHB 分頻跳過 32！","APB2 紅框 6 外設","Timer 倍頻 presc!=1 ×2"],"hintBox":{"formulas":"Timer 倍頻：`If (APB presc == 1) ×1 else ×2`","constants":"AHB：`1, 2, 4, 8, 16, 64, 128, 256, 512`（無 32！）","reminder":"背熟 APB2 高速 6 大外設：`UART1, SPI1, TIM1, ADC1, ADC2, GPIO`！"},"babySteps":["SYSCLK 選 HSI/HSE/PLLCLK；APB2 高速掛載 `UART1, SPI1, TIM1, ADC1, ADC2, GPIO`；APB1 低速掛載 TIM2~4, I2C, UART2/3, SPI2, CAN, USB, WWDG。","PCLK1 = 72/2 = 36 MHz；因分頻 2≠1 故 Timer 再乘 2 得 72 MHz！"],"compactSteps":["APB2: UART1/SPI1/TIM1/ADC1,2/GPIO；PCLK1=36MHz、APB1 Timer=72MHz。"],"finalAnswer":"APB2：UART1, SPI1, TIM1, ADC1/2, GPIO；PCLK1 = 36 MHz，APB1 Timer = 72 MHz","erratum":"⚠️ 原投影片 IMG_4087 第 2 點誤植 APB1，應為 APB2！","pitfalls":[]}]},{"id":"u2","badge":"單元二 Timer/PWM (3題)","title":"單元二：SysTick、三類定時器與 PWM","problems":[{"id":"mcu-03","num":3,"priority":"🔥 S 級・計算必考","code":"Ch.Timer #1","title":"SysTick 24-bit 遞減定時器：1 ms 初始值與四暫存器位址","practiceTitle":"SysTick 24-bit 遞減定時器：1 ms 初始值與四暫存器位址","tags":["🔥 S 級","Ch.Timer"],"en":"Compute SysTick 1 ms reload at 72 MHz, trigger condition, and 4 register addresses.","zh":"STM32F103 工作於 72 MHz，求 1 ms 中斷初始值、歸零觸發條件及四大暫存器位址與位元。","origSvg":"","assistSvg":"","keywords":["24-bit down counter","1 → 0 歸零觸發！","0xE000E010 ~ 0xE000E01C"],"hintBox":{"formulas":"1 ms 計數 $= 72{,}000{,}000 / 1000 = 72{,}000$","constants":"`STK_CTRL`: B16 COUNTFLAG, B2 CLKSOURCE, B1 TICKINT, B0 ENABLE","reminder":"紅框：`Triggers when counter decrement from 1 to 0`！"},"babySteps":["72 MHz / 1000 = 72,000（寫入 `STK_LOAD`）。計數從 `1→0` 時設 `COUNTFLAG` 並於 `TICKINT=1` 觸發中斷。","位址：`0xE000E010` CTRL、`0xE000E014` LOAD、`0xE000E018` VAL、`0xE000E01C` CALIB。"],"compactSteps":["初始值 72000；`1→0` 觸發；位址 `0xE000E010`~`1C`。"],"finalAnswer":"初始值 `72000`；`1→0` 觸發；`0xE000E010` CTRL / `14` LOAD / `18` VAL / `1C` CALIB","erratum":"","pitfalls":[]},{"id":"mcu-04","num":4,"priority":"⭐ A 級・比較必考","code":"Ch.Timer #2","title":"Basic / General / Advanced 三類定時器差異、Deadtime 與 RCR","practiceTitle":"Basic / General / Advanced 三類定時器差異、Deadtime 與 RCR","tags":["⭐ A 級","Ch.Timer"],"en":"Compare Basic/General/Advanced timers, Break input, Deadtime, and TIMx_RCR=3 UEV rate.","zh":"比較三類 Timer 差異，說明 TIM1/8 獨有安全機制、互補輸出＋Deadtime 及 `TIMx_RCR=3` 更新頻率。","origSvg":"","assistSvg":"","keywords":["TIM6,7 → 觸發 DAC","TIM2,5 為 32-bit！","TIM1,8 獨有 Break + Deadtime + RCR"],"hintBox":{"formulas":"每 `TIMx_RCR + 1` 次溢位／下溢產生 1 次 UEV","constants":"預分頻範圍 $1\\sim 65536$","reminder":"區分弦波馬達（`OCxE=OCxNE=1` 加 Deadtime）與六步方波（`OSSR=1` Off-state）！"},"babySteps":["Basic (`TIM6,7`) 16-bit up 觸發 DAC；General `TIM2,5` 為 32-bit、`TIM3,4,9~14` 16-bit；Advanced (`TIM1,8`) 獨有 `Break input` 煞車安全狀態、互補輸出＋死區 Deadtime 與 `RCR`（`RCR=3` 每 4 次事件生 1 次 UEV）。"],"compactSteps":["TIM1/8 獨有 Break input + Deadtime + RCR；RCR=3 每 4 次觸發 UEV。"],"finalAnswer":"(a) `Break input`；(b) 互補輸出＋Deadtime（弦波馬達）；(c) 每 4 次溢位產生 1 次 UEV","erratum":"","pitfalls":[]},{"id":"mcu-05","num":5,"priority":"🔥 S 級・紅線必考","code":"Ch.Timer #3","title":"PWM 輸出脈波週期公式實算 ＋ PWM 1 vs. PWM 2 判別","practiceTitle":"PWM 輸出脈波週期公式實算 ＋ PWM 1 vs. PWM 2 判別","tags":["🔥 S 級","Ch.Timer"],"en":"Compute PWM frequency & duty for 72MHz, PSC=71, ARR=999, CCR=250 and compare PWM 1 vs. PWM 2.","zh":"寫出 PWM 週期公式，算 `TIMxCLK=72MHz, PSC=71, ARR=999, CCR=250` 之頻率與 Duty，並比較 PWM 1 / PWM 2。","origSvg":"","assistSvg":"","keywords":["(ARR+1)×(PSC+1)/TIMxCLK","⚠️ 兩項都要 +1！","PWM 1 與 PWM 2 反相"],"hintBox":{"formulas":"$T_{\\text{PWM}}=\\frac{(\\text{TIM\\_Period}+1)(\\text{TIM\\_Prescaler}+1)}{\\text{TIMxCLK}}$","constants":"PWM 1 上數 `CNT < CCR` 出 1","reminder":"忘記 `+1` 馬上算錯！"},"babySteps":["$T=\\frac{1000\\times 72}{72\\times 10^6}=1\\text{ ms} \\implies f=1\\text{ kHz}$，Duty $=250/1000=25\\%$。","PWM 1：上數 `CNT<CCR` 出 1、下數 `CNT>CCR` 出 0（PWM 2 完全相反）。"],"compactSteps":["$T=1\\text{ ms},\\; f=1\\text{ kHz},\\; \\text{Duty}=25\\%$；PWM 1 與 2 反相。"],"finalAnswer":"$T=1\\text{ ms},\\; f=1\\text{ kHz},\\; \\text{Duty}=25\\%$；PWM 1 上數 `CNT<CCR` 出 1（PWM 2 相反）","erratum":"","pitfalls":["🔴 ARR 與 PSC 都要各加 1！"]}]},{"id":"u3","badge":"單元三 I²C (2題)","title":"單元三：I²C 串列通訊協定","problems":[{"id":"mcu-06","num":6,"priority":"🔥 S 級・必考波形","code":"Ch.I2C #1","title":"I²C 硬體特性、START / STOP 條件與資料取樣時序","practiceTitle":"I²C 硬體特性、START / STOP 條件與資料取樣時序","tags":["🔥 S 級","Ch.I2C"],"en":"Explain I2C Open-Drain, pull-up resistor, START/STOP conditions, and data sampling rules.","zh":"說明 I²C Open-Drain＋上拉電阻＋Wired-AND，並寫出 START / STOP 與資料變換／採樣鐵則。","origSvg":"","assistSvg":"<svg viewBox=\"0 0 560 124\" width=\"100%\" style=\"max-width:540px;display:block;margin:4px auto;background:#fff;border:1px solid #99f6e4;border-radius:7px\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"44\" y=\"18\" width=\"52\" height=\"84\" fill=\"#dcfce7\" opacity=\"0.65\"/><rect x=\"114\" y=\"18\" width=\"44\" height=\"84\" fill=\"#e0f2fe\" opacity=\"0.65\"/><rect x=\"158\" y=\"18\" width=\"44\" height=\"84\" fill=\"#fef9c3\" opacity=\"0.7\"/><rect x=\"446\" y=\"18\" width=\"54\" height=\"84\" fill=\"#fee2e2\" opacity=\"0.7\"/><text x=\"70\" y=\"14\" font-size=\"8.5\" font-weight=\"800\" text-anchor=\"middle\" fill=\"#15803d\">START (S)</text><text x=\"136\" y=\"14\" font-size=\"7.8\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#0369a1\">換資料</text><text x=\"180\" y=\"14\" font-size=\"8.2\" font-weight=\"800\" text-anchor=\"middle\" fill=\"#a16207\">採樣 B1</text><text x=\"320\" y=\"14\" font-size=\"8.2\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#475569\">⋯ B2 ~ B8 ＋ 第 9 脈衝 ACK(0) ⋯</text><text x=\"473\" y=\"14\" font-size=\"8.5\" font-weight=\"800\" text-anchor=\"middle\" fill=\"#b91c1c\">STOP (P)</text><text x=\"22\" y=\"45\" font-size=\"9.5\" font-weight=\"800\" text-anchor=\"middle\" fill=\"#0f766e\">SCL</text><polyline points=\"42,30 114,30 114,56 158,56 158,30 202,30 202,56 246,56\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"2\"/><polyline points=\"408,56 446,56 446,30 538,30\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"2\"/><text x=\"22\" y=\"88\" font-size=\"9.5\" font-weight=\"800\" text-anchor=\"middle\" fill=\"#0284c7\">SDA</text><polyline points=\"42,72 70,72 70,98 134,98 140,72 246,72\" fill=\"none\" stroke=\"#0284c7\" stroke-width=\"2\"/><polyline points=\"408,98 473,98 473,72 538,72\" fill=\"none\" stroke=\"#0284c7\" stroke-width=\"2\"/><circle cx=\"70\" cy=\"85\" r=\"4.5\" fill=\"#16a34a\"/><circle cx=\"473\" cy=\"85\" r=\"4.5\" fill=\"#dc2626\"/><text x=\"280\" y=\"116\" font-size=\"8.2\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#0f172a\">START: SCL=H, SDA 1→0 ｜ STOP: SCL=H, SDA 0→1 ｜ SCL=L 改資料, SCL=H 穩定取樣</text></svg>","keywords":["Open-Drain + Pull-up + Wired-AND","START: SCL=H, SDA 1→0","STOP: SCL=H, SDA 0→1","SCL=L 換資料, SCL=H 取樣"],"hintBox":{"formulas":"兩線 `SDA / SCL`（SCL 永遠由 Master 產生）＋ 公共接地","constants":"上拉阻值依匯流排總電容與上升時間選定","reminder":"只能 `Master ↔ Slave`，不可 `Slave ↔ Slave`！"},"babySteps":["Open-Drain 導通拉低、不導通浮接，須外接上拉電阻成 Wired-AND。","START：`SCL=H, SDA 1→0`；STOP：`SCL=H, SDA 0→1`；`SCL=L` 改資料、`SCL=H` 穩定供取樣！"],"compactSteps":["Open-Drain + 上拉電阻；START(H,1→0)、STOP(H,0→1)；SCL=L 改、SCL=H 採。"],"finalAnswer":"Open-Drain + 上拉成 Wired-AND；START=`SCL=H, SDA 1→0`；STOP=`SCL=H, SDA 0→1`；`SCL=L` 換、`SCL=H` 採。","erratum":"","pitfalls":[]},{"id":"mcu-07","num":7,"priority":"⭐ A 級・協定必考","code":"Ch.I2C #2","title":"I²C 7-bit vs. 10-bit (11110) 定址格式與 Clock Stretching","practiceTitle":"I²C 7-bit vs. 10-bit (11110) 定址格式與 Clock Stretching","tags":["⭐ A 級","Ch.I2C"],"en":"Write 7-bit frame & ACK polarity, 10-bit 2-byte prefix, and Clock Stretching.","zh":"寫出 7-bit 封包與 ACK 電位、10-bit 前 2 Byte 格式（固定前綴），並解釋 Clock Stretching。","origSvg":"","assistSvg":"","keywords":["ACK = 0 (拉低 SDA)","10-bit 前 5 位固定 11110！","Clock Stretching → Slave 拉低 SCL"],"hintBox":{"formulas":"7-bit：`S + Addr[6:0] + R/W + ACK(0) + Data[7:0] + ACK + P`","constants":"`R=1, W=0, ACK=0`","reminder":"10-bit 第 1 Byte 前 5 位 **`11110`** 逢考必出！"},"babySteps":["7-bit 模式由 MSB 先送，第 9 脈衝 Slave 拉低 SDA 表 `ACK=0` 成功。","10-bit 模式第 1 Byte：`11110` + `Bit9,8` + `R/W` + `ACK`，第 2 Byte：`Bit7~0` + `ACK`。","Clock Stretching：Slave 處理中斷時拉低 `SCL` 迫使 Master 暫停等待。"],"compactSteps":["ACK=0；10-bit 前綴 `11110`；Clock Stretching 由 Slave 拉低 SCL。"],"finalAnswer":"ACK=0(LOW)；10-bit 前綴 **`11110`**；Clock Stretching＝Slave 拉低 SCL 暫停 Master。","erratum":"","pitfalls":[]}]},{"id":"u4","badge":"單元四 DAC/ADC (4題)","title":"單元四：DAC、ADC 原理與兩大黑板計算題","problems":[{"id":"mcu-08","num":8,"priority":"⭐ A 級・DAC 基礎","code":"Ch.DAC #1","title":"8-bit 加權型 DAC 原理、解析度與穩定時間","practiceTitle":"8-bit 加權型 DAC 原理、解析度與穩定時間","tags":["⭐ A 級","Ch.DAC"],"en":"Explain 8-bit binary-weighted DAC, Resolution, Settling Time, and 1 LSB of 12-bit 5V DAC.","zh":"說明 8-bit 加權型 DAC 電阻配置、兩級反相 OPA 作用、解析度與穩定時間，並算 5V 12-bit 之 1 LSB。","origSvg":"","assistSvg":"","keywords":["R, 2R, ..., 128R","1 LSB = V_ref / 2^N","Settling Time"],"hintBox":{"formulas":"$\\Delta V = \\frac{V_{\\text{ref}}}{2^N}$","constants":"$2^{12}=4096$；MSB 配最小電阻 $1R$","reminder":"第二級單位反相 OPA 將負壓轉正！"},"babySteps":["$D_7\\sim D_0$ 配 $1R\\sim 128R$ 經兩級反相 OPA 得正輸出；$5\\text{ V}/4096 = 1.22\\text{ mV}$；穩定時間為輸出落入最終值容許範圍之時間。"],"compactSteps":["$\\Delta V=5/4096=1.22\\text{ mV}$；MSB 接 $1R$。"],"finalAnswer":"$D_7\\sim D_0$ 配 $1R\\sim 128R$ 兩級反相；1 LSB $= \\mathbf{1.22\\text{ mV}}$","erratum":"⚠️ 原投影片 IMG_4226 嚴格分母須 $R_f=R/2$ 才得 $2^8$！","pitfalls":[]},{"id":"mcu-09","num":9,"priority":"🔥 S 級・紅勾必考","code":"Ch.ADC #1","title":"ADC 取樣定理、Delta-Sigma 三步驟與 STM32 ADC 四大機制","practiceTitle":"ADC 取樣定理、Delta-Sigma 三步驟與 STM32 ADC 四大機制","tags":["🔥 S 級","Ch.ADC"],"en":"State Nyquist theorem, Delta-Sigma 3 steps, STM32 Injected vs. Regular, and GPIO_Mode_AN.","zh":"敘述 Nyquist 取樣定理與過取樣、Delta-Sigma 三步驟，以及 STM32 `Injected` 插隊與 `GPIO_Mode_AN`。","origSvg":"","assistSvg":"","keywords":["f_s ≥ 2 f_max (紅線)","Delta-Sigma 三步驟","Injected 插隊優先！","GPIO_Mode_AN 繞過施密特"],"hintBox":{"formulas":"$f_s \\ge 2 f_{\\max}$；`GPIO_Mode = GPIO_Mode_AN;`","constants":"Analog MUX：16 外部 + 2 內部通道","reminder":"寫取樣定理必強調「最高」頻率 2 倍以上！"},"babySteps":["Nyquist：$f_s\\ge 2f_{\\max}$，實務用 OverSampling（遠高於 $2f$）；Delta-Sigma：① 過取樣 → ② 雜訊整形 → ③ 數位低通濾波與降頻。","STM32：`Injected` 外部觸發插隊優先；`GPIO_Mode_AN` 繞過施密特觸發器直通 ADC。"],"compactSteps":["$f_s\\ge 2f_{\\max}$；過取樣→雜訊整形→濾波降頻；Injected 優先、AN 繞施密特。"],"finalAnswer":"$f_s\\ge 2f_{\\max}$；Delta-Sigma 過取樣/雜訊整形/濾波降頻；Injected 插隊；`GPIO_Mode_AN` 繞過施密特觸發器。","erratum":"","pitfalls":[]},{"id":"mcu-10","num":10,"priority":"🔥 S 級・黑板計算","code":"Ch.ADC #2","title":"黑板實算題 1：12-bit ADC 電壓 ⇄ 十六進位雙向換算","practiceTitle":"黑板實算題 1：12-bit ADC 電壓 ⇄ 十六進位雙向換算","tags":["🔥 S 級","Ch.ADC"],"en":"(a) Convert 2.0V on 12-bit 3.6V ADC to dec/hex; (b) Convert 0xF0 on 12-bit 5V ADC to mV.","zh":"(a) STM32G474 12-bit ADC (0~3.6V) 輸入 2.0V 對應十進位與十六進位碼？(b) 5V 12-bit ADC 讀值 `0xF0` 為幾 mV？","origSvg":"","assistSvg":"","keywords":["12-bit = 4096 階 (0xFFF)","連除 16 轉十六進位","0xF0 = 240"],"hintBox":{"formulas":"$\\text{Code}=\\frac{V_{\\text{in}}}{V_{\\text{ref}}}\\times 4095$；$V_{\\text{in}}=\\text{Code}\\times\\frac{V_{\\text{ref}}}{4096}$","constants":"`A=10, B=11, C=12, D=13, E=14, F=15`","reminder":"算完百位×256+十位×16+個位驗回十進位！"},"babySteps":["(a) $\\frac{2.0}{3.6}\\times 4095 = 2275$；$2275\\div 16=142$ 餘 $3$，$142\\div 16=8$ 餘 $14(E) \\implies \\text{0x8E3}$。","(b) `0xF0` $=240 \\implies 240\\times 1.22\\text{ mV}=292.8\\text{ mV}$。"],"compactSteps":["(a) `2275 = 0x8E3`；(b) `240 × 1.22mV = 292.8 mV`。"],"finalAnswer":"(a) **`2275 = 0x8E3`**；(b) **`292.8 mV`**","erratum":"","pitfalls":[]},{"id":"mcu-11","num":11,"priority":"🔥 S 級・黑板超必考","code":"Ch.ADC #3","title":"黑板實算題 2：300 V PFC 高壓直流母線分壓設計與 0x2FFH 反推電壓","practiceTitle":"黑板實算題 2：300 V PFC 高壓直流母線分壓設計與 0x2FFH 反推電壓","tags":["🔥 S 級","Ch.ADC"],"en":"Design 300V→3V divider (R1:R2), give hex for 300V/150V, and convert 0x2FFH back to VBUS.","zh":"用 0~3V 12-bit ADC 量測 300V 母線 VBUS：(a) 求分壓比 $R_1:R_2$；(b) 300V/150V 對應碼；(c) 讀值 `0x2FFH` 反推 VBUS。","origSvg":"","assistSvg":"<svg viewBox=\"0 0 540 124\" width=\"100%\" style=\"max-width:520px;display:block;margin:4px auto;background:#fff;border:1px solid #99f6e4;border-radius:7px\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"14\" y=\"20\" width=\"100\" height=\"78\" rx=\"6\" fill=\"#fef2f2\" stroke=\"#dc2626\" stroke-width=\"1.4\"/><text x=\"64\" y=\"42\" font-size=\"9.5\" font-weight=\"800\" text-anchor=\"middle\" fill=\"#991b1b\">PFC 直流母線</text><text x=\"64\" y=\"64\" font-size=\"12.5\" font-weight=\"900\" text-anchor=\"middle\" fill=\"#dc2626\">VBUS = 300V</text><line x1=\"114\" y1=\"28\" x2=\"196\" y2=\"28\" stroke=\"#334155\" stroke-width=\"1.6\"/><line x1=\"114\" y1=\"92\" x2=\"296\" y2=\"92\" stroke=\"#334155\" stroke-width=\"1.6\"/><rect x=\"184\" y=\"34\" width=\"24\" height=\"26\" rx=\"3\" fill=\"#fffbeb\" stroke=\"#d97706\"/><text x=\"150\" y=\"50\" font-size=\"8.8\" font-weight=\"800\" text-anchor=\"middle\" fill=\"#92400e\">R₂=990kΩ</text><rect x=\"184\" y=\"68\" width=\"24\" height=\"20\" rx=\"3\" fill=\"#ecfdf5\" stroke=\"#059669\"/><text x=\"150\" y=\"81\" font-size=\"8.8\" font-weight=\"800\" text-anchor=\"middle\" fill=\"#065f46\">R₁=10kΩ</text><line x1=\"196\" y1=\"64\" x2=\"286\" y2=\"64\" stroke=\"#0f766e\" stroke-width=\"1.8\"/><rect x=\"288\" y=\"20\" width=\"236\" height=\"80\" rx=\"7\" fill=\"#f0fdfa\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><text x=\"406\" y=\"38\" font-size=\"9.2\" font-weight=\"800\" text-anchor=\"middle\" fill=\"#115e59\">STM32 12-bit ADC (0~3V)</text><text x=\"302\" y=\"56\" font-size=\"8.4\" fill=\"#0f172a\">• 300V → 3V → 0xFFFH (4096)</text><text x=\"302\" y=\"72\" font-size=\"8.4\" fill=\"#0f172a\">• 150V → 1.5V → 0x7FFH (2048)</text><text x=\"302\" y=\"88\" font-size=\"8.5\" font-weight=\"800\" fill=\"#b91c1c\">• 0x2FFH (767) → 56.18V (R₁:R₂ = 1:99)</text></svg>","keywords":["縮小 100 倍 → R₁:R₂ = 1:99！","0x2FF = 0x300 − 1 = 767"],"hintBox":{"formulas":"$V_{\\text{ADC}}=V_{\\text{BUS}}\\frac{R_1}{R_1+R_2}$；$V_{\\text{BUS}}=\\frac{\\text{Code}}{4096}\\times 300\\text{ V}$","constants":"$16^2=256$；`0x2FF` $= 3\\times 256 - 1 = 767$","reminder":"分母是 $R_1+R_2$，所以 $R_1:R_2 = 1:99$ 不是 `1:100`！"},"babySteps":["(a) $\\frac{R_1}{R_1+R_2}=\\frac{1}{100}\\implies R_1:R_2=1:99$（$10\\text{k}:990\\text{k}$）。","(b) 300V→`0xFFFH`、150V→`0x7FFH`；(c) `0x2FFH` $=767 \\implies \\frac{767}{4096}\\times 300 = 56.18\\text{ V}$。"],"compactSteps":["$R_1:R_2=1:99$；`0x2FFH` $=767 \\implies 56.18\\text{ V}$。"],"finalAnswer":"(a) **$R_1:R_2 = 1:99$**（$10\\text{k}:990\\text{k}$）；(b) `0xFFFH`/`0x7FFH`；(c) **`56.18 V`**（約 56V）","erratum":"","pitfalls":["🔴 勿寫成 1:100！"]}]},{"id":"u5","badge":"單元五 USART/RS-232 (1題)","title":"單元五：USART、Clock Skew 與 RS-232 / DB9","problems":[{"id":"mcu-12","num":12,"priority":"🔥 S 級・綠筆必考","code":"Ch.USART #1","title":"USART、Clock Skew、RS-232 負邏輯電位與 DB9 核心三腳","practiceTitle":"USART、Clock Skew、RS-232 負邏輯電位與 DB9 核心三腳","tags":["🔥 S 級","Ch.USART"],"en":"(a) Clock Skew causes/fix; (b) RS-232 negative logic, min bits/byte, max length/rate; (c) DTE/DCE & 3 core DB9 pins.","zh":"(a) Clock Skew 成因與對策；(b) RS-232 負邏輯電位、1 Byte 位元數、最大距離與速率；(c) DTE/DCE 與 DB9 核心三腳。","origSvg":"","assistSvg":"<svg viewBox=\"0 0 540 96\" width=\"100%\" style=\"max-width:520px;display:block;margin:4px auto;background:#fff;border:1px solid #99f6e4;border-radius:7px\" xmlns=\"http://www.w3.org/2000/svg\"><text x=\"14\" y=\"15\" font-size=\"8.8\" font-weight=\"800\" fill=\"#0f766e\">RS-232 負邏輯電位</text><rect x=\"14\" y=\"22\" width=\"246\" height=\"20\" rx=\"4\" fill=\"#e0f2fe\" stroke=\"#0284c7\"/><text x=\"137\" y=\"35\" font-size=\"8.4\" font-weight=\"800\" text-anchor=\"middle\" fill=\"#075985\">+3V ～ +25V ：邏輯 「0」 (Spacing/ON)</text><rect x=\"14\" y=\"46\" width=\"246\" height=\"16\" rx=\"4\" fill=\"#f1f5f9\" stroke=\"#94a3b8\" stroke-dasharray=\"3,2\"/><text x=\"137\" y=\"57\" font-size=\"7.8\" text-anchor=\"middle\" fill=\"#64748b\">−3V ～ +3V ：無效區</text><rect x=\"14\" y=\"66\" width=\"246\" height=\"20\" rx=\"4\" fill=\"#fef2f2\" stroke=\"#dc2626\"/><text x=\"137\" y=\"79\" font-size=\"8.4\" font-weight=\"800\" text-anchor=\"middle\" fill=\"#991b1b\">−3V ～ −25V ：邏輯 「1」 (Marking/OFF)</text><text x=\"282\" y=\"15\" font-size=\"8.8\" font-weight=\"800\" fill=\"#0f766e\">🔥 DB9 核心三腳 (DTE 公頭)</text><rect x=\"282\" y=\"22\" width=\"244\" height=\"64\" rx=\"6\" fill=\"#f0fdfa\" stroke=\"#0f766e\"/><text x=\"404\" y=\"48\" font-size=\"10.5\" font-weight=\"900\" text-anchor=\"middle\" fill=\"#15803d\">Pin 2: RXD ✓ ｜ Pin 3: TXD ✓ ｜ Pin 5: GND ◯</text><text x=\"404\" y=\"70\" font-size=\"8.2\" text-anchor=\"middle\" fill=\"#475569\">1 DCD · 4 DTR · 6 DSR · 7 RTS · 8 CTS · 9 RI</text></svg>","keywords":["Clock Skew → 路徑長 / Fan-out ≤ 20","RS-232 負邏輯 (負=1, 正=0)","DB9 Pin 2 / 3 / 5"],"hintBox":{"formulas":"1 Byte $\\ge 10$ bits (1 Start + 8 Data + 1 Stop)；最大 50 呎 (15m) / 20 Kbps","constants":"耐壓 $\\pm 25\\text{ V}$；接收阻抗 $3\\sim 7\\text{ k}\\Omega$","reminder":"負壓 ($-3\\sim -25\\text{V}$) 是邏輯 **1 (Marking/OFF)**，正壓 ($+3\\sim +25\\text{V}$) 是邏輯 **0 (Spacing/ON)**！"},"babySteps":["(a) 路徑長不同或單級 Fan-out $>20$；用多層邏輯閘改善。","(b) $-3\\sim -25\\text{V}=1$、$+3\\sim +25\\text{V}=0$、$\\pm 3\\text{V}$ 無效區、10 bits/Byte、50 呎/20 Kbps。","(c) DTE=電腦(公)、DCE=Modem(母)；DB9 核心：**Pin 2 RXD、Pin 3 TXD、Pin 5 GND**。"],"compactSteps":["Fan-out≤20；RS-232 負=1 正=0；DB9 Pin 2 RXD / 3 TXD / 5 GND。"],"finalAnswer":"Fan-out$>20$ 用多層邏輯閘；RS-232 $-3\\sim -25\\text{V}=1$、$+3\\sim +25\\text{V}=0$；DB9：**Pin 2 RXD、Pin 3 TXD、Pin 5 GND**。","erratum":"","pitfalls":["🔴 負邏輯別跟 TTL 搞反！"]}]}],"vocab45":[],"sentences14":[]};
+const STORE_KEY = 'ee_study_v1_' + DATA.id;
+const MAX_IMPORT_BYTES = 262144;
+
+function el(tag, cls, txt) { const n = document.createElement(tag); if (cls) n.className = cls; if (txt !== undefined) n.textContent = txt; return n; }
+
+const MATH_SYM = {"alpha":"α","Gamma":"Γ","ast":"∗","Longleftrightarrow":"⟺","implies":"⇒","iff":"⇔","Xi":"Ξ","beta":"β","gamma":"γ","delta":"δ","Delta":"Δ","epsilon":"ε","varepsilon":"ε","zeta":"ζ","eta":"η","theta":"θ","lambda":"λ","mu":"μ","pi":"π","rho":"ρ","sigma":"σ","tau":"τ","phi":"φ","varphi":"φ","Phi":"Φ","omega":"ω","Omega":"Ω","Lambda":"Λ","infty":"∞","nabla":"∇","partial":"∂","cdot":"·","times":"×","div":"÷","pm":"±","mp":"∓","approx":"≈","propto":"∝","equiv":"≡","neq":"≠","le":"≤","ge":"≥","ll":"≪","gg":"≫","to":"→","Rightarrow":"⇒","implies":"⇒","Leftrightarrow":"⇔","iff":"⇔","perp":"⊥","parallel":"∥","ell":"ℓ","hbar":"ℏ","angle":"∠","circ":"°","deg":"°","ddots":"⋯","cdots":"⋯","ldots":"…","in":"∈","sim":"∼","leftrightarrow":"↔","quad":" ","qquad":"  ","sin":"sin","cos":"cos","tan":"tan","csc":"csc","sec":"sec","cot":"cot","sinh":"sinh","cosh":"cosh","tanh":"tanh","ln":"ln","log":"log","exp":"exp","det":"det","adj":"adj","tr":"tr","diag":"diag","Re":"Re","Im":"Im","max":"max","min":"min","mathcal":"","xrightarrow":"→","therefore":"∴","because":"∵","otimes":"⊗","odot":"⊙","rightarrow":"→"};
+const MATH_UP = new Set(["sin","cos","tan","csc","sec","cot","sinh","cosh","tanh","ln","log","exp","det","adj","tr","diag","Re","Im","max","min"]);
+const BIN_OPS = new Set(['cdot','times','div','pm','mp','approx','propto','equiv','neq','le','ge','ll','gg','to','rightarrow','Rightarrow','implies','Leftrightarrow','iff','leftrightarrow','perp','parallel','in','sim']);
+
+function mReadGroup(str, pos) {
+  while (pos < str.length && str[pos] === ' ') pos++;
+  if (pos >= str.length) return { content: '', next: pos };
+  if (str[pos] === '{') {
+    let d = 0, i = pos;
+    for (; i < str.length; i++) {
+      if (str[i] === '{') d++;
+      else if (str[i] === '}') { d--; if (d === 0) return { content: str.slice(pos + 1, i), next: i + 1 }; }
+    }
+    return { content: str.slice(pos + 1), next: str.length };
+  }
+  if (str[pos] === '\\') {
+    const m = str.slice(pos).match(/^\\[A-Za-z]+/);
+    if (m) return { content: m[0], next: pos + m[0].length };
+  }
+  return { content: str[pos], next: pos + 1 };
+}
+function mParse(src) {
+  const nodes = []; let i = 0; const n = src.length;
+  function attach(base) {
+    let sub = null, sup = null;
+    while (i < n) {
+      let j = i; while (j < n && src[j] === ' ') j++;
+      if (j < n && src[j] === '_' && !sub) { i = j + 1; const g = mReadGroup(src, i); i = g.next; sub = mParse(g.content); }
+      else if (j < n && src[j] === '^' && !sup) { i = j + 1; const g = mReadGroup(src, i); i = g.next; sup = mParse(g.content); }
+      else break;
+    }
+    return (sub || sup) ? { type: 'script', base, sub, sup } : base;
+  }
+  while (i < n) {
+    const ch = src[i];
+    if (ch === ' ' || ch === '\t' || ch === '\n') { i++; continue; }
+    if (ch === '\\') {
+      if (src[i + 1] === '!') { i += 2; continue; }
+      if (src[i + 1] === ',' || src[i + 1] === ';' || src[i + 1] === ' ') { nodes.push({ type: 'space' }); i += 2; continue; }
+      if (src[i + 1] === '%') { nodes.push({ type: 'op', text: '%' }); i += 2; continue; }
+      if (src[i + 1] === '{' || src[i + 1] === '}') { nodes.push(attach({ type: 'delim', text: src[i + 1] })); i += 2; continue; }
+      const m = src.slice(i + 1).match(/^[A-Za-z]+/);
+      if (!m) { nodes.push({ type: 'op', text: src[i + 1] || '' }); i += 2; continue; }
+      const cmd = m[0]; i += 1 + cmd.length;
+      if (cmd === 'frac' || cmd === 'dfrac' || cmd === 'tfrac') { const g1 = mReadGroup(src, i); i = g1.next; const g2 = mReadGroup(src, i); i = g2.next; nodes.push(attach({ type: 'frac', num: mParse(g1.content), den: mParse(g2.content) })); }
+      else if (cmd === 'underbrace') { const g = mReadGroup(src, i); i = g.next; nodes.push(attach({ type: 'group', body: mParse(g.content) })); }
+      else if (cmd === 'sqrt') { const g = mReadGroup(src, i); i = g.next; nodes.push(attach({ type: 'sqrt', body: mParse(g.content) })); }
+      else if (cmd === 'mat') { const g = mReadGroup(src, i); i = g.next; const rows = g.content.split('\\\\').map((r) => r.split('&').map((c) => mParse(c.trim()))); nodes.push(attach({ type: 'mat', rows })); }
+      else if (cmd === 'int' || cmd === 'oint' || cmd === 'sum') {
+        let lo = null, hi = null;
+        while (i < n) {
+          let j = i; while (j < n && src[j] === ' ') j++;
+          if (src[j] === '_' && !lo) { i = j + 1; const g = mReadGroup(src, i); i = g.next; lo = mParse(g.content); }
+          else if (src[j] === '^' && !hi) { i = j + 1; const g = mReadGroup(src, i); i = g.next; hi = mParse(g.content); }
+          else break;
+        }
+        nodes.push({ type: 'bigop', sym: cmd === 'int' ? '∫' : cmd === 'oint' ? '∮' : '∑', lo, hi });
+      } else if (cmd === 'lim') {
+        let lo = null, j = i; while (j < n && src[j] === ' ') j++;
+        if (src[j] === '_') { i = j + 1; const g = mReadGroup(src, i); i = g.next; lo = mParse(g.content); }
+        nodes.push({ type: 'lim', lo });
+      } else if (cmd === 'hat' || cmd === 'vec' || cmd === 'dot' || cmd === 'tilde' || cmd === 'bar') {
+        const g = mReadGroup(src, i); i = g.next; nodes.push(attach({ type: 'accent', kind: cmd, body: mParse(g.content) }));
+      } else if (cmd === 'mathbf' || cmd === 'bm' || cmd === 'boldsymbol') {
+        const g = mReadGroup(src, i); i = g.next; nodes.push(attach({ type: 'bold', body: mParse(g.content) }));
+      } else if (cmd === 'text' || cmd === 'mathrm' || cmd === 'mathcal') {
+        const g = mReadGroup(src, i); i = g.next; nodes.push(attach({ type: 'text', text: cmd === 'mathcal' ? (g.content === 'L' ? '𝓛' : g.content === 'U' ? '𝓤' : g.content) : g.content }));
+      } else if (cmd === 'xrightarrow') {
+        const g = mReadGroup(src, i); i = g.next; nodes.push({ type: 'lim', lo: mParse(g.content), arrow: true });
+      } else if (cmd === 'left' || cmd === 'right' || cmd === 'Big' || cmd === 'big') {
+        let dl = src[i] || '';
+        if (dl === '\\' && (src[i + 1] === '{' || src[i + 1] === '}')) { dl = src[i + 1]; i += 2; } else { i++; }
+        if (dl && dl !== '.') nodes.push(attach({ type: 'delim', text: dl }));
+      } else if (MATH_UP.has(cmd)) { nodes.push(attach({ type: 'func', text: MATH_SYM[cmd] })); }
+      else if (MATH_SYM[cmd]) { nodes.push(attach({ type: BIN_OPS.has(cmd) ? 'binop' : 'sym', text: MATH_SYM[cmd] })); }
+      else { nodes.push(attach({ type: 'text', text: cmd })); }
+      continue;
+    }
+    if (ch === '{') { const g = mReadGroup(src, i); i = g.next; nodes.push(attach({ type: 'group', body: mParse(g.content) })); continue; }
+    if (/[0-9]/.test(ch)) { const m = src.slice(i).match(/^[0-9]+(\.[0-9]+)?/); i += m[0].length; nodes.push(attach({ type: 'num', text: m[0] })); continue; }
+    if (/[A-Za-z]/.test(ch)) { i++; nodes.push(attach({ type: 'var', text: ch })); continue; }
+    if ('=+-<>'.includes(ch)) { i++; nodes.push({ type: 'binop', text: ch === '-' ? '−' : ch }); continue; }
+    if (ch === "'") { i++; nodes.push({ type: 'prime', text: '′' }); continue; }
+    i++; nodes.push(attach({ type: 'op', text: ch }));
+  }
+  return nodes;
+}
+function mBuildDOM(nodes) {
+  const frag = document.createDocumentFragment();
+  nodes.forEach((nd) => {
+    if (nd.type === 'space') frag.appendChild(el('span', 'm-sp'));
+    else if (nd.type === 'num') frag.appendChild(el('span', 'm-num', nd.text));
+    else if (nd.type === 'var') frag.appendChild(el('var', 'm-var', nd.text));
+    else if (nd.type === 'sym') frag.appendChild(el('span', 'm-sym', nd.text));
+    else if (nd.type === 'func') frag.appendChild(el('span', 'm-func', nd.text));
+    else if (nd.type === 'text') frag.appendChild(el('span', 'm-txt', nd.text));
+    else if (nd.type === 'op') frag.appendChild(el('span', 'm-op', nd.text));
+    else if (nd.type === 'delim') frag.appendChild(el('span', 'm-delim', nd.text));
+    else if (nd.type === 'prime') frag.appendChild(el('span', 'm-prime', '′'));
+    else if (nd.type === 'binop') frag.appendChild(el('span', 'm-bin', nd.text));
+    else if (nd.type === 'group') frag.appendChild(mBuildDOM(nd.body));
+    else if (nd.type === 'bold') { const s = el('span', 'm-bf'); s.appendChild(mBuildDOM(nd.body)); frag.appendChild(s); }
+    else if (nd.type === 'accent') {
+      const mk = nd.kind === 'hat' ? '^' : nd.kind === 'dot' ? '˙' : nd.kind === 'tilde' ? '~' : nd.kind === 'vec' ? '→' : '¯';
+      const w = el('span', 'm-acc m-acc-' + nd.kind);
+      w.appendChild(el('span', 'm-acc-mark', mk));
+      const b = el('span', 'm-acc-base'); b.appendChild(mBuildDOM(nd.body)); w.appendChild(b);
+      frag.appendChild(w);
+    } else if (nd.type === 'script') {
+      if (nd.sub && nd.sup) {
+        const w = el('span', 'm-sc-wrap'); w.appendChild(mBuildDOM([nd.base]));
+        const ss = el('span', 'm-subsup');
+        const sp = el('span', 'm-sup-s'); sp.appendChild(mBuildDOM(nd.sup));
+        const sb = el('span', 'm-sub-s'); sb.appendChild(mBuildDOM(nd.sub));
+        ss.appendChild(sp); ss.appendChild(sb); w.appendChild(ss); frag.appendChild(w);
+      } else {
+        frag.appendChild(mBuildDOM([nd.base]));
+        if (nd.sup) { const sp = el('sup', 'm-sup'); sp.appendChild(mBuildDOM(nd.sup)); frag.appendChild(sp); }
+        if (nd.sub) { const sb = el('sub', 'm-sub'); sb.appendChild(mBuildDOM(nd.sub)); frag.appendChild(sb); }
+      }
+    } else if (nd.type === 'frac') {
+      const f = el('span', 'm-frac');
+      const nb = el('span', 'm-num-box'); nb.appendChild(mBuildDOM(nd.num));
+      const db = el('span', 'm-den-box'); db.appendChild(mBuildDOM(nd.den));
+      f.appendChild(nb); f.appendChild(db); frag.appendChild(f);
+    } else if (nd.type === 'sqrt') {
+      const r = el('span', 'm-sqrt'); r.appendChild(el('span', 'm-rad', '√'));
+      const b = el('span', 'm-rad-body'); b.appendChild(mBuildDOM(nd.body)); r.appendChild(b); frag.appendChild(r);
+    } else if (nd.type === 'mat') {
+      const m = el('span', 'm-mat'); m.appendChild(el('span', 'm-br-l'));
+      const tbl = document.createElement('table'); tbl.className = 'm-mat-tbl';
+      nd.rows.forEach((row) => {
+        const tr = document.createElement('tr');
+        row.forEach((cell) => { const td = document.createElement('td'); td.appendChild(mBuildDOM(cell)); tr.appendChild(td); });
+        tbl.appendChild(tr);
+      });
+      m.appendChild(tbl); m.appendChild(el('span', 'm-br-r')); frag.appendChild(m);
+    } else if (nd.type === 'bigop') {
+      const b = el('span', 'm-bigop');
+      b.appendChild(el('span', 'm-big-sym', nd.sym));
+      if (nd.lo || nd.hi) {
+        const l = el('span', 'm-big-lims');
+        const hi = el('span', 'm-big-hi'); if (nd.hi) hi.appendChild(mBuildDOM(nd.hi));
+        const lo = el('span', 'm-big-lo'); if (nd.lo) lo.appendChild(mBuildDOM(nd.lo));
+        l.appendChild(hi); l.appendChild(lo); b.appendChild(l);
+      }
+      frag.appendChild(b);
+    } else if (nd.type === 'lim') {
+      const lm = el('span', 'm-lim'); lm.appendChild(el('span', 'm-lim-w', nd.arrow ? '──→' : 'lim'));
+      if (nd.lo) { const lo = el('span', 'm-lim-lo'); lo.appendChild(mBuildDOM(nd.lo)); lm.appendChild(lo); }
+      frag.appendChild(lm);
+    }
+  });
+  return frag;
+}
+function renderRichText(container, str) {
+  if (!str) return;
+  const boldParts = String(str).split(/(\*\*[^*]+\*\*)/g);
+  boldParts.forEach((bp) => {
+    const isBold = bp.startsWith('**') && bp.endsWith('**');
+    const target = isBold ? el('strong', '') : container;
+    const inner = isBold ? bp.slice(2, -2) : bp;
+    const parts = inner.split(/(\$\$[\s\S]+?\$\$|\$[^$\n]+?\$)/g);
+    parts.forEach((p) => {
+      if (p.startsWith('$$') && p.endsWith('$$')) {
+        const b = el('div', 'math-block'); b.appendChild(mBuildDOM(mParse(p.slice(2, -2)))); target.appendChild(b);
+      } else if (p.startsWith('$') && p.endsWith('$')) {
+        const s = el('span', 'math-inline'); s.appendChild(mBuildDOM(mParse(p.slice(1, -1)))); target.appendChild(s);
+      } else if (p) {
+        const lines = p.split('\n');
+        lines.forEach((ln, idx) => {
+          if (idx > 0) target.appendChild(document.createElement('br'));
+          if (ln) {
+            ln.split(/(`[^`]+`)/g).forEach((seg) => {
+              if (seg.startsWith('`') && seg.endsWith('`')) target.appendChild(el('code', 'code-chip', seg.slice(1, -1)));
+              else if (seg) target.appendChild(document.createTextNode(seg));
+            });
+          }
+        });
+      }
+    });
+    if (isBold) container.appendChild(target);
+  });
+}
+function elRich(tag, cls, str) { const n = el(tag, cls); renderRichText(n, str); return n; }
+
+let memFallback = null;
+function loadState() {
+  const def = { schemaVersion: 1, topic: DATA.id, mastery: {}, notes: {}, mistakes: [] };
+  try { const raw = localStorage.getItem(STORE_KEY); return raw ? sanitizeImport(JSON.parse(raw), def) : (memFallback || def); }
+  catch (_) { return memFallback || def; }
+}
+function saveState(st) { memFallback = st; try { localStorage.setItem(STORE_KEY, JSON.stringify(st)); } catch (_) {} updateProgressSummary(); }
+function sanitizeImport(obj, base) {
+  if (!obj || typeof obj !== 'object') return base;
+  const out = { schemaVersion: 1, topic: DATA.id, mastery: { ...base.mastery }, notes: { ...base.notes }, mistakes: Array.isArray(base.mistakes) ? [...base.mistakes] : [] };
+  const bad = new Set(['__proto__', 'constructor', 'prototype']);
+  if (obj.mastery && typeof obj.mastery === 'object') Object.keys(obj.mastery).forEach((k) => { if (!bad.has(k) && ['good','mid','bad'].includes(obj.mastery[k])) out.mastery[k] = obj.mastery[k]; });
+  if (obj.notes && typeof obj.notes === 'object') Object.keys(obj.notes).forEach((k) => { if (!bad.has(k) && typeof obj.notes[k] === 'string') out.notes[k] = obj.notes[k].slice(0, 4000); });
+  if (Array.isArray(obj.mistakes)) { const s = new Set(out.mistakes); obj.mistakes.forEach((m) => { if (typeof m === 'string' && !bad.has(m)) s.add(m); }); out.mistakes = Array.from(s); }
+  return out;
+}
+
+let state = loadState(), viewMode = 'full', activeChapter = 'all', activePriority = 'all', activeMasteryFilter = 'all', activeNoteSlot = 'general', expandAllSol = false;
+
+function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(showToast._tid); showToast._tid = setTimeout(() => t.classList.remove('show'), 2400); }
+function copyText(txt, okMsg) {
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => showToast(okMsg)).catch(() => fallbackCopy(txt, okMsg));
+  else fallbackCopy(txt, okMsg);
+}
+function fallbackCopy(txt, okMsg) {
+  const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); showToast(okMsg); } catch (_) { showToast('請手動複製內容'); }
+  document.body.removeChild(ta);
+}
+function downloadFile(name, content, mime) {
+  try { const blob = new Blob([content], { type: mime }), a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); showToast('已匯出 ' + name); }
+  catch (_) { copyText(content, '下載受限，已改為複製到剪貼簿'); }
+}
+function updateProgressSummary() {
+  const allProbs = DATA.chapters.flatMap((c) => c.problems);
+  const done = allProbs.filter((p) => state.mastery[p.id] === 'good').length;
+  document.getElementById('progSummary').textContent = '熟悉 ' + done + '/' + allProbs.length + ' 題 ｜ 錯題本 ' + state.mistakes.length + ' 題';
+}
+function mountStaticSvg(container, svgMarkup) {
+  if (!svgMarkup) return;
+  const doc = new DOMParser().parseFromString('<div xmlns="http://www.w3.org/1999/xhtml">' + svgMarkup + '</div>', 'text/html');
+  Array.from(doc.body.firstChild.childNodes).forEach((n) => container.appendChild(document.importNode(n, true)));
+}
+
+function renderBank() {
+  const root = document.getElementById('tab-bank'); root.textContent = '';
+  const det = document.createElement('details'); det.className = 'info-banner';
+  const sum = document.createElement('summary'); sum.textContent = '📌 展開 90 秒公式總覽 ＋ S/A/B 急救順序 ＋ 勘誤總表（共 ' + DATA.errataSummary.length + ' 處核對）';
+  det.appendChild(sum);
+  DATA.priorityGuide.forEach((g) => det.appendChild(elRich('div', 'coord-row', '**' + g.tier + '**：' + g.desc)));
+  DATA.cheatSheet90s.forEach((c) => { const d = el('div', ''); d.style.marginTop = '8px'; d.appendChild(el('strong', '', c.title + '：')); renderRichText(d, c.formula); det.appendChild(d); });
+  DATA.errataSummary.forEach((e) => det.appendChild(elRich('div', 'err-banner', '⚠️ ' + e.id + '：' + e.right)));
+  root.appendChild(det);
+
+  const fBar = el('div', 'filter-bar');
+  [{ id: 'all', label: '全部單元 (12)' }, ...DATA.chapters.map((c) => ({ id: c.id, label: c.badge }))].forEach((o) => {
+    const b = el('button', 'chip' + (activeChapter === o.id ? ' active' : ''), o.label); b.type = 'button';
+    b.addEventListener('click', () => { activeChapter = o.id; renderBank(); }); fBar.appendChild(b);
+  });
+  const expBtn = el('button', 'chip' + (expandAllSol ? ' active' : ''), expandAllSol ? '🙈 全部防偷看摺疊' : '👁️ 全部展開詳解'); expBtn.type = 'button'; expBtn.id = 'expandAllSolBtn';
+  expBtn.addEventListener('click', () => { expandAllSol = !expandAllSol; renderBank(); });
+  fBar.appendChild(expBtn);
+  root.appendChild(fBar);
+
+  const pBar = el('div', 'filter-bar');
+  [['all', '全優先級'], ['S', '🔥 只看 S 級必考 (9題)'], ['A', '⭐ 只看 A 級比較 (3題)']].forEach(([k, lbl]) => {
+    const b = el('button', 'chip' + (activePriority === k ? ' active' : ''), lbl); b.type = 'button';
+    b.addEventListener('click', () => { activePriority = k; renderBank(); }); pBar.appendChild(b);
+  });
+  [['all', '全部狀態'], ['bad', '🔥 必錯'], ['mid', '🤔 模糊'], ['good', '✅ 熟悉']].forEach(([k, lbl]) => {
+    const b = el('button', 'chip' + (activeMasteryFilter === k ? ' active' : ''), lbl); b.type = 'button';
+    b.addEventListener('click', () => { activeMasteryFilter = k; renderBank(); }); pBar.appendChild(b);
+  });
+  root.appendChild(pBar);
+
+  DATA.chapters.forEach((ch) => {
+    if (activeChapter !== 'all' && activeChapter !== ch.id) return;
+    ch.problems.forEach((p) => {
+      if (activePriority === 'S' && !p.priority.includes('S 級')) return;
+      if (activePriority === 'A' && !p.priority.includes('A 級')) return;
+      if (activePriority === 'B' && !p.priority.includes('B 級')) return;
+      const m = state.mastery[p.id] || '';
+      if (activeMasteryFilter !== 'all' && m !== activeMasteryFilter) return;
+
+      const card = el('article', 'prob-card');
+      const head = el('div', 'prob-head');
+      const fullTitle = '#' + String(p.num).padStart(2,'0') + '｜' + p.code + ' — ' + p.title;
+      const cleanTitle = '#' + String(p.num).padStart(2,'0') + '｜' + (p.code || '').replace(/\s*\(⚠️[^)]*\)/g, '') + ' — ' + (p.practiceTitle || p.title);
+      const titleEl = el('h2', 'prob-title', expandAllSol ? fullTitle : cleanTitle); head.appendChild(titleEl);
+      const meta = el('div', 'prob-meta');
+      p.tags.forEach((tg, idx) => {
+        const cls = idx === 0 ? (p.priority.includes('S 級') ? 'tag-pill tag-s' : p.priority.includes('A 級') ? 'tag-pill tag-a' : 'tag-pill') : 'tag-pill';
+        meta.appendChild(el('span', cls, tg));
+      });
+      head.appendChild(meta); card.appendChild(head);
+
+      const orig = el('div', 'orig-sec');
+      orig.appendChild(el('div', 'sec-tag', '📌 原題與純淨原圖（100% 原樣保留・零提前解題提示）'));
+      orig.appendChild(elRich('div', 'orig-en', p.en));
+      orig.appendChild(elRich('div', 'orig-zh', '【中文對照】' + p.zh));
+      if (p.origSvg) { const sh = el('div', 'svg-holder'); mountStaticSvg(sh, p.origSvg); orig.appendChild(sh); }
+      card.appendChild(orig);
+      if (p.keywords && p.keywords.length) {
+        const kb = el('div', 'kw-bar');
+        kb.appendChild(el('span', 'kw-lbl', '② 🔑 重點 Keyword：'));
+        p.keywords.forEach((kw) => kb.appendChild(elRich('span', 'kw-chip', kw)));
+        card.appendChild(kb);
+      }
+      if (p.hintBox) {
+        const hb = document.createElement('details'); hb.className = 'hint-scaf'; hb.open = true;
+        const hs = document.createElement('summary'); hs.textContent = '③ 💡 提醒公式、常數與防呆支架（只給工具不劇透答案，可點此收合挑戰純裸寫！）';
+        hb.appendChild(hs);
+        hb.appendChild(elRich('div', 'hint-scaf-row', '**• 核心公式**：' + p.hintBox.formulas));
+        hb.appendChild(elRich('div', 'hint-scaf-row', '**• 常用常數／技巧**：' + p.hintBox.constants));
+        hb.appendChild(elRich('div', 'hint-scaf-row', '**• 考場防雷**：' + p.hintBox.reminder));
+        card.appendChild(hb);
+      }
+
+      const acts = el('div', 'prob-actions');
+      const toggleSol = el('button', 'btn-sm active sol-toggle', expandAllSol ? '🙈 收合詳解 ▲' : '👁️ 先自己算完 → 點擊展開詳解與標準答案 ▼'); toggleSol.type = 'button'; toggleSol.setAttribute('aria-expanded', 'false');
+      const mGroup = el('div', 'mastery-group');
+      [['good', '✅ 熟悉'], ['mid', '🤔 模糊'], ['bad', '🔥 必錯']].forEach(([val, lbl]) => {
+        const mb = el('button', 'm-btn' + (m === val ? ' sel-' + val : ''), lbl); mb.type = 'button';
+        mb.addEventListener('click', () => {
+          state.mastery[p.id] = val;
+          if (val === 'bad' && !state.mistakes.includes(p.id)) state.mistakes.push(p.id);
+          if (val === 'good') state.mistakes = state.mistakes.filter((x) => x !== p.id);
+          saveState(state); renderBank();
+        });
+        mGroup.appendChild(mb);
+      });
+      const nBtn = el('button', 'm-btn', state.notes[p.id] ? '📝 有筆記' : '📝 記筆記'); nBtn.type = 'button';
+      nBtn.addEventListener('click', () => openNoteSlot(p.id, p.code + ' 筆記')); mGroup.appendChild(nBtn);
+      acts.appendChild(toggleSol); acts.appendChild(mGroup); card.appendChild(acts);
+
+      const sol = el('div', 'sol-panel'); sol.hidden = !expandAllSol;
+      toggleSol.addEventListener('click', () => { sol.hidden = !sol.hidden; toggleSol.setAttribute('aria-expanded', String(!sol.hidden)); toggleSol.textContent = sol.hidden ? '👁️ 先自己算完 → 點擊展開詳解與標準答案 ▼' : '🙈 收合詳解 ▲'; if (typeof titleEl !== 'undefined') titleEl.textContent = sol.hidden ? cleanTitle : fullTitle; });
+      sol.appendChild(el('div', 'sec-tag', viewMode === 'full' ? '📘 白紙保母級完全不跳步詳算' : '⚡ 考場滿分精簡骨架'));
+      const ol = el('ol', 'step-ol');
+      (viewMode === 'full' ? p.babySteps : p.compactSteps).forEach((st) => ol.appendChild(elRich('li', '', st)));
+      sol.appendChild(ol);
+      if (viewMode === 'full' && p.assistSvg) { const aw = el('div', 'assist-wrap'); aw.appendChild(el('div', 'sec-tag', '🔎 【解題輔助標註圖】（與原題附圖完全分離）')); mountStaticSvg(aw, p.assistSvg); sol.appendChild(aw); }
+      const ans = elRich('div', 'ans-red maskable', '🎯 標準答案：' + p.finalAnswer);
+      ans.addEventListener('click', () => ans.classList.toggle('peeked')); sol.appendChild(ans);
+      if (p.erratum) sol.appendChild(elRich('div', 'err-banner', p.erratum));
+      (p.pitfalls || []).forEach((pf) => sol.appendChild(elRich('div', 'pit-banner', pf)));
+      card.appendChild(sol); root.appendChild(card);
+    });
+  });
+}
+
+let activeSymCat = 'all';
+function renderSymbols() {
+  const root = document.getElementById('tab-symbols'); root.textContent = '';
+  const intro = el('div', 'info-banner');
+  intro.appendChild(elRich('div', '', '**🔤 微算機概論暫存器＆協定速查字典（STM32 五大單元！）** — 看到題目裡任何希臘字母、向量帽或大寫/小寫分不清楚時，直接點分類秒查白話物理意義與單位！'));
+  root.appendChild(intro);
+
+  const bar = el('div', 'filter-bar');
+  [{ id: 'all', lbl: '全部符號' }, ...DATA.symbolDict.map((g, i) => ({ id: String(i), lbl: g.cat }))].forEach((o) => {
+    const b = el('button', 'chip' + (activeSymCat === o.id ? ' active' : ''), o.lbl); b.type = 'button';
+    b.addEventListener('click', () => { activeSymCat = o.id; renderSymbols(); }); bar.appendChild(b);
+  });
+  root.appendChild(bar);
+
+  DATA.symbolDict.forEach((grp, idx) => {
+    if (activeSymCat !== 'all' && activeSymCat !== String(idx)) return;
+    const panel = el('div', 'tool-panel');
+    panel.appendChild(el('h3', 'panel-h3', grp.cat));
+    grp.rows.forEach((r) => {
+      const sc = el('div', 'sym-card');
+      const top = el('div', 'sym-top');
+      top.appendChild(elRich('strong', '', r.sym));
+      top.appendChild(el('span', '', '— ' + r.name));
+      const u = el('span', 'sym-unit'); renderRichText(u, '單位：' + r.unit); top.appendChild(u);
+      sc.appendChild(top);
+      sc.appendChild(elRich('div', '', r.meaning));
+      panel.appendChild(sc);
+    });
+    root.appendChild(panel);
+  });
+}
+
+let flashDeck = [], flashIdx = 0, flashFlipped = false;
+function initFlashDeck(count = 5) { flashDeck = [...DATA.flashcards].sort(() => Math.random() - 0.5).slice(0, Math.min(count, DATA.flashcards.length)); flashIdx = 0; flashFlipped = false; renderFlash(); }
+function renderFlash() {
+  const root = document.getElementById('tab-flash'); root.textContent = '';
+  const wrap = el('div', 'flash-wrap'), top = el('div', 'inline-actions'); top.style.justifyContent = 'center';
+  const b5 = el('button', 'btn-sm active', '⚡ 抽 5 張（5 分鐘通勤）'); b5.addEventListener('click', () => initFlashDeck(5));
+  const b15 = el('button', 'btn-sm', '抽 15 張加練'); b15.addEventListener('click', () => initFlashDeck(15));
+  top.appendChild(b5); top.appendChild(b15); wrap.appendChild(top);
+  if (!flashDeck.length) initFlashDeck(5);
+  const c = flashDeck[flashIdx];
+  wrap.appendChild(el('div', 'sec-tag', '進度：第 ' + (flashIdx + 1) + ' / ' + flashDeck.length + ' 張（點擊卡片翻面）'));
+  const card = el('div', 'flash-card'); card.setAttribute('role', 'button'); card.tabIndex = 0;
+  card.appendChild(el('span', 'flash-cat', c.cat));
+  card.appendChild(elRich('div', 'flash-text', flashFlipped ? c.back : c.front));
+  card.appendChild(el('div', 'flash-hint', flashFlipped ? '👆 再點一次翻回題目' : '👆 點一下揭曉答案'));
+  const flip = () => { flashFlipped = !flashFlipped; renderFlash(); };
+  card.addEventListener('click', flip); card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
+  wrap.appendChild(card);
+  const rate = el('div', 'flash-rate');
+  [['good', '✅ 熟悉下一張'], ['mid', '🤔 模糊下一張'], ['bad', '🔥 必錯收錄']].forEach(([val, lbl]) => {
+    const rb = el('button', 'm-btn', lbl);
+    rb.addEventListener('click', () => { state.mastery['fc_' + c.front.slice(0, 18)] = val; saveState(state); flashIdx = (flashIdx + 1) % flashDeck.length; flashFlipped = false; showToast(val === 'bad' ? '已標記必錯加強！' : '已紀錄熟練度'); renderFlash(); });
+    rate.appendChild(rb);
+  });
+  wrap.appendChild(rate); root.appendChild(wrap);
+}
+
+let quizItems = [], quizPicked = {}, quizSubmitted = false, quizSec = 0, quizTimerId = null;
+function formatSec(s) { return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+function startQuiz(minutes, onlyMistakes) {
+  clearInterval(quizTimerId);
+  const base = onlyMistakes ? DATA.quiz.filter((q) => state.mistakes.includes(q.id)) : DATA.quiz;
+  quizItems = (base.length ? base : DATA.quiz).slice().sort(() => Math.random() - 0.5);
+  quizPicked = {}; quizSubmitted = false; quizSec = minutes * 60;
+  if (minutes > 0) quizTimerId = setInterval(() => { quizSec--; const tp = document.getElementById('quizTimer'); if (tp) tp.textContent = '⏱️ ' + formatSec(Math.max(0, quizSec)); if (quizSec <= 0) { clearInterval(quizTimerId); submitQuiz(); } }, 1000);
+  renderQuiz();
+}
+function submitQuiz() {
+  clearInterval(quizTimerId); quizSubmitted = true; let score = 0;
+  quizItems.forEach((q) => { if (quizPicked[q.id] === q.ans) { score++; state.mistakes = state.mistakes.filter((x) => x !== q.id); } else if (!state.mistakes.includes(q.id)) state.mistakes.push(q.id); });
+  saveState(state); showToast('得分：' + score + ' / ' + quizItems.length + '（錯題已自動收進錯題本！）'); renderQuiz();
+}
+function renderQuiz() {
+  const root = document.getElementById('tab-quiz'); root.textContent = '';
+  if (!quizItems.length) quizItems = DATA.quiz.slice();
+  const head = el('div', 'quiz-head'), btns = el('div', 'inline-actions');
+  [['不限時重抽', 0, false], ['30分模考', 30, false], ['60分模考', 60, false], ['🔥 只練錯題本', 0, true]].forEach(([lbl, m, onlyM]) => {
+    const b = el('button', 'btn-sm', lbl); b.addEventListener('click', () => startQuiz(m, onlyM)); btns.appendChild(b);
+  });
+  head.appendChild(btns);
+  const tp = el('div', 'timer-pill mono', quizSec > 0 ? '⏱️ ' + formatSec(quizSec) : '⏱️ 自由練習'); tp.id = 'quizTimer'; head.appendChild(tp); root.appendChild(head);
+  quizItems.forEach((q, idx) => {
+    const qc = el('div', 'q-card');
+    qc.appendChild(el('div', 'sec-tag', '第 ' + (idx + 1) + ' 題 ｜ ' + q.level));
+    qc.appendChild(elRich('div', 'orig-en', q.q));
+    q.opts.forEach((op, oi) => {
+      let cls = 'opt-btn';
+      if (!quizSubmitted && quizPicked[q.id] === oi) cls += ' picked';
+      if (quizSubmitted) { if (oi === q.ans) cls += ' correct'; else if (quizPicked[q.id] === oi) cls += ' wrong'; }
+      const ob = elRich('button', cls, String.fromCharCode(65 + oi) + '. ' + op); ob.type = 'button'; ob.disabled = quizSubmitted;
+      ob.addEventListener('click', () => { quizPicked[q.id] = oi; renderQuiz(); }); qc.appendChild(ob);
+    });
+    if (quizSubmitted) qc.appendChild(elRich('div', 'err-banner', '📖 詳解：' + q.exp));
+    root.appendChild(qc);
+  });
+  if (!quizSubmitted) { const sub = el('button', 'btn-toggle active', '✅ 交卷批改並自動歸檔錯題'); sub.style.width = '100%'; sub.addEventListener('click', submitQuiz); root.appendChild(sub); }
+}
+
+function renderTools(root) {
+  root.textContent = '';
+
+  const card0 = el('div', 'tool-panel');
+  card0.appendChild(elRich('h3', 'panel-h3', '⚡ 工具 0（黑板必考）：12-bit ADC 電壓 ⇄ 十六進位 ＆ 300V 分壓即時計算器'));
+  const fRow = el('div', 'inline-actions');
+  const pRow = el('div', 'inline-actions');
+  const mkInp = (lbl, def, type = 'number') => {
+    const b = el('label', 'btn-sm'); b.style.display = 'inline-flex'; b.style.alignItems = 'center'; b.style.gap = '4px';
+    b.appendChild(document.createTextNode(lbl + ': '));
+    const i = document.createElement('input'); i.type = type; if (type === 'number') i.step = 'any'; i.value = String(def);
+    i.style.width = '70px'; i.style.padding = '2px 4px'; i.style.border = '1px solid #cbd5e1'; i.style.borderRadius = '4px';
+    b.appendChild(i); fRow.appendChild(b); return i;
+  };
+  const iBus = mkInp('滿載母線 (V)', 300);
+  const iRef = mkInp('ADC Vref (V)', 3);
+  const iVin = mkInp('待測電壓 (V)', 56.18);
+  const iHex = mkInp('或輸入 Hex', '2FF', 'text');
+  const out0 = el('div', ''); out0.style.marginTop = '8px';
+  const addL0 = (k, v) => { const d = el('div', 'coord-row'); d.appendChild(el('strong', '', k + '：')); d.appendChild(el('span', '', v)); out0.appendChild(d); };
+  function updAdc(fromHex) {
+    out0.textContent = '';
+    const vbus = Math.max(0.1, parseFloat(iBus.value) || 300);
+    const vref = Math.max(0.1, parseFloat(iRef.value) || 3);
+    const ratio = vbus / vref;
+    if (fromHex) {
+      const dec = Math.max(0, Math.min(4095, parseInt(String(iHex.value).replace(/^0x/i, '').replace(/h$/i, ''), 16) || 0));
+      const vEst = (dec / 4096) * vbus;
+      iVin.value = vEst.toFixed(2);
+      addL0('Hex 轉十進位', '0x' + dec.toString(16).toUpperCase() + 'H = ' + dec + ' (滿載 4096)');
+      addL0('🎯 反推母線真實電壓 V_BUS', dec + ' / 4096 × ' + vbus + ' V = ' + vEst.toFixed(2) + ' V（MCU 腳位電壓 ' + (vEst / ratio).toFixed(3) + ' V）');
+    } else {
+      const vin = Math.max(0, Math.min(vbus, parseFloat(iVin.value) || 0));
+      const dec = Math.round((vin / vbus) * 4095);
+      const hex = dec.toString(16).toUpperCase().padStart(3, '0');
+      iHex.value = hex;
+      addL0('🎯 12-bit 數位讀值', dec + ' ＝ 0x' + hex + 'H（1 LSB = ' + ((vref / 4096) * 1000).toFixed(2) + ' mV）');
+    }
+    if (ratio > 1.001) addL0('🔌 分壓電阻比 R₁ : R₂', '1 : ' + Number((ratio - 1).toFixed(2)) + '（若 R₁ = 10 kΩ，則 R₂ = ' + Number(((ratio - 1) * 10).toFixed(1)) + ' kΩ）');
+    else addL0('🔌 直接輸入模式', '母線 = Vref，無需分壓電阻！');
+  }
+  [iBus, iRef, iVin].forEach(x => x.addEventListener('input', () => updAdc(false)));
+  iHex.addEventListener('input', () => updAdc(true));
+  [
+    ['📌 黑板題 1：2.0V / 3.6V → 0x8E3', () => { iBus.value = 3.6; iRef.value = 3.6; iVin.value = 2.0; updAdc(false); }],
+    ['📌 黑板題 2：300V 分壓 0x2FFH → 56.18V', () => { iBus.value = 300; iRef.value = 3; iHex.value = '2FF'; updAdc(true); }],
+    ['📌 課本例：5V 0xF0 → 292.8mV', () => { iBus.value = 5; iRef.value = 5; iHex.value = 'F0'; updAdc(true); }]
+  ].forEach(([lbl, fn]) => { const b = el('button', 'btn-sm', lbl); b.type = 'button'; b.addEventListener('click', fn); pRow.appendChild(b); });
+  card0.appendChild(pRow); card0.appendChild(fRow); card0.appendChild(out0); root.appendChild(card0);
+  updAdc(true);
+
+  const card1 = el('div', 'tool-panel');
+  card1.appendChild(elRich('h3', 'panel-h3', '⏱️ 工具 1（Timer 必考）：STM32 PWM 週期／頻率 ＆ SysTick 1 ms 即時計算器'));
+  const f1 = el('div', 'inline-actions');
+  const mkI1 = (lbl, def) => {
+    const b = el('label', 'btn-sm'); b.style.display = 'inline-flex'; b.style.alignItems = 'center'; b.style.gap = '4px';
+    b.appendChild(document.createTextNode(lbl + ': '));
+    const i = document.createElement('input'); i.type = 'number'; i.step = 'any'; i.value = String(def);
+    i.style.width = '68px'; i.style.padding = '2px 4px'; i.style.border = '1px solid #cbd5e1'; i.style.borderRadius = '4px';
+    b.appendChild(i); f1.appendChild(b); return i;
+  };
+  const iClk = mkI1('TIMxCLK (MHz)', 72), iPsc = mkI1('PSC', 71), iArr = mkI1('ARR (Period)', 999), iCcr = mkI1('CCR (Pulse)', 250);
+  const out1 = el('div', ''); out1.style.marginTop = '8px';
+  function updPwm() {
+    out1.textContent = '';
+    const clk = (parseFloat(iClk.value) || 72) * 1e6;
+    const psc = Math.max(0, parseFloat(iPsc.value) || 0);
+    const arr = Math.max(0, parseFloat(iArr.value) || 0);
+    const ccr = Math.max(0, parseFloat(iCcr.value) || 0);
+    const T = ((arr + 1) * (psc + 1)) / clk;
+    const f = 1 / T;
+    const duty = Math.min(100, (ccr / (arr + 1)) * 100);
+    const addL = (k, v) => { const d = el('div', 'coord-row'); d.appendChild(el('strong', '', k + '：')); d.appendChild(el('span', '', v)); out1.appendChild(d); };
+    addL('🎯 PWM 輸出週期 T', (T * 1000).toFixed(4) + ' ms（公式：(ARR+1)(PSC+1)/TIMxCLK）');
+    addL('🎯 PWM 輸出頻率 f & Duty', (f >= 1000 ? (f / 1000).toFixed(3) + ' kHz' : f.toFixed(2) + ' Hz') + ' ｜ PWM 1 向上占空比 ≈ ' + duty.toFixed(1) + '%');
+    addL('⏱️ 同頻率 SysTick 1 ms 初始值', Math.round(clk / 1000) + ' 次（1→0 觸發中斷）');
+  }
+  [iClk, iPsc, iArr, iCcr].forEach(x => x.addEventListener('input', updPwm));
+  card1.appendChild(f1); card1.appendChild(out1); root.appendChild(card1);
+  updPwm();
+
+  const card2 = el('div', 'tool-panel');
+  card2.appendChild(el('h3', 'panel-h3', '🧭 工具 2：STM32 Clock Tree 向量架構總圖'));
+  DATA.toolbox.forEach(tb => {
+    const box = el('div', 'sym-card');
+    box.appendChild(elRich('strong', '', tb.title));
+    box.appendChild(elRich('div', '', '💡 ' + tb.analogy));
+    if (tb.svg) { const sw = el('div', 'assist-wrap'); mountStaticSvg(sw, tb.svg); box.appendChild(sw); }
+    box.appendChild(elRich('div', '', tb.formula));
+    box.appendChild(elRich('div', 'err-banner', tb.steps));
+    card2.appendChild(box);
+  });
+  root.appendChild(card2);
+}
+
+function openNoteSlot(slot, label) { activeNoteSlot = slot; document.getElementById('noteSlotTitle').textContent = label; document.getElementById('noteInput').value = state.notes[slot] || ''; document.getElementById('noteDrawer').classList.add('open'); }
+document.getElementById('noteFab').addEventListener('click', () => { const dr = document.getElementById('noteDrawer'); if (dr.classList.contains('open')) dr.classList.remove('open'); else openNoteSlot('general', DATA.name + ' 總筆記'); });
+document.getElementById('noteClose').addEventListener('click', () => document.getElementById('noteDrawer').classList.remove('open'));
+document.getElementById('noteInput').addEventListener('input', (e) => { state.notes[activeNoteSlot] = e.target.value; saveState(state); });
+document.getElementById('btnCopyNote').addEventListener('click', () => copyText(state.notes[activeNoteSlot] || '', '已複製本則筆記'));
+document.getElementById('btnExportJson').addEventListener('click', () => downloadFile(DATA.slug + '_notes.json', JSON.stringify({ ...state, exportedAt: new Date().toISOString() }, null, 2), 'application/json'));
+document.getElementById('btnExportMd').addEventListener('click', () => {
+  const lines = ['# ' + DATA.name + ' 複習筆記', ''];
+  Object.keys(state.notes).forEach((k) => { if (state.notes[k]) lines.push('## [SLOT:' + k + ']', state.notes[k], ''); });
+  downloadFile(DATA.slug + '_notes.md', lines.join('\n'), 'text/markdown');
+});
+document.getElementById('btnSyncOpen').addEventListener('click', () => { document.getElementById('syncText').value = JSON.stringify({ ...state, exportedAt: new Date().toISOString() }); document.getElementById('syncModal').classList.add('open'); });
+document.getElementById('btnCloseSync').addEventListener('click', () => document.getElementById('syncModal').classList.remove('open'));
+document.getElementById('btnCopySync').addEventListener('click', () => copyText(document.getElementById('syncText').value, '已複製同步碼！貼到另一台裝置即可合併'));
+document.getElementById('btnApplySync').addEventListener('click', () => {
+  const txt = document.getElementById('syncText').value.trim();
+  if (!txt || txt.length > MAX_IMPORT_BYTES) { showToast('同步內容無效或超過上限'); return; }
+  try {
+    const parsed = JSON.parse(txt);
+    if (parsed.schemaVersion !== 1 || parsed.topic !== DATA.id) { showToast('匯入失敗：科目或 schemaVersion 不符'); return; }
+    state = sanitizeImport(parsed, state); saveState(state); renderBank(); renderQuiz();
+    document.getElementById('syncModal').classList.remove('open'); showToast('✅ 已安全合併進度與筆記！');
+  } catch (_) { showToast('JSON 格式解析失敗'); }
+});
+document.getElementById('btnFull').addEventListener('click', () => { viewMode = 'full'; document.getElementById('btnFull').classList.add('active'); document.getElementById('btnCompact').classList.remove('active'); renderBank(); });
+document.getElementById('btnCompact').addEventListener('click', () => { viewMode = 'compact'; document.getElementById('btnCompact').classList.add('active'); document.getElementById('btnFull').classList.remove('active'); renderBank(); });
+document.getElementById('btnMask').addEventListener('click', () => { const on = document.body.classList.toggle('mask-on'); const b = document.getElementById('btnMask'); b.classList.toggle('active', on); b.textContent = '🙈 考前遮蔽：' + (on ? '開（點擊揭曉）' : '關'); });
+document.querySelectorAll('.tab-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const target = btn.getAttribute('data-tab');
+    document.querySelectorAll('.tab-btn').forEach((x) => x.classList.toggle('active', x === btn));
+    document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('active', p.id === 'tab-' + target));
+    if (target === 'symbols') renderSymbols();
+    if (target === 'flash') renderFlash();
+    if (target === 'quiz') renderQuiz();
+    if (target === 'tools') renderTools(document.getElementById('tab-tools'));
+  });
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { document.getElementById('noteDrawer').classList.remove('open'); document.getElementById('syncModal').classList.remove('open'); } });
+
+updateProgressSummary(); renderBank(); renderSymbols(); renderTools(document.getElementById('tab-tools'));
+</script>
+</body>
+</html>

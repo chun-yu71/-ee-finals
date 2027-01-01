@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<title>工程數學｜36題純手算互動學習網站</title>
+<style>
+  :root { --pri: #6D28D9; --dark: #4C1D95; --light: #F5F3FF; --bdr: #C4B5FD; --acc: #5B21B6; --bg: #F8FAFC; --card: #FFFFFF; --ink: #0F172A; --muted: #475569; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif; background: var(--bg); color: var(--ink); font-size: 15px; line-height: 1.78; padding-bottom: 84px; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Consolas, "Microsoft JhengHei", monospace; }
+  
+  .math-inline {
+    font-family: "Cambria Math", "STIX Two Math", "Times New Roman", Georgia, serif;
+    font-size: 1.07em; line-height: 1.25; white-space: normal;
+  }
+  .math-block {
+    font-family: "Cambria Math", "STIX Two Math", "Times New Roman", Georgia, serif;
+    font-size: 1.11em; line-height: 1.32; margin: 5px 0; padding: 5px 10px;
+    background: rgba(255,255,255,0.82); border-radius: 6px; text-align: center;
+    border: 1px solid #E2E8F0; overflow-x: auto;
+  }
+  .m-var { font-style: italic; font-weight: 500; }
+  .m-num, .m-func, .m-txt, .m-sym { font-style: normal; }
+  .m-func { margin-right: 0.14em; }
+  .m-bf { font-weight: 800; font-style: normal; }
+  .m-bf .m-var { font-style: normal; font-weight: 800; }
+  .m-bin { margin: 0 0.2em; }
+  .m-sp { display: inline-block; width: 0.28em; }
+  .m-prime { font-style: normal; margin-left: 0.04em; }
+  .m-sup { font-size: 0.72em; vertical-align: 0.45em; line-height: 0; margin-left: 0.03em; }
+  .m-sub { font-size: 0.72em; vertical-align: -0.26em; line-height: 0; margin-left: 0.03em; }
+  .m-sc-wrap { display: inline-flex; align-items: baseline; }
+  .m-subsup { display: inline-flex; flex-direction: column; font-size: 0.68em; line-height: 1.05; vertical-align: middle; margin-left: 0.06em; text-align: left; }
+  .m-sup-s { transform: translateY(-0.18em); }
+  .m-sub-s { transform: translateY(0.12em); }
+  .m-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 0.16em; line-height: 1.15; font-size: 0.92em; }
+  .m-num-box { padding: 0 0.24em 0.08em; border-bottom: 1.15px solid currentColor; text-align: center; }
+  .m-den-box { padding: 0.08em 0.24em 0; text-align: center; }
+  .m-sqrt { display: inline-flex; align-items: stretch; vertical-align: middle; margin: 0 0.1em; }
+  .m-rad { font-size: 1.2em; line-height: 1; margin-right: -0.04em; transform: translateY(0.06em); }
+  .m-rad-body { border-top: 1.2px solid currentColor; padding: 0.12em 0.22em 0 0.14em; display: inline-block; line-height: 1.35; }
+  .m-mat { display: inline-flex; align-items: stretch; vertical-align: middle; margin: 2px 0.2em; }
+  .m-br-l { width: 5px; border: 1.5px solid currentColor; border-right: none; border-radius: 2px 0 0 2px; }
+  .m-br-r { width: 5px; border: 1.5px solid currentColor; border-left: none; border-radius: 0 2px 2px 0; }
+  .m-mat-tbl { border-collapse: collapse; margin: 0 2px; }
+  .m-mat-tbl td { padding: 1px 6px; text-align: center; font-size: 0.92em; line-height: 1.25; }
+  .m-bigop { display: inline-flex; align-items: center; vertical-align: middle; margin: 0 0.1em; }
+  .m-big-sym { font-size: 1.52em; line-height: 0.95; font-weight: 400; }
+  .m-big-lims { display: inline-flex; flex-direction: column; justify-content: space-between; font-size: 0.65em; line-height: 1.05; margin-left: 0.05em; height: 2.1em; }
+  .m-big-hi, .m-big-lo { align-self: flex-start; }
+  .m-lim { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1; margin: 0 0.16em; }
+  .m-lim-w { font-style: normal; }
+  .m-lim-lo { font-size: 0.66em; margin-top: 1px; }
+  .m-acc { display: inline-block; position: relative; line-height: 1.1; }
+  .m-acc-mark { position: absolute; left: 50%; transform: translateX(-50%); top: -0.46em; font-size: 0.78em; line-height: 1; font-style: normal; font-weight: 700; pointer-events: none; }
+  .m-acc-dot .m-acc-mark { top: -0.42em; font-size: 0.95em; }
+  .m-acc-vec .m-acc-mark { top: -0.52em; font-size: 0.72em; }
+  .m-acc-base { display: inline-block; }
+
+
+  .topbar { position: sticky; top: 0; z-index: 40; background: linear-gradient(135deg, var(--dark), var(--pri)); color: #FFF; padding: 12px 16px; box-shadow: 0 3px 12px rgba(15,23,42,0.16); }
+  .topbar-inner { max-width: 1020px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .brand-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .home-btn { color: #FFF; text-decoration: none; font-weight: 800; font-size: 13px; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.4); padding: 7px 12px; border-radius: 999px; min-height: 44px; display: inline-flex; align-items: center; }
+  .site-title { margin: 0; font-size: 19px; font-weight: 900; }
+  .calc-badge { background: #FEF08A; color: #1E293B; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; }
+
+  .controls-bar { background: #FFFFFF; border-bottom: 2px solid var(--bdr); padding: 10px 16px; }
+  .controls-inner { max-width: 1020px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+  .toggle-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  .btn-toggle, .btn-sm { min-height: 44px; padding: 8px 14px; border-radius: 10px; border: 1.5px solid var(--bdr); background: #FFFFFF; color: var(--dark); font-weight: 800; font-size: 13.5px; cursor: pointer; }
+  .btn-toggle.active, .btn-sm.active { background: var(--pri); color: #FFFFFF; border-color: var(--pri); }
+  .btn-mask.active { background: #DC2626; color: #FFFFFF; border-color: #DC2626; }
+
+  .nav-tabs { max-width: 1020px; margin: 12px auto 0; padding: 0 16px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .tab-btn { flex: 1; min-width: 120px; min-height: 46px; border: 1.5px solid var(--bdr); background: #FFFFFF; color: var(--dark); border-radius: 12px; font-size: 14px; font-weight: 800; cursor: pointer; }
+  .tab-btn.active { background: var(--pri); color: #FFFFFF; border-color: var(--pri); box-shadow: 0 3px 10px rgba(0,0,0,0.12); }
+
+  main { max-width: 1020px; margin: 14px auto; padding: 0 16px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .info-banner { background: var(--light); border: 1.5px solid var(--bdr); border-left: 5px solid var(--pri); border-radius: 12px; padding: 12px 15px; margin-bottom: 12px; }
+  .info-banner summary { font-weight: 800; color: var(--dark); cursor: pointer; min-height: 36px; display: flex; align-items: center; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .chip { min-height: 40px; padding: 6px 12px; border-radius: 999px; border: 1.5px solid #CBD5E1; background: #FFF; color: #334155; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .chip.active { background: var(--dark); color: #FFF; border-color: var(--dark); }
+
+  .prob-card { background: var(--card); border: 1.5px solid #CBD5E1; border-radius: 14px; margin-bottom: 16px; overflow: hidden; box-shadow: 0 2px 6px rgba(15,23,42,0.05); }
+  .prob-head { background: var(--dark); color: #FFF; padding: 11px 15px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+  .prob-title { margin: 0; font-size: 15.5px; font-weight: 800; }
+  .prob-meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .tag-pill { background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+  .tag-s { background: #DC2626; }
+  .tag-a { background: #D97706; }
+
+  .orig-sec { padding: 13px 15px; background: #FFF; border-bottom: 1.5px dashed #CBD5E1; }
+  .sec-tag { font-size: 12px; font-weight: 800; color: #475569; margin-bottom: 5px; }
+  .orig-en { font-weight: 600; color: #0F172A; margin-bottom: 6px; line-height: 1.9; overflow-x: auto; }
+  .orig-zh { color: #334155; font-size: 14.5px; line-height: 1.85; }
+  .svg-holder { margin-top: 8px; overflow-x: auto; }
+
+  .prob-actions { padding: 10px 15px; background: #F8FAFC; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+  .mastery-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  .m-btn { min-height: 44px; padding: 6px 12px; border-radius: 9px; border: 1.5px solid #CBD5E1; background: #FFF; font-weight: 700; font-size: 13px; cursor: pointer; }
+  .m-btn.sel-good { background: #059669; color: #FFF; border-color: #059669; }
+  .m-btn.sel-mid { background: #D97706; color: #FFF; border-color: #D97706; }
+  .m-btn.sel-bad { background: #DC2626; color: #FFF; border-color: #DC2626; }
+
+  .sol-panel { padding: 14px 15px; background: #FAFCFF; border-top: 1px solid #E2E8F0; }
+  .step-ol { margin: 6px 0 10px; padding-left: 20px; }
+  .step-ol li { margin-bottom: 10px; line-height: 1.95; }
+  .assist-wrap { border: 1.5px solid var(--bdr); background: var(--light); border-radius: 10px; padding: 10px; margin: 10px 0; overflow-x: auto; }
+  .ans-red { border: 2px solid #DC2626; background: #FEF2F2; color: #991B1B; border-radius: 10px; padding: 10px 13px; font-weight: 700; font-size: 15.2px; line-height: 1.95; margin-top: 8px; cursor: pointer; overflow-x: auto; }
+  body.mask-on .maskable { background: #1E293B !important; color: transparent !important; user-select: none; border-color: #334155 !important; }
+  body.mask-on .maskable.peeked { background: #FEF2F2 !important; color: #991B1B !important; border-color: #DC2626 !important; }
+  .err-banner { margin-top: 8px; padding: 8px 12px; background: #FFFBEB; border-left: 4px solid #D97706; color: #92400E; font-size: 13.5px; border-radius: 4px; line-height: 1.85; }
+  .pit-banner { margin-top: 8px; padding: 8px 12px; background: #FFF1F2; border-left: 4px solid #E11D48; color: #9F1239; font-size: 13.5px; border-radius: 4px; line-height: 1.85; }
+
+  .flash-wrap { max-width: 560px; margin: 0 auto; text-align: center; }
+  .flash-card { min-height: 240px; background: #FFF; border: 2.5px solid var(--pri); border-radius: 18px; padding: 24px 18px; display: flex; flex-direction: column; justify-content: center; align-items: center; cursor: pointer; box-shadow: 0 8px 24px rgba(15,23,42,0.08); margin: 12px 0; }
+  .flash-cat { background: var(--light); color: var(--dark); border: 1px solid var(--bdr); padding: 4px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 800; margin-bottom: 12px; }
+  .flash-text { font-size: 16px; font-weight: 700; line-height: 1.9; width: 100%; overflow-x: auto; }
+  .flash-hint { margin-top: 14px; font-size: 12.5px; color: var(--muted); }
+  .flash-rate { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 10px; }
+
+  .quiz-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 12px; background: #FFF; padding: 12px; border-radius: 12px; border: 1.5px solid var(--bdr); }
+  .timer-pill { font-size: 16px; font-weight: 900; color: #DC2626; background: #FEF2F2; padding: 6px 12px; border-radius: 999px; border: 1.5px solid #FCA5A5; }
+  .q-card { background: #FFF; border: 1.5px solid #CBD5E1; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+  .opt-btn { display: block; width: 100%; text-align: left; min-height: 46px; padding: 10px 14px; margin-top: 7px; border: 1.5px solid #CBD5E1; border-radius: 10px; background: #FFF; font-size: 14.5px; cursor: pointer; font-weight: 600; line-height: 1.85; }
+  .opt-btn.picked { border-color: var(--pri); background: var(--light); color: var(--dark); font-weight: 800; }
+  .opt-btn.correct { border-color: #059669; background: #ECFDF5; color: #065F46; }
+  .opt-btn.wrong { border-color: #DC2626; background: #FEF2F2; color: #991B1B; }
+
+  .tool-panel { background: #FFF; border: 1.5px solid var(--bdr); border-radius: 14px; padding: 16px; margin-bottom: 16px; }
+  .panel-h3 { margin: 0 0 12px; color: var(--dark); font-size: 16px; }
+  .inline-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  .coord-info { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .coord-row { background: #F8FAFC; padding: 8px 10px; border-radius: 8px; border-left: 4px solid var(--pri); font-size: 14.2px; line-height: 1.88; overflow-x: auto; }
+  .sym-card { background: #F8FAFC; border: 1px solid #CBD5E1; border-left: 4px solid var(--pri); border-radius: 9px; padding: 9px 12px; margin-bottom: 8px; }
+  .sym-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; margin-bottom: 4px; }
+  .sym-unit { background: var(--light); color: var(--dark); border: 1px solid var(--bdr); padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+  .drill-q { font-weight: 700; font-size: 15.5px; margin-bottom: 8px; line-height: 1.9; }
+  .drill-hint { background: #FFFBEB; padding: 8px 10px; border-radius: 8px; margin-top: 6px; color: #92400E; font-weight: 700; line-height: 1.85; }
+  .drill-ans { background: #ECFDF5; padding: 8px 10px; border-radius: 8px; margin-top: 6px; color: #065F46; font-weight: 800; line-height: 1.9; }
+
+  .note-fab { position: fixed; right: 16px; bottom: 78px; z-index: 50; min-height: 48px; padding: 10px 16px; border-radius: 999px; border: none; background: var(--dark); color: #FFF; font-weight: 800; font-size: 14px; cursor: pointer; box-shadow: 0 6px 18px rgba(15,23,42,0.28); }
+  .note-drawer { position: fixed; right: 16px; bottom: 132px; width: 340px; max-width: calc(100vw - 24px); background: #FFF; border: 2px solid var(--pri); border-radius: 16px; z-index: 60; box-shadow: 0 12px 32px rgba(15,23,42,0.24); display: none; flex-direction: column; overflow: hidden; }
+  .note-drawer.open { display: flex; }
+  .note-head { background: var(--pri); color: #FFF; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; font-weight: 800; }
+  .note-body { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .note-body textarea { width: 100%; min-height: 110px; border: 1.5px solid #CBD5E1; border-radius: 10px; padding: 8px; font-size: 14px; font-family: inherit; }
+  .note-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 80; display: none; align-items: center; justify-content: center; padding: 16px; }
+  .modal-bg.open { display: flex; }
+  .modal-box { background: #FFF; border-radius: 16px; max-width: 480px; width: 100%; padding: 18px; border: 2px solid var(--pri); }
+  .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 86px; z-index: 90; background: #0F172A; color: #FFF; padding: 10px 18px; border-radius: 999px; font-weight: 700; font-size: 13.5px; display: none; box-shadow: 0 6px 18px rgba(0,0,0,0.25); }
+  .toast.show { display: block; }
+  footer { max-width: 1020px; margin: 24px auto 12px; padding: 12px 16px; text-align: center; font-size: 12.5px; color: #64748B; border-top: 1px solid #CBD5E1; }
+
+  @media (max-width: 768px) {
+    .nav-tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; margin: 0; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); background: #FFFFFF; border-top: 2px solid var(--bdr); box-shadow: 0 -4px 12px rgba(15,23,42,0.08); }
+    .tab-btn { min-width: 0; font-size: 12.5px; padding: 6px 4px; border-radius: 10px; }
+    .note-drawer { left: 8px; right: 8px; bottom: 72px; width: auto; max-width: none; }
+  }
+
+  .kw-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; background: var(--light); border: 1px solid var(--bdr); border-radius: 10px; padding: 7px 10px; margin-bottom: 8px; }
+  .kw-lbl { font-size: 12px; font-weight: 900; color: var(--dark); }
+  .kw-chip { display: inline-block; background: #fff; border: 1px solid var(--pri); color: var(--dark); border-radius: 999px; padding: 2px 9px; font-size: 12px; font-weight: 700; }
+  .hint-scaf { background: #FFFBEB; border: 1.5px dashed #F59E0B; border-radius: 10px; padding: 8px 11px; margin-bottom: 10px; font-size: 13px; color: #78350F; }
+  .hint-scaf summary { cursor: pointer; font-weight: 900; color: #92400E; font-size: 12.8px; }
+  .hint-scaf-row { margin-top: 4px; line-height: 1.55; }
+  .code-chip { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.9em; background: #F1F5F9; color: #0F172A; border: 1px solid #CBD5E1; border-radius: 5px; padding: 0 4px; }
+
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-row">
+        <a class="home-btn" href="index.html">← 全科首頁</a>
+        <h1 class="site-title">工程數學（36 題純手算超詳解）</h1>
+        <span class="calc-badge">❌ 嚴禁計算機純手算</span>
+      </div>
+      <div id="progSummary" style="font-size:13px;font-weight:700;"></div>
+    </div>
+  </header>
+
+  <div class="controls-bar">
+    <div class="controls-inner">
+      <div class="toggle-group">
+        <button id="btnFull" class="btn-toggle active" type="button">📘 白紙保母超詳算</button>
+        <button id="btnCompact" class="btn-toggle" type="button">⚡ 考場精簡骨架</button>
+        <button id="btnMask" class="btn-toggle btn-mask" type="button">🙈 考前遮蔽：關</button>
+      </div>
+      <button id="btnSyncOpen" class="btn-sm" type="button">🔄 跨裝置同步 / 匯出入</button>
+    </div>
+  </div>
+
+  <nav class="nav-tabs" aria-label="功能切換">
+    <button class="tab-btn active" data-tab="bank" type="button">📚 36題分章庫</button>
+    <button class="tab-btn" data-tab="symbols" type="button">🔤 符號字典</button>
+    <button class="tab-btn" data-tab="flash" type="button">⚡ 5分快刷</button>
+    <button class="tab-btn" data-tab="quiz" type="button">⏱️ 仿真模考</button>
+    <button class="tab-btn" data-tab="tools" type="button">🛠️ 互動工具</button>
+  </nav>
+
+  <main>
+    <section id="tab-bank" class="panel active"></section>
+    <section id="tab-symbols" class="panel"></section>
+    <section id="tab-flash" class="panel"></section>
+    <section id="tab-quiz" class="panel"></section>
+    <section id="tab-tools" class="panel"></section>
+  </main>
+
+  <button id="noteFab" class="note-fab" type="button">📝 筆記</button>
+  <aside id="noteDrawer" class="note-drawer" aria-label="浮動筆記">
+    <div class="note-head">
+      <span id="noteSlotTitle">本頁筆記</span>
+      <button id="noteClose" class="btn-sm" style="min-height:32px;padding:2px 10px;" type="button">✕</button>
+    </div>
+    <div class="note-body">
+      <textarea id="noteInput" placeholder="在這裡記下易錯點、符號提醒或推導筆記..."></textarea>
+      <div class="note-btns">
+        <button id="btnCopyNote" class="btn-sm" type="button">複製本則</button>
+        <button id="btnExportJson" class="btn-sm" type="button">匯出 JSON</button>
+        <button id="btnExportMd" class="btn-sm" type="button">匯出 MD</button>
+      </div>
+    </div>
+  </aside>
+
+  <div id="syncModal" class="modal-bg" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <h3 style="margin-top:0;color:var(--dark);">🔄 iPad ↔ iPhone 學習進度與筆記同步</h3>
+      <p style="font-size:13.5px;color:#475569;margin-top:0;">把下方同步碼複製貼到另一台裝置即可合併保留所有筆記、熟練度與錯題本！</p>
+      <textarea id="syncText" style="width:100%;height:110px;border:1.5px solid #CBD5E1;border-radius:10px;padding:8px;font-family:monospace;font-size:12px;"></textarea>
+      <div class="inline-actions">
+        <button id="btnCopySync" class="btn-sm active" type="button">複製目前同步碼</button>
+        <button id="btnApplySync" class="btn-sm" type="button">合併匯入貼上內容</button>
+        <button id="btnCloseSync" class="btn-sm" type="button">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <footer>僅供電機工程學習、公式驗證與考前複習參考；全數 36 題皆經獨立程式數值與符號交叉驗算。</footer>
+
+<script>
+'use strict';
+const DATA = {"id":"math","slug":"engineering_math","name":"工程數學","enName":"Engineering Mathematics (Zill 6/e)","scopeLabel":"Ch.4 拉普拉斯 (18題) ＋ Ch.12 傅立葉級數 (12題) ＋ Ch.19 複變級數 (6題) ＝ 36 題純手算獨立展開","calcMode":"no_calc","calcShort":"❌ 嚴禁計算機純手算","priorityGuide":[{"tier":"🔥 S 級（期末必考主力 17 題）","desc":"Ch.4 IVP／步階／脈衝／聯立（含 4.6 #13 致命錯答抓包）、Ch.12 展開／半幅／強迫振動／複數式、Ch.19 根檢與泰勒展開。"},{"tier":"⭐ A 級（基礎與證明 19 題）","desc":"Ch.4 基本轉換／Gamma／Volterra／週期波、Ch.12 正交與 RMS 證明、Ch.19 數列與歐拉公式證明。"}],"cheatSheet90s":[{"title":"Ch.4 拉普拉斯轉換核心表","formula":"$\\mathcal{L}\\{t^n\\}=\\frac{n!}{s^{n+1}},\\; \\mathcal{L}\\{e^{at}\\}=\\frac{1}{s-a},\\; \\mathcal{L}\\{\\sin kt\\}=\\frac{k}{s^2+k^2},\\; \\mathcal{L}\\{\\cos kt\\}=\\frac{s}{s^2+k^2}$；第一平移 $s\\to s-a$；第二平移 $e^{-as}F(s)$；$\\mathcal{L}\\{\\delta(t-t_0)\\}=e^{-t_0 s}$；摺積 $F(s)G(s)$"},{"title":"Ch.12 傅立葉級數與複數式","formula":"$f(x)=\\frac{a_0}{2}+\\sum(a_n\\cos\\frac{n\\pi x}{p}+b_n\\sin\\frac{n\\pi x}{p})$；偶函數 $b_n=0$；複數式 $c_n=\\frac{1}{2p}\\int_{-p}^p f e^{-in\\pi x/p}dx$，$a_n=c_n+c_{-n},\\; b_n=i(c_n-c_{-n})$"},{"title":"Ch.19 複變級數與泰勒展開","formula":"根檢 $R=1/\\lim\\sqrt[n]{|a_n|}$；幾何 $\\frac{1}{1-w}=\\sum_{k=0}^\\infty w^k$；$R=$ 中心 $z_0$ 到最近奇異點距離；$e^{iz}=\\cos z+i\\sin z$"}],"calcTips":["❌ 嚴禁計算機！全部答案保留精確分數、根號與 $\\pi$。","解完任何 IVP 必做「3 秒代 $t=0$ 驗算」$y(0), y'(0)$！","展開泰勒級數必代 $z=z_0$ 驗首項 $= f(z_0)$！"],"errataSummary":[{"id":"SOL04 Sec 4.6 #13 (🔥 致命錯答!)","wrong":"$X_2$ 分子誤印 $s^2+5s+2$ 致末項正負相反","right":"正確分子 $s^3+5s+2$，末項必為 $-\\frac{2}{5\\sqrt{6}}\\sin\\sqrt{6}t$（驗 $x_2'(0)=0$ ✓）"},{"id":"SOL19 Sec 19.2 #25","wrong":"題頭將分子 $i$ 錯印成 $1$","right":"Zill 6/e p.887 原題分子為 $i$，展開首項 $-\\frac{1}{2}i$"},{"id":"SOL04 4.5 #11/#15/#20 & 4.6 #7","wrong":"#11 誤印 $-4y'$、#15 多係數 $k$、#20 多 $+k\\pi$、#7 看錯舊題","right":"全數已依 Zill 6/e 獨立重算修正！"},{"id":"SOL12 12.1 #12 & SOL19 19.1 #11","wrong":"積化和差漏加號／區間混用；實部漏係數 3","right":"$\\|1\\|=\\sqrt{2p}$；19.1 #11 實部 $\\frac{8n^2+3n}{4n^2+1}$。"}],"symbolDict":[{"cat":"🔄 Ch.4 拉普拉斯轉換符號","rows":[{"sym":"$\\mathcal{L}\\{f(t)\\},\\; \\mathcal{L}^{-1}$","name":"拉氏正／反轉換","unit":"無","meaning":"把微積分 ODE（$t$ 域）轉成代數加減乘除（$s$ 域），算完再翻回 $t$。"},{"sym":"$\\Gamma(\\alpha)$","name":"Gamma 函數","unit":"無","meaning":"分數階乘：$\\Gamma(n+1)=n!\\; \\Gamma(\\alpha+1)=\\alpha\\Gamma(\\alpha)\\; \\Gamma(1/2)=\\sqrt{\\pi}$。"},{"sym":"$\\mathcal{U}(t-a)$ vs. $\\delta(t-t_0)$","name":"步階 vs. 脈衝","unit":"無","meaning":"步階 $\\mathcal{L}=e^{-as}/s$；脈衝 $\\mathcal{L}=e^{-t_0 s}$（沒有除以 $s$！）。"}]},{"cat":"🌊 Ch.12 傅立葉級數符號","rows":[{"sym":"$p$ vs. $T=2p$","name":"半週期 vs. 基本週期","unit":"無","meaning":"傅立葉係數分母寫半週期 $p$，週期拉氏轉換分母 $1-e^{-sT}$ 寫全週期 $T$。"},{"sym":"$a_0/2,\\; a_n,\\; b_n$","name":"傅立葉實係數","unit":"無","meaning":"級數常數項永遠寫 $a_0/2$；偶函數 $b_n=0$、奇函數 $a_0=a_n=0$。"},{"sym":"$c_n$","name":"複數傅立葉係數","unit":"無","meaning":"求係數積分用負指數 $e^{-in\\pi x/p}$，寫回展開式用正指數 $e^{+in\\pi x/p}$。"}]},{"cat":"🌀 Ch.19 複變數級數符號","rows":[{"sym":"$|a+bi|=\\sqrt{a^2+b^2}$","name":"複數模長","unit":"無","meaning":"永遠是實部平方「加」虛部平方（絕不要代 $i^2=-1$ 變減號！）。"},{"sym":"$R=|z_{\\text{sing}}-z_0|$","name":"收斂半徑","unit":"無","meaning":"展開中心 $z_0$ 到最近奇異點（分母為 0 處）的距離！"}]}],"toolbox":[{"title":"工具 1｜部分分式「遮蓋法」5 秒純手算","analogy":"遇一次因式遮住該分母代根秒出係數；遇 $(2s+1)$ 反轉前必提 2！","formula":"$\\frac{C}{2s+1}=\\frac{C/2}{s+1/2} \\xrightarrow{\\mathcal{L}^{-1}} \\frac{C}{2}e^{-t/2}$","steps":"✅ 算完 IVP 必代 $t=0$ 驗 $y(0), y'(0)$！"},{"title":"工具 2｜傅立葉「DI 表格分部積分法」","analogy":"左欄連續微分 (D) 到 0、右欄連續積分 (I)，斜線配 $+,-,+,-$！","formula":"$\\int x\\cos nx\\,dx=\\frac{x\\sin nx}{n}+\\frac{\\cos nx}{n^2}$；$\\sin(n\\pi)=0,\\; \\cos(n\\pi)=(-1)^n$","steps":"✅ 對稱區間先判奇偶，直接砍半計算量！"},{"title":"工具 3｜複變幾何級數 $\\frac{1}{1-w}$ 三部曲","analogy":"① 硬湊 $(z-z_0)$ → ② 提常數變 $\\frac{1}{1-w}$ → ③ 套 $1+w+w^2+\\cdots$！","formula":"$\\frac{1}{3-z}=\\frac{1}{3-2i}\\cdot\\frac{1}{1-\\frac{z-2i}{3-2i}}=\\sum_{k=0}^\\infty\\frac{(z-2i)^k}{(3-2i)^{k+1}}$","steps":"✅ 代 $z=z_0$ 驗第一項 $= f(z_0)$！"}],"flashcards":[{"cat":"🔥 Ch.4 勘誤","front":"Sec 4.6 #13 雙彈簧系統 SOL04 的致命錯誤是什麼？","back":"$X_2(s)$ 分子應為 $s^3+5s+2$（非 $s^2+5s+2$），末項必為 **$-\\frac{2}{5\\sqrt{6}}\\sin\\sqrt{6}t$** 才滿足 $x_2'(0)=0$！"},{"cat":"Ch.4 公式","front":"$\\mathcal{L}\\{t^\\alpha\\}$ 與 $\\Gamma(1/2)$、$\\Gamma(3/2)$、$\\Gamma(7/2)$？","back":"$\\frac{\\Gamma(\\alpha+1)}{s^{\\alpha+1}}$；$\\Gamma(1/2)=\\sqrt{\\pi}$、$\\Gamma(3/2)=\\frac{1}{2}\\sqrt{\\pi}$、$\\Gamma(7/2)=\\frac{15}{8}\\sqrt{\\pi}$。"},{"cat":"Ch.4 防雷","front":"轉換 $-t\\mathcal{U}(t-1)$ 時為什麼不能直接寫 $-\\frac{e^{-s}}{s^2}$？","back":"必須先對齊 $(t-1)$：$-t=-(t-1)-1$，故正確為 $-\\frac{e^{-s}}{s^2} - \\frac{e^{-s}}{s}$！"},{"cat":"Ch.4 脈衝","front":"$\\mathcal{L}\\{\\mathcal{U}(t-a)\\}$ vs. $\\mathcal{L}\\{\\delta(t-a)\\}$ 差在哪？","back":"步階 $\\frac{e^{-as}}{s}$；脈衝 $e^{-as}$（沒有除以 $s$！）；篩選 $g(t)\\delta(t-a)\\to g(a)e^{-as}$。"},{"cat":"Ch.12 證明","front":"區間 $[-p,p]$ 上 $\\{1, \\cos\\frac{n\\pi x}{p}, \\sin\\frac{m\\pi x}{p}\\}$ 各自範數為何？","back":"$\\|1\\|=\\sqrt{2p}$，而 $\\|\\cos\\|=\\|\\sin\\|=\\sqrt{p}$（差 $\\sqrt{2}$ 倍！）。"},{"cat":"Ch.12 防雷","front":"傅立葉級數在不連續跳躍點 $x_0$ 會收斂到哪裡？","back":"收斂至左右極限平均值 $\\frac{f(x_0^+)+f(x_0^-)}{2}$（像 12.2 #21 在 $x=\\pi$ 收斂至 $\\frac{\\pi^2}{2}$！）。"},{"cat":"Ch.12 複數","front":"實係數 $(a_n, b_n)$ 如何用複係數 $(c_n, c_{-n})$ 表示？","back":"$a_n = c_n + c_{-n}$、$b_n = i(c_n - c_{-n})$，且常數項 $\\frac{a_0}{2} = c_0$！"},{"cat":"Ch.19 必考","front":"如何 3 秒看出 $\\frac{1}{3-z}$ 在 $z_0=2i$ 展開的收斂半徑 $R$？","back":"奇異點在 $z=3$，距離 $R = |3 - 2i| = \\sqrt{3^2+(-2)^2} = \\sqrt{13}$！"}],"quiz":[{"id":"mq1","level":"🔥 S級・4.6 #13","q":"Sec 4.6 #13 雙彈簧系統中，$x_2(t)$ 的最後一項（含 $\\sin\\sqrt{6}t$）正確係數為何？","opts":["$+\\frac{2}{5\\sqrt{6}}$","$-\\frac{2}{5\\sqrt{6}}$（滿足 $x_2'(0)=0$！）","$+\\frac{4}{5\\sqrt{6}}$","$-\\frac{4}{5\\sqrt{6}}$"],"ans":1,"exp":"正確分子 $s^3+5s+2$ 代 $s^2=-6$ 得 $-\\frac{2}{5\\sqrt{6}}\\sin\\sqrt{6}t$，驗 $x_2'(0)=\\frac{2}{5}-\\frac{2}{5}=0$ ✓！"},{"id":"mq2","level":"🔥 S級・4.3 #65","q":"$-t\\mathcal{U}(t-1)$ 的拉普拉斯轉換正確結果為何？","opts":["$-\\frac{e^{-s}}{s^2}-\\frac{e^{-s}}{s}$","$-\\frac{e^{-s}}{s^2}$","$-\\frac{e^{-s}}{s^2}+\\frac{e^{-s}}{s}$","$-\\frac{e^{-s}}{s}$"],"ans":0,"exp":"先對齊 $(t-1)$：$-t=-(t-1)-1 \\implies -\\frac{e^{-s}}{s^2}-\\frac{e^{-s}}{s}$！"},{"id":"mq3","level":"🔥 S級・4.5 #20","q":"$\\mathcal{L}\\{e^t\\delta(t-1)\\}$ 經篩選性質後等於？","opts":["$e^{-s}$","$\\frac{e^{-s}}{s-1}$","$e\\cdot e^{-s}$","$e^{-1}\\cdot e^{-s}$"],"ans":2,"exp":"代 $t=1$ 得 $e^1\\cdot e^{-s} = e\\cdot e^{-s}$！"},{"id":"mq4","level":"⭐ A級・12.1 #12","q":"在區間 $[-p,p]$ 上，常數函數 $1$ 與 $\\cos\\frac{n\\pi x}{p}$ 的範數分別為何？","opts":["$\\sqrt{p},\\; \\sqrt{p}$","$2p,\\; p$","$\\sqrt{p},\\; \\sqrt{2p}$","$\\sqrt{2p},\\; \\sqrt{p}$"],"ans":3,"exp":"$\\int_{-p}^p 1^2dx=2p \\implies \\|1\\|=\\sqrt{2p}$；$\\int_{-p}^p\\cos^2dx=p \\implies \\|\\cos\\|=\\sqrt{p}$！"},{"id":"mq5","level":"🔥 S級・19.1 #25","q":"冪級數 $\\sum_{k=1}^\\infty (1+3i)^k(z-i)^k$ 之收斂半徑 $R$ 為何？","opts":["$\\frac{1}{\\sqrt{10}}$","$\\sqrt{10}$","$\\frac{1}{8}$","$\\frac{1}{4}$"],"ans":0,"exp":"$|1+3i|=\\sqrt{1^2+3^2}=\\sqrt{10} \\implies R=\\frac{1}{\\sqrt{10}}$！"},{"id":"mq6","level":"🔥 S級・19.2 #15","q":"$f(z)=\\frac{1}{3-z}$ 以 $z_0=2i$ 展開為泰勒級數，其收斂半徑 $R$ 為何？","opts":["$3$","$2$","$\\sqrt{13}$","$\\sqrt{5}$"],"ans":2,"exp":"奇異點在 $z=3$，故 $R=|3-2i|=\\sqrt{9+4}=\\sqrt{13}$！"},{"id":"mq7","level":"🔥 S級・19.2 #25","q":"$f(z)=\\frac{i}{(z-i)(z-2i)}$ 在原點 $z_0=0$ 之馬克勞林級數常數項與 $R$ 為何？","opts":["$-\\frac{1}{2},\\; R=2$","$-\\frac{1}{2}i,\\; R=1$","$+\\frac{1}{2}i,\\; R=1$","$-\\frac{1}{2}i,\\; R=2$"],"ans":1,"exp":"$f(0)=\\frac{i}{(-i)(-2i)}=-\\frac{1}{2}i$；兩奇異點距離 $\\min(1,2)=1$！"},{"id":"mq8","level":"⭐ A級・12.2 #21","q":"分段函數 $0\\;(-\\pi,0),\\; x^2\\;[0,\\pi)$ 之傅立葉級數在端點 $x=\\pi$ 收斂至何值？","opts":["$\\pi^2$","$0$","$\\frac{\\pi^2}{3}$","$\\frac{\\pi^2}{2}$"],"ans":3,"exp":"週期延拓在 $x=\\pi$ 跳躍（左 $\\pi^2$、右 $0$），收斂至平均 $\\frac{\\pi^2}{2}$！"}],"chapters":[{"id":"ch4","badge":"Ch.4 拉普拉斯 (18題)","title":"考區一：Ch.4 拉普拉斯轉換（HW04 全 18 題獨立展開）","problems":[{"id":"emath-01","num":1,"priority":"⭐ A 級・Ch.4 基礎","code":"Sec 4.1 #35","title":"指數乘雙曲正弦之拉普拉斯轉換","practiceTitle":"指數乘雙曲正弦之拉普拉斯轉換","tags":["⭐ A 級","Sec 4.1"],"en":"[Zill 6/e] Find $\\mathcal{L}\\{e^t\\sinh t\\}$.","zh":"求函數 $f(t)=e^t\\sinh t$ 的拉普拉斯轉換 $\\mathcal{L}\\{f(t)\\}$。","origSvg":"","assistSvg":"","keywords":["sinh t → 展開指數定義","第一平移雙重驗算"],"hintBox":{"formulas":"$\\sinh t=\\frac{e^t-e^{-t}}{2},\\; \\mathcal{L}\\{e^{at}\\}=\\frac{1}{s-a}$","constants":"$e^t\\cdot e^{-t}=1$","reminder":"不可直接把兩個轉換相乘！"},"babySteps":["展開 $e^t\\sinh t = \\frac{1}{2}(e^{2t}-1)$。","逐項查表通分：$\\frac{1}{2}(\\frac{1}{s-2}-\\frac{1}{s})=\\frac{1}{s(s-2)}$（第一平移驗 $\\frac{1}{(s-1)^2-1}=\\frac{1}{s(s-2)}$ ✓）。"],"compactSteps":["$e^t\\sinh t=\\frac{1}{2}(e^{2t}-1) \\implies \\frac{1}{2}(\\frac{1}{s-2}-\\frac{1}{s})=\\frac{1}{s(s-2)}$。"],"finalAnswer":"$\\frac{1}{s(s-2)}$","erratum":"","pitfalls":["⚠️ 拉氏轉換線性可拆加減，但乘法不可直接相乘！"]},{"id":"emath-02","num":2,"priority":"⭐ A 級・Ch.4 基礎","code":"Sec 4.1 #40","title":"三角平方之拉普拉斯轉換","practiceTitle":"三角平方之拉普拉斯轉換","tags":["⭐ A 級","Sec 4.1"],"en":"[Zill 6/e] Find $\\mathcal{L}\\{2\\sin^2(t/2)\\}$.","zh":"求函數 $f(t)=2\\sin^2(t/2)$ 的拉普拉斯轉換。","origSvg":"","assistSvg":"","keywords":["sin²θ → 半角降次公式！"],"hintBox":{"formulas":"$\\sin^2\\theta=\\frac{1-\\cos 2\\theta}{2}$","constants":"$\\mathcal{L}\\{1\\}=\\frac{1}{s},\\; \\mathcal{L}\\{\\cos t\\}=\\frac{s}{s^2+1}$","reminder":"$\\sin^2$ 中間是減號別背反！"},"babySteps":["套半角公式得 $2\\cdot\\frac{1-\\cos t}{2} = 1 - \\cos t$。","逐項轉換通分：$\\frac{1}{s}-\\frac{s}{s^2+1}=\\frac{1}{s(s^2+1)}$。"],"compactSteps":["$f(t)=1-\\cos t \\implies \\frac{1}{s}-\\frac{s}{s^2+1}=\\frac{1}{s(s^2+1)}$。"],"finalAnswer":"$\\frac{1}{s(s^2+1)}$","erratum":"","pitfalls":["⚠️ $\\sin^2$ 用減號，$\\cos^2$ 才用加號！"]},{"id":"emath-03","num":3,"priority":"⭐ A 級・Ch.4 基礎","code":"Sec 4.1 #50","title":"分數次方與 Gamma 函數之拉普拉斯轉換","practiceTitle":"分數次方與 Gamma 函數之拉普拉斯轉換","tags":["⭐ A 級","Sec 4.1"],"en":"[Zill 6/e] Find $\\mathcal{L}\\{6t^{1/2}-24t^{5/2}\\}$ using Gamma function.","zh":"利用 Gamma 函數求 $f(t)=6t^{1/2}-24t^{5/2}$ 的拉普拉斯轉換。","origSvg":"","assistSvg":"","keywords":["分數次方 t^α → Γ(α+1)","降階至 Γ(1/2) = √π"],"hintBox":{"formulas":"$\\mathcal{L}\\{t^\\alpha\\}=\\frac{\\Gamma(\\alpha+1)}{s^{\\alpha+1}},\\; \\Gamma(\\alpha+1)=\\alpha\\Gamma(\\alpha)$","constants":"$\\Gamma(1/2)=\\sqrt{\\pi}$","reminder":"分母次方是 $\\alpha+1$（$3/2, 7/2$）！"},"babySteps":["$\\Gamma(3/2)=\\frac{1}{2}\\sqrt{\\pi} \\implies 6\\cdot\\frac{\\sqrt{\\pi}}{2}=3\\sqrt{\\pi}$。","$\\Gamma(7/2)=\\frac{5}{2}\\cdot\\frac{3}{2}\\cdot\\frac{1}{2}\\sqrt{\\pi}=\\frac{15}{8}\\sqrt{\\pi} \\implies 24\\cdot\\frac{15}{8}\\sqrt{\\pi}=45\\sqrt{\\pi}$。"],"compactSteps":["$\\frac{6\\Gamma(3/2)}{s^{3/2}}-\\frac{24\\Gamma(7/2)}{s^{7/2}}=\\frac{3\\sqrt{\\pi}}{s^{3/2}}-\\frac{45\\sqrt{\\pi}}{s^{7/2}}$。"],"finalAnswer":"$\\frac{3\\sqrt{\\pi}}{s^{3/2}}-\\frac{45\\sqrt{\\pi}}{s^{7/2}}$","erratum":"","pitfalls":["⚠️ 分母 $s$ 次方為 $\\alpha+1$！"]},{"id":"emath-04","num":4,"priority":"⭐ A 級・Ch.4 反轉","code":"Sec 4.2 #25","title":"三次分母因式分解與部分分式反拉普拉斯轉換","practiceTitle":"三次分母因式分解與部分分式反拉普拉斯轉換","tags":["⭐ A 級","Sec 4.2"],"en":"[Zill 6/e] Evaluate $\\mathcal{L}^{-1}\\{1/(s^3+5s)\\}$.","zh":"求反拉普拉斯轉換 $\\mathcal{L}^{-1}\\{\\frac{1}{s^3+5s}\\}$。","origSvg":"","assistSvg":"","keywords":["提公因式 s(s²+5)","二次分母設 Bs + C"],"hintBox":{"formulas":"$\\frac{1}{s(s^2+5)}=\\frac{A}{s}+\\frac{Bs+C}{s^2+5}$","constants":"$k=\\sqrt{5}$","reminder":"拆完 3 秒反向通分驗分子 $=1$！"},"babySteps":["比係數得 $5A=1 \\implies A=\\frac{1}{5},\\; C=0,\\; B=-\\frac{1}{5}$。","反轉得 $\\frac{1}{5}-\\frac{1}{5}\\cos\\sqrt{5}t$。"],"compactSteps":["$\\frac{1}{5}(\\frac{1}{s}-\\frac{s}{s^2+5}) \\implies \\frac{1}{5}-\\frac{1}{5}\\cos\\sqrt{5}t$。"],"finalAnswer":"$\\frac{1}{5}-\\frac{1}{5}\\cos\\sqrt{5}t$","erratum":"","pitfalls":["⚠️ 別漏開根號寫成 $\\cos 5t$！"]},{"id":"emath-05","num":5,"priority":"🔥 S 級・期末必考","code":"Sec 4.2 #41","title":"三階常微分方程初值問題 (IVP)","practiceTitle":"三階常微分方程初值問題 (IVP)","tags":["🔥 S 級","Sec 4.2"],"en":"[Zill 6/e] Solve $2y'''+3y''-3y'-2y=e^{-t}$, $y(0)=y'(0)=0, y''(0)=1$.","zh":"解三階 IVP：$2y'''+3y''-3y'-2y=e^{-t}$，$y(0)=0,\\; y'(0)=0,\\; y''(0)=1$。","origSvg":"","assistSvg":"","keywords":["三階 IVP 取 𝓛","試根 s=1 因式分解","遮蓋法 4 格部分分式"],"hintBox":{"formulas":"$\\mathcal{L}\\{y'''\\}=s^3Y-s^2y(0)-sy'(0)-y''(0)$","constants":"$\\frac{C}{2s+1}=\\frac{C/2}{s+1/2}$ 必提分母 2！","reminder":"算完 3 秒驗 $y(0)=0$！"},"babySteps":["取拉氏得 $(2s^3+3s^2-3s-2)Y=\\frac{2s+3}{s+1}$；因式分解 $(s-1)(2s+1)(s+2)$。","遮蓋法：$A(s=-1)=\\frac{1}{2},\\; B(s=1)=\\frac{5}{18},\\; C(s=-\\frac{1}{2})=-\\frac{16}{9},\\; D(s=-2)=\\frac{1}{9}$。","提分母 2 反轉得 $y(t)=\\frac{1}{2}e^{-t}+\\frac{5}{18}e^t-\\frac{8}{9}e^{-t/2}+\\frac{1}{9}e^{-2t}$（驗 $y(0)=0$ ✓）。"],"compactSteps":["$Y=\\frac{1/2}{s+1}+\\frac{5/18}{s-1}-\\frac{8/9}{s+1/2}+\\frac{1/9}{s+2} \\implies y(t)=\\frac{1}{2}e^{-t}+\\frac{5}{18}e^t-\\frac{8}{9}e^{-t/2}+\\frac{1}{9}e^{-2t}$。"],"finalAnswer":"$y(t)=\\frac{1}{2}e^{-t}+\\frac{5}{18}e^t-\\frac{8}{9}e^{-t/2}+\\frac{1}{9}e^{-2t}$","erratum":"","pitfalls":["🔴 $\\frac{-16/9}{2s+1}$ 必提分母 2 變 $-\\frac{8}{9}e^{-t/2}$！"]},{"id":"emath-06","num":6,"priority":"🔥 S 級・期末必考","code":"Sec 4.2 #49","title":"一階阻尼強迫方程（第一平移＋配方）","practiceTitle":"一階阻尼強迫方程（第一平移＋配方）","tags":["🔥 S 級","Sec 4.2"],"en":"[Zill 6/e] Solve $y'+y=e^{-3t}\\cos 2t$, $y(0)=0$.","zh":"解 IVP：$y'+y=e^{-3t}\\cos 2t$，$y(0)=0$。","origSvg":"","assistSvg":"","keywords":["第一平移 s → s+3","分子硬湊 (s+3) 與常數 2"],"hintBox":{"formulas":"$Y(s)=\\frac{s+3}{(s+1)[(s+3)^2+4]}=\\frac{A}{s+1}+\\frac{Bs+C}{s^2+6s+13}$","constants":"看到 $(s+3)$ 反轉長出 $e^{-3t}$","reminder":"注意 $-\\frac{1}{4}[(s+3)-2]$ 拆開負負得正！"},"babySteps":["遮蓋得 $A=\\frac{1}{4}$，比係數得 $B=-\\frac{1}{4},\\; C=-\\frac{1}{4}$。","硬湊 $s+1=(s+3)-2$，反轉得 $y(t)=\\frac{1}{4}e^{-t}-\\frac{1}{4}e^{-3t}\\cos 2t+\\frac{1}{4}e^{-3t}\\sin 2t$（驗 $y(0)=0$ ✓）。"],"compactSteps":["$Y=\\frac{1/4}{s+1}-\\frac{1}{4}\\frac{s+3}{(s+3)^2+4}+\\frac{1}{4}\\frac{2}{(s+3)^2+4}$ 反轉即得。"],"finalAnswer":"$y(t)=\\frac{1}{4}e^{-t}-\\frac{1}{4}e^{-3t}\\cos 2t+\\frac{1}{4}e^{-3t}\\sin 2t$","erratum":"","pitfalls":["⚠️ 拆括號注意負負得正！"]},{"id":"emath-07","num":7,"priority":"🔥 S 級・期末必考","code":"Sec 4.3 #31","title":"二階齊次方程配方法反轉換","practiceTitle":"二階齊次方程配方法反轉換","tags":["🔥 S 級","Sec 4.3"],"en":"[Zill 6/e] Solve $y''-6y'+13y=0$, $y(0)=0, y'(0)=-3$.","zh":"解 IVP：$y''-6y'+13y=0$，$y(0)=0,\\; y'(0)=-3$。","origSvg":"","assistSvg":"","keywords":["分母配方 (s−3)² + 2²","y'(0) = −3 小心負負得正"],"hintBox":{"formulas":"$\\mathcal{L}^{-1}\\{\\frac{k}{(s-a)^2+k^2}\\}=e^{at}\\sin kt$","constants":"$s^2-6s+13=(s-3)^2+2^2$","reminder":"$-y'(0)=+3$ 移項才變 $-3$！"},"babySteps":["取拉氏 $(s^2-6s+13)Y=-3 \\implies Y=-\\frac{3}{2}\\cdot\\frac{2}{(s-3)^2+2^2}$。","反轉得 $y(t)=-\\frac{3}{2}e^{3t}\\sin 2t$（驗 $y'(0)=-3$ ✓）。"],"compactSteps":["$Y=\\frac{-3}{(s-3)^2+2^2} \\implies y(t)=-\\frac{3}{2}e^{3t}\\sin 2t$。"],"finalAnswer":"$y(t)=-\\frac{3}{2}e^{3t}\\sin 2t$","erratum":"","pitfalls":["⚠️ 記得驗算 $y'(0)=-3$！"]},{"id":"emath-08","num":8,"priority":"🔥 S 級・期末必考","code":"Sec 4.3 #65","title":"三段式分段函數改寫單位步階與第二平移轉換","practiceTitle":"三段式分段函數改寫單位步階與第二平移轉換","tags":["🔥 S 級","Sec 4.3"],"en":"[Zill 6/e] Express $f(t)$ in unit step functions and find $\\mathcal{L}\\{f(t)\\}$.","zh":"將分段函數 $f(t)=t\\;(0\\le t<1)$、$0\\;(1\\le t<2)$、$\\sin\\pi t\\;(t\\ge 2)$ 改寫成單位步階並求 $\\mathcal{L}\\{f(t)\\}$。","origSvg":"","assistSvg":"","keywords":["換台口訣 +(新−舊)𝓤(t−a)","第二平移前必對齊 (t−a)！"],"hintBox":{"formulas":"$\\mathcal{L}\\{g(t-a)\\mathcal{U}(t-a)\\}=e^{-as}G(s)$","constants":"$t=(t-1)+1$；$\\sin\\pi t=\\sin(\\pi(t-2))$","reminder":"拆開 $-t\\mathcal{U}(t-1)$ 會多出一項 $-e^{-s}/s$！"},"babySteps":["$f(t)=t-t\\mathcal{U}(t-1)+\\sin\\pi t\\,\\mathcal{U}(t-2)=t-(t-1)\\mathcal{U}(t-1)-\\mathcal{U}(t-1)+\\sin(\\pi(t-2))\\mathcal{U}(t-2)$。","逐項第二平移得 $\\frac{1}{s^2}-\\frac{e^{-s}}{s^2}-\\frac{e^{-s}}{s}+\\frac{\\pi e^{-2s}}{s^2+\\pi^2}$。"],"compactSteps":["對齊後逐項第二平移即得 $\\frac{1}{s^2}-\\frac{e^{-s}}{s^2}-\\frac{e^{-s}}{s}+\\frac{\\pi e^{-2s}}{s^2+\\pi^2}$。"],"finalAnswer":"$\\frac{1}{s^2}-\\frac{e^{-s}}{s^2}-\\frac{e^{-s}}{s}+\\frac{\\pi e^{-2s}}{s^2+\\pi^2}$","erratum":"","pitfalls":["🔴 絕勿漏掉 $-\\frac{e^{-s}}{s}$！"]},{"id":"emath-09","num":9,"priority":"🔥 S 級・期末必考","code":"Sec 4.3 #75","title":"含延遲開關激勵 sin t · 𝓤(t−2π) 之二階 IVP","practiceTitle":"含延遲開關激勵 sin t · 𝓤(t−2π) 之二階 IVP","tags":["🔥 S 級","Sec 4.3"],"en":"[Zill 6/e] Solve $y''+4y=\\sin t\\,\\mathcal{U}(t-2\\pi)$, $y(0)=1, y'(0)=0$.","zh":"解 IVP：$y''+4y=\\sin t\\cdot\\mathcal{U}(t-2\\pi)$，$y(0)=1,\\; y'(0)=0$。","origSvg":"","assistSvg":"","keywords":["sin t = sin(t−2π)","秒拆 1/((s²+1)(s²+4))","第二平移反轉所有 t→(t−2π)"],"hintBox":{"formulas":"$\\frac{1}{(s^2+1)(s^2+4)}=\\frac{1}{3}(\\frac{1}{s^2+1}-\\frac{1}{s^2+4})$","constants":"$\\mathcal{L}^{-1}\\{e^{-as}F(s)\\}=f(t-a)\\mathcal{U}(t-a)$","reminder":"反轉含 $e^{-2\\pi s}$ 項必乘開關 $\\mathcal{U}(t-2\\pi)$！"},"babySteps":["$Y(s)=\\frac{s}{s^2+4}+\\frac{e^{-2\\pi s}}{3}(\\frac{1}{s^2+1}-\\frac{1}{2}\\frac{2}{s^2+4})$。","反轉得 $y(t)=\\cos 2t+[\\frac{1}{3}\\sin(t-2\\pi)-\\frac{1}{6}\\sin 2(t-2\\pi)]\\mathcal{U}(t-2\\pi)$。"],"compactSteps":["拆開二次分母並套第二平移反轉即得。"],"finalAnswer":"$y(t)=\\cos 2t+[\\frac{1}{3}\\sin(t-2\\pi)-\\frac{1}{6}\\sin 2(t-2\\pi)]\\mathcal{U}(t-2\\pi)$","erratum":"","pitfalls":["⚠️ 第二項補分子 2 變 $\\frac{1}{6}$！"]},{"id":"emath-10","num":10,"priority":"⭐ A 級・Ch.4 進階","code":"Sec 4.4 #21","title":"含變係數 t y' 之微分方程（轉換的微分規則）","practiceTitle":"含變係數 t y' 之微分方程（轉換的微分規則）","tags":["⭐ A 級","Sec 4.4"],"en":"[Zill 6/e] Solve $2y''+ty'-2y=10$, $y(0)=y'(0)=0$.","zh":"解變係數 IVP：$2y''+ty'-2y=10$，$y(0)=0,\\; y'(0)=0$。","origSvg":"","assistSvg":"","keywords":["t y' → −d/ds [s Y(s)]","一階線性積分因子法","lim Y(s) = 0 定 c = 0"],"hintBox":{"formulas":"$\\mathcal{L}\\{tf(t)\\}=-\\frac{d}{ds}F(s)$；$\\mu(s)=s^3e^{-s^2}$","constants":"乘積律：$-\\frac{d}{ds}(sY)=-sY'-Y$","reminder":"算完直接代回原 ODE 驗恆等於 $10$！"},"babySteps":["取拉氏得 $Y'+(\\frac{3}{s}-2s)Y=-\\frac{10}{s^2}$，乘積分因子 $s^3e^{-s^2}$ 積分得 $Y=\\frac{5}{s^3}+\\frac{c}{s^3}e^{s^2}$。","由 $\\lim_{s\\to\\infty}Y=0\\implies c=0$，反轉得 $y(t)=\\frac{5}{2}t^2$（代回 $10+5t^2-5t^2=10$ ✓）。"],"compactSteps":["乘積分因子 $s^3e^{-s^2}$ 得 $Y=5/s^3 \\implies y(t)=\\frac{5}{2}t^2$。"],"finalAnswer":"$y(t)=\\frac{5}{2}t^2$","erratum":"","pitfalls":["⚠️ 乘積律別漏 $-Y(s)$！"]},{"id":"emath-11","num":11,"priority":"⭐ A 級・Ch.4 進階","code":"Sec 4.4 #47","title":"Volterra 摺積積分方程","practiceTitle":"Volterra 摺積積分方程","tags":["⭐ A 級","Sec 4.4"],"en":"[Zill 6/e] Solve $f(t)+\\int_0^t(t-\\tau)f(\\tau)d\\tau=t$.","zh":"解積分方程：$f(t)+\\int_0^t(t-\\tau)f(\\tau)d\\tau=t$。","origSvg":"","assistSvg":"","keywords":["摺積定理變乘法！","繁分數同乘 s²"],"hintBox":{"formulas":"$\\mathcal{L}\\{g\\ast f\\}=G(s)F(s)$","constants":"$g(t)=t \\implies G(s)=1/s^2$","reminder":"3 行秒殺題，算完代回驗算！"},"babySteps":["$F+\\frac{1}{s^2}F=\\frac{1}{s^2} \\implies (s^2+1)F=1 \\implies F=\\frac{1}{s^2+1} \\implies f(t)=\\sin t$。"],"compactSteps":["$(1+1/s^2)F=1/s^2 \\implies F=\\frac{1}{s^2+1} \\implies f(t)=\\sin t$。"],"finalAnswer":"$f(t)=\\sin t$","erratum":"","pitfalls":["⚠️ 兩邊同乘 $s^2$ 最快！"]},{"id":"emath-12","num":12,"priority":"⭐ A 級・Ch.4 進階","code":"Sec 4.4 #70","title":"半波整流正弦波（週期 2π）之拉普拉斯轉換","practiceTitle":"半波整流正弦波（週期 2π）之拉普拉斯轉換","tags":["⭐ A 級","Sec 4.4"],"en":"[Zill 6/e] Find $\\mathcal{L}\\{f(t)\\}$ of half-wave rectified $\\sin t$ (period $2\\pi$).","zh":"如圖，求週期 $T=2\\pi$ 半波整流正弦波之拉普拉斯轉換。","origSvg":"<svg viewBox=\"0 0 360 105\" width=\"330\" xmlns=\"http://www.w3.org/2000/svg\" style=\"background:#fff;border:1px solid #ddd6fe;border-radius:6px\"><line x1=\"25\" y1=\"78\" x2=\"340\" y2=\"78\" stroke=\"#334155\" stroke-width=\"1.4\"/><line x1=\"35\" y1=\"90\" x2=\"35\" y2=\"14\" stroke=\"#334155\" stroke-width=\"1.4\"/><path d=\"M 35 78 Q 70 6 105 78 L 175 78 Q 210 6 245 78 L 315 78\" fill=\"none\" stroke=\"#6d28d9\" stroke-width=\"2.2\"/><line x1=\"30\" y1=\"42\" x2=\"40\" y2=\"42\" stroke=\"#334155\" stroke-width=\"1.2\"/><text x=\"19\" y=\"45\" font-size=\"9.5\" fill=\"#334155\">1</text><text x=\"105\" y=\"92\" font-size=\"9.5\" text-anchor=\"middle\" fill=\"#334155\">π</text><text x=\"175\" y=\"92\" font-size=\"9.5\" text-anchor=\"middle\" fill=\"#334155\">2π</text><text x=\"245\" y=\"92\" font-size=\"9.5\" text-anchor=\"middle\" fill=\"#334155\">3π</text><text x=\"315\" y=\"92\" font-size=\"9.5\" text-anchor=\"middle\" fill=\"#334155\">4π</text><text x=\"344\" y=\"81\" font-size=\"10\" font-style=\"italic\" fill=\"#334155\">t</text><text x=\"42\" y=\"20\" font-size=\"10\" font-style=\"italic\" fill=\"#334155\">f(t)</text><text x=\"185\" y=\"16\" font-size=\"8.5\" text-anchor=\"middle\" fill=\"#475569\">Half-wave rectification of sin t</text></svg>","assistSvg":"","keywords":["週期波分母 1−e^{-2πs}","平方差約分 (1+e^{-πs})！"],"hintBox":{"formulas":"$F(s)=\\frac{1}{1-e^{-sT}}\\int_0^T e^{-st}f(t)dt$","constants":"$\\int e^{-st}\\sin t\\,dt=\\frac{e^{-st}(-s\\sin t-\\cos t)}{s^2+1}$","reminder":"最後別忘平方差約去 $(1+e^{-\\pi s})$！"},"babySteps":["$\\int_0^\\pi e^{-st}\\sin t\\,dt = \\frac{1+e^{-\\pi s}}{s^2+1}$。","分母 $1-e^{-2\\pi s}=(1-e^{-\\pi s})(1+e^{-\\pi s})$ 約分得 $\\frac{1}{(1-e^{-\\pi s})(s^2+1)}$。"],"compactSteps":["$\\frac{1}{1-e^{-2\\pi s}}\\cdot\\frac{1+e^{-\\pi s}}{s^2+1}=\\frac{1}{(1-e^{-\\pi s})(s^2+1)}$。"],"finalAnswer":"$\\frac{1}{(1-e^{-\\pi s})(s^2+1)}$","erratum":"","pitfalls":["⚠️ 約分後分母為 $(1-e^{-\\pi s})$！"]},{"id":"emath-13","num":13,"priority":"🔥 S 級・期末必考","code":"Sec 4.5 #11 (⚠️ 題頭勘誤)","title":"雙脈衝敲擊 δ(t−π) + δ(t−3π) 之阻尼振盪 IVP","practiceTitle":"雙脈衝敲擊 δ(t−π) + δ(t−3π) 之阻尼振盪 IVP","tags":["🔥 S 級","Sec 4.5"],"en":"[Zill 6/e] Solve $y''+4y'+13y=\\delta(t-\\pi)+\\delta(t-3\\pi)$, $y(0)=1, y'(0)=0$.","zh":"解 $y''+4y'+13y=\\delta(t-\\pi)+\\delta(t-3\\pi)$，$y(0)=1,\\; y'(0)=0$。","origSvg":"","assistSvg":"","keywords":["𝓛{δ(t−t₀)} = e^{-t₀s} 無除 s！","第一＋第二平移同步使用"],"hintBox":{"formulas":"$s^2+4s+13=(s+2)^2+3^2$","constants":"反轉 $e^{-as}F(s)$ 時 $e^{-2t}$ 與 $\\sin 3t$ 的兩個 $t$ 都要換成 $(t-a)$！","reminder":"算完驗 $y(0)=1, y'(0)=0$！"},"babySteps":["$Y=\\frac{s+2}{(s+2)^2+3^2}+\\frac{2}{3}\\frac{3}{(s+2)^2+3^2}+\\frac{1}{3}\\frac{3}{(s+2)^2+3^2}(e^{-\\pi s}+e^{-3\\pi s})$。","反轉即得四項解（驗初值 ✓）。"],"compactSteps":["配方 $(s+2)^2+3^2$ 並同步第一／第二平移反轉。"],"finalAnswer":"$e^{-2t}\\cos 3t+\\frac{2}{3}e^{-2t}\\sin 3t+\\frac{1}{3}e^{-2(t-\\pi)}\\sin 3(t-\\pi)\\mathcal{U}(t-\\pi)+\\frac{1}{3}e^{-2(t-3\\pi)}\\sin 3(t-3\\pi)\\mathcal{U}(t-3\\pi)$","erratum":"⚠️ SOL04 p.5 題頭誤印 $-4y'$，正解確為 $+4y'$！","pitfalls":["⚠️ 兩個 $t$ 都要平移成 $(t-a)$！"]},{"id":"emath-14","num":14,"priority":"⭐ A 級・Ch.4 脈衝","code":"Sec 4.5 #15 (⚠️ 勘誤)","title":"週期脈衝列 Σ δ(t−kπ) 敲擊無阻尼彈簧","practiceTitle":"週期脈衝列 Σ δ(t−kπ) 敲擊無阻尼彈簧","tags":["⭐ A 級","Sec 4.5"],"en":"[Zill 6/e] Solve $y''+y=\\sum_{k=1}^\\infty\\delta(t-k\\pi)$, $y(0)=0, y'(0)=1$.","zh":"解 $y''+y=\\sum_{k=1}^\\infty\\delta(t-k\\pi)$，$y(0)=0,\\; y'(0)=1$（免畫圖）。","origSvg":"","assistSvg":"","keywords":["Σ e^{-kπs} 無係數 k！","sin(t−kπ) = (−1)^k sin t"],"hintBox":{"formulas":"$Y=\\frac{1}{s^2+1}+\\sum_{k=1}^\\infty\\frac{e^{-k\\pi s}}{s^2+1}$","constants":"$\\sin(t-k\\pi)=(-1)^k\\sin t$","reminder":"係數是 1 別多乘 $k$！"},"babySteps":["反轉並套和角公式得 $y(t)=\\sin t+\\sin t\\sum_{k=1}^\\infty(-1)^k\\mathcal{U}(t-k\\pi)$。"],"compactSteps":["$y(t)=\\sin t+\\sum_{k=1}^\\infty\\sin(t-k\\pi)\\mathcal{U}(t-k\\pi)$。"],"finalAnswer":"$\\sin t+\\sin t\\sum_{k=1}^\\infty(-1)^k\\mathcal{U}(t-k\\pi)$","erratum":"⚠️ SOL04 p.5 中間多印係數 $k$，正確無 $k$！","pitfalls":["⚠️ 記得化簡 $(-1)^k\\sin t$！"]},{"id":"emath-15","num":15,"priority":"🔥 S 級・期末必考","code":"Sec 4.5 #20 (⚠️ 勘誤)","title":"函數乘脈衝 e^t · δ(t−1) 之篩選性質 IVP","practiceTitle":"函數乘脈衝 e^t · δ(t−1) 之篩選性質 IVP","tags":["🔥 S 級","Sec 4.5"],"en":"[Zill 6/e] Solve $y''+4y'+3y=e^t\\delta(t-1)$, $y(0)=0, y'(0)=2$.","zh":"解 $y''+4y'+3y=e^t\\delta(t-1)$，$y(0)=0,\\; y'(0)=2$（免畫圖）。","origSvg":"","assistSvg":"","keywords":["篩選性質 g(t)δ(t−1) = g(1)δ(t−1)","因式分解 (s+1)(s+3)"],"hintBox":{"formulas":"$\\mathcal{L}\\{e^t\\delta(t-1)\\}=e\\cdot e^{-s}$","constants":"$\\frac{1}{(s+1)(s+3)}=\\frac{1}{2}(\\frac{1}{s+1}-\\frac{1}{s+3})$","reminder":"反轉開關必為 $\\mathcal{U}(t-1)$！"},"babySteps":["$Y=\\frac{2+e\\cdot e^{-s}}{(s+1)(s+3)}=(\\frac{1}{s+1}-\\frac{1}{s+3})+\\frac{e\\cdot e^{-s}}{2}(\\frac{1}{s+1}-\\frac{1}{s+3})$。","反轉得 $e^{-t}-e^{-3t}+\\frac{e}{2}[e^{-(t-1)}-e^{-3(t-1)}]\\mathcal{U}(t-1)$。"],"compactSteps":["篩選得 $e\\cdot e^{-s}$，拆部分分式反轉。"],"finalAnswer":"$e^{-t}-e^{-3t}+\\frac{e}{2}[e^{-(t-1)}-e^{-3(t-1)}]\\mathcal{U}(t-1)$","erratum":"⚠️ SOL04 p.6 紅字誤留 $+k\\pi$，正確為 $\\mathcal{U}(t-1)$！","pitfalls":["⚠️ 別漏前面常數 $e$！"]},{"id":"emath-16","num":16,"priority":"🔥 S 級・期末必考","code":"Sec 4.6 #7 (⚠️ 看紅框正解)","title":"二階聯立微分方程組","practiceTitle":"二階聯立微分方程組","tags":["🔥 S 級","Sec 4.6"],"en":"[Zill 6/e] Solve $x''+x-y=0, y''+y-x=0$ with given ICs.","zh":"解聯立方程組 $x''+x-y=0,\\; y''+y-x=0$，$x(0)=0,x'(0)=-2,y(0)=0,y'(0)=1$。","origSvg":"","assistSvg":"","keywords":["拉氏加減消去法","先求 x(t) 再代 y = x''+x"],"hintBox":{"formulas":"$s^2(s^2+2)X=-2s^2-1$","constants":"有理化 $\\frac{3}{2\\sqrt{2}}=\\frac{3\\sqrt{2}}{4}$","reminder":"算完驗 $x'(0)=-2,\\; y'(0)=+1$！"},"babySteps":["消 $Y$ 得 $X=-\\frac{1}{2s^2}-\\frac{3}{2(s^2+2)} \\implies x=-\\frac{1}{2}t-\\frac{3\\sqrt{2}}{4}\\sin\\sqrt{2}t$。","由 $y=x''+x$ 秒得 $y=-\\frac{1}{2}t+\\frac{3\\sqrt{2}}{4}\\sin\\sqrt{2}t$。"],"compactSteps":["消去得 $X=-\\frac{1}{2s^2}-\\frac{3}{2(s^2+2)}$，反轉並由 $y=x''+x$ 求 $y$。"],"finalAnswer":"$x=-\\frac{1}{2}t-\\frac{3\\sqrt{2}}{4}\\sin\\sqrt{2}t,\\; y=-\\frac{1}{2}t+\\frac{3\\sqrt{2}}{4}\\sin\\sqrt{2}t$","erratum":"⚠️ SOL04 p.7 上半段是舊版印錯題，以紅框正解為準！","pitfalls":["⚠️ 驗 $x'(0)=-2,\\; y'(0)=+1$！"]},{"id":"emath-17","num":17,"priority":"🔥 S 級・期末必考","code":"Sec 4.6 #13 (🔥 抓包致命錯答!)","title":"雙彈簧耦合系統（克拉瑪法則與初速驗算）","practiceTitle":"雙彈簧耦合系統（克拉瑪法則與初速驗算）","tags":["🔥 S 級","Sec 4.6"],"en":"[Zill 6/e] Solve the coupled spring system with $k_1=3,k_2=2,m_1=m_2=1$.","zh":"雙彈簧耦合系統 $k_1=3,k_2=2,m_1=m_2=1$，$x_1(0)=0,x_1'(0)=1,x_2(0)=1,x_2'(0)=0$，求 $x_1(t),x_2(t)$。","origSvg":"","assistSvg":"","keywords":["克拉瑪法則","s² 代換拆 (s²+1)(s²+6)","⚠️ 必驗 x₂'(0) = 0！"],"hintBox":{"formulas":"$\\Delta=(s^2+5)(s^2+2)-4=(s^2+1)(s^2+6)$","constants":"$X_2$ 分子是 $s(s^2+5)+2 = s^3+5s+2$（三次！）","reminder":"必做 $x_2'(0)=0$ 驗算防正負號反！"},"babySteps":["$X_1=\\frac{s^2+2s+2}{(s^2+1)(s^2+6)} \\implies x_1=\\frac{2}{5}\\cos t+\\frac{1}{5}\\sin t-\\frac{2}{5}\\cos\\sqrt{6}t+\\frac{4}{5\\sqrt{6}}\\sin\\sqrt{6}t$。","$X_2=\\frac{s^3+5s+2}{(s^2+1)(s^2+6)}$ 代 $s^2=-6$ 得 $\\frac{-6s+5s+2}{-5}=\\frac{s-2}{5} \\implies x_2=\\frac{4}{5}\\cos t+\\frac{2}{5}\\sin t+\\frac{1}{5}\\cos\\sqrt{6}t-\\frac{2}{5\\sqrt{6}}\\sin\\sqrt{6}t$（驗 $x_2'(0)=0$ ✓）。"],"compactSteps":["克拉瑪求解並代 $s^2=-1,-6$ 拆部分分式；注意 $X_2$ 末項必為負號！"],"finalAnswer":"$x_1=\\frac{2}{5}\\cos t+\\frac{1}{5}\\sin t-\\frac{2}{5}\\cos\\sqrt{6}t+\\frac{4}{5\\sqrt{6}}\\sin\\sqrt{6}t$；$x_2=\\frac{4}{5}\\cos t+\\frac{2}{5}\\sin t+\\frac{1}{5}\\cos\\sqrt{6}t-\\frac{2}{5\\sqrt{6}}\\sin\\sqrt{6}t$","erratum":"🔴 致命錯答抓包：SOL04 p.8 把 $X_2$ 分子錯印成 $s^2+5s+2$ 且末項錯為正號（違背 $x_2'(0)=0$）！","pitfalls":["🔴 必驗 $x_2'(0)=0$！"]},{"id":"emath-18","num":18,"priority":"⭐ A 級・Ch.4 進階","code":"Sec 4.6 #23","title":"彈簧耦合雙單擺系統與同相／反相模態","practiceTitle":"彈簧耦合雙單擺系統與同相／反相模態","tags":["⭐ A 級","Sec 4.6"],"en":"[Zill 6/e] Solve the spring-coupled pendulums and interpret $\\psi_0=\\pm\\theta_0$.","zh":"雙單擺系統令 $\\omega^2=g/l,\\; K=k/m$，初角 $\\theta_0,\\psi_0$、初速為 0，求 $\\theta_1,\\theta_2$ 並討論 $\\psi_0=\\pm\\theta_0$。","origSvg":"<svg viewBox=\"0 0 320 112\" width=\"300\" xmlns=\"http://www.w3.org/2000/svg\" style=\"background:#fff;border:1px solid #ddd6fe;border-radius:6px\"><line x1=\"40\" y1=\"16\" x2=\"280\" y2=\"16\" stroke=\"#334155\" stroke-width=\"3\"/><line x1=\"100\" y1=\"16\" x2=\"100\" y2=\"82\" stroke=\"#94a3b8\" stroke-dasharray=\"3,2\"/><line x1=\"220\" y1=\"16\" x2=\"220\" y2=\"82\" stroke=\"#94a3b8\" stroke-dasharray=\"3,2\"/><line x1=\"100\" y1=\"16\" x2=\"122\" y2=\"84\" stroke=\"#6d28d9\" stroke-width=\"2\"/><line x1=\"220\" y1=\"16\" x2=\"246\" y2=\"82\" stroke=\"#6d28d9\" stroke-width=\"2\"/><polyline points=\"122,84 138,84 144,76 154,92 164,76 174,92 184,76 194,92 204,76 212,84 246,82\" fill=\"none\" stroke=\"#0f172a\" stroke-width=\"1.5\"/><circle cx=\"122\" cy=\"84\" r=\"9\" fill=\"#ede9fe\" stroke=\"#6d28d9\" stroke-width=\"1.6\"/><circle cx=\"246\" cy=\"82\" r=\"9\" fill=\"#ede9fe\" stroke=\"#6d28d9\" stroke-width=\"1.6\"/><text x=\"122\" y=\"88\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#4c1d95\">m</text><text x=\"246\" y=\"86\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#4c1d95\">m</text><text x=\"178\" y=\"72\" font-size=\"9.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#0f172a\">k</text><text x=\"160\" y=\"106\" font-size=\"8.5\" text-anchor=\"middle\" fill=\"#475569\">Spring-Coupled Pendulums</text></svg>","assistSvg":"","keywords":["對稱方程 → 先相加、再相減秒殺！","同相 ω vs. 反相 √(ω²+2K)"],"hintBox":{"formulas":"相加消 $K$：$(s^2+\\omega^2)(\\Theta_1+\\Theta_2)=s(\\theta_0+\\psi_0)$；相減得 $2K$","constants":"兩解相加除 2、相減除 2","reminder":"反相頻率是 $\\sqrt{\\omega^2+2K}$（有 2 倍）！"},"babySteps":["相加反轉得 $\\theta_1+\\theta_2=(\\theta_0+\\psi_0)\\cos\\omega t$；相減反轉得 $\\theta_1-\\theta_2=(\\theta_0-\\psi_0)\\cos\\sqrt{\\omega^2+2K}t$。","解出 $\\theta_{1,2}=\\frac{\\theta_0+\\psi_0}{2}\\cos\\omega t\\pm\\frac{\\theta_0-\\psi_0}{2}\\cos\\sqrt{\\omega^2+2K}t$；$\\psi_0=\\theta_0$ 同相不伸縮、$\\psi_0=-\\theta_0$ 反相頻率升高。"],"compactSteps":["兩式相加減後直接反轉即得。"],"finalAnswer":"$\\theta_{1,2}=\\frac{\\theta_0+\\psi_0}{2}\\cos\\omega t\\pm\\frac{\\theta_0-\\psi_0}{2}\\cos\\sqrt{\\omega^2+2K}t$","erratum":"","pitfalls":["⚠️ 相減出現 $2K$！"]}]},{"id":"ch12","badge":"Ch.12 傅立葉 (12題)","title":"考區二：Ch.12 傅立葉級數（HW12 全 12 題獨立展開）","problems":[{"id":"emath-19","num":19,"priority":"⭐ A 級・Ch.12 證明","code":"Sec 12.1 #12 (⚠️ 勘誤)","title":"三角函數集合之正交性與範數證明","practiceTitle":"三角函數集合之正交性與範數證明","tags":["⭐ A 級","Sec 12.1"],"en":"[Zill 6/e] Show orthogonality on $[-p,p]$ and find all norms.","zh":"證明 $\\{1, \\cos\\frac{n\\pi x}{p}, \\sin\\frac{m\\pi x}{p}\\}$ 在 $[-p,p]$ 正交並求各自範數。","origSvg":"","assistSvg":"","keywords":["內積 = 0","積化和差＋半角降次","區間是 [−p, p]！"],"hintBox":{"formulas":"$\\cos A\\cos B=\\frac{1}{2}[\\cos(A-B)+\\cos(A+B)]$; $\\|f\\|=\\sqrt{\\int_{-p}^p f^2dx}$","constants":"奇×偶在對稱區間積分為 0","reminder":"$\\|1\\|=\\sqrt{2p}$ 比 $\\sqrt{p}$ 多 $\\sqrt{2}$！"},"babySteps":["驗不同函數內積皆為 0（$\\cos\\cdot\\cos$ 中間為加號！）。","範數：$\\|1\\|=\\sqrt{2p},\\; \\|\\cos\\|=\\|\\sin\\|=\\sqrt{p}$。"],"compactSteps":["積化和差證正交，半角降次得 $\\|1\\|=\\sqrt{2p},\\;\\|\\cos\\|=\\|\\sin\\|=\\sqrt{p}$。"],"finalAnswer":"正交成立；$\\|1\\|=\\sqrt{2p},\\; \\|\\cos\\|=\\|\\sin\\|=\\sqrt{p}$","erratum":"⚠️ SOL12 p.1 $\\cos\\cdot\\cos$ 錯印減號且混用 $[-p,p]$ 與 $[0,p]$！","pitfalls":["⚠️ 區間是 $[-p,p]$！"]},{"id":"emath-20","num":20,"priority":"⭐ A 級・Ch.12 證明","code":"Sec 12.1 #15","title":"含常數函數 φ₀(x)=1 之正交集積分為零證明","practiceTitle":"含常數函數 φ₀(x)=1 之正交集積分為零證明","tags":["⭐ A 級","Sec 12.1"],"en":"[Zill 6/e] Prove $\\int_a^b\\phi_n(x)dx=0$ for $n\\ge 1$.","zh":"設 $\\{\\phi_n\\}$ 在 $[a,b]$ 正交且 $\\phi_0(x)=1$，證對 $n\\ge 1$ 皆有 $\\int_a^b\\phi_n(x)dx=0$。","origSvg":"","assistSvg":"","keywords":["正交定義代 m = 0","2 行秒殺證明"],"hintBox":{"formulas":"$\\int_a^b\\phi_m(x)\\phi_n(x)dx=0\\;(m\\ne n)$","constants":"$n\\ge 1 \\implies n\\ne 0$","reminder":"必寫明 $n\\ne 0$ 才適用正交定義！"},"babySteps":["由 $n\\ne 0$ 套正交定義並代 $\\phi_0(x)=1$ 即得證。"],"compactSteps":["代 $m=0, \\phi_0=1$ 即證。"],"finalAnswer":"$\\int_a^b\\phi_n(x)dx=0$（得證）","erratum":"","pitfalls":[]},{"id":"emath-21","num":21,"priority":"⭐ A 級・Ch.12 基礎","code":"Sec 12.1 #22","title":"三角函數 sin((4/L)x) 之基本週期計算","practiceTitle":"三角函數 sin((4/L)x) 之基本週期計算","tags":["⭐ A 級","Sec 12.1"],"en":"[Zill 6/e] Find fundamental period of $\\sin((4/L)x)$, $L>0$.","zh":"求 $f(x)=\\sin((4/L)x)$（$L>0$）之基本週期 $T$。","origSvg":"","assistSvg":"","keywords":["T = 2π / ω","除以分數 = 乘倒數"],"hintBox":{"formulas":"$T=\\frac{2\\pi}{\\omega}$","constants":"$\\omega=4/L$","reminder":"代回 $f(x+T)=f(x)$ 驗算！"},"babySteps":["$T=\\frac{2\\pi}{4/L}=\\frac{\\pi L}{2}$。"],"compactSteps":["$T=2\\pi/(4/L)=\\frac{\\pi L}{2}$。"],"finalAnswer":"$T=\\frac{\\pi L}{2}$","erratum":"","pitfalls":[]},{"id":"emath-22","num":22,"priority":"🔥 S 級・期末必考","code":"Sec 12.2 #1","title":"標準步階波之傅立葉級數展開與不連續點收斂值","practiceTitle":"標準步階波之傅立葉級數展開與不連續點收斂值","tags":["🔥 S 級","Sec 12.2"],"en":"[Zill 6/e] Find Fourier series of step wave on $(-\\pi,\\pi)$ and value at $x=0$.","zh":"求 $f(x)=0\\;(-\\pi<x<0),\\; 1\\;(0\\le x<\\pi)$ 之傅立葉級數與 $x=0$ 收斂值。","origSvg":"","assistSvg":"","keywords":["p = π","常數項寫 a₀/2！","跳躍點收斂至左右平均"],"hintBox":{"formulas":"$a_0=\\frac{1}{\\pi}\\int_0^\\pi 1\\,dx,\\; b_n=\\frac{1}{\\pi}\\int_0^\\pi\\sin nx\\,dx$","constants":"$\\cos(n\\pi)=(-1)^n$","reminder":"寫回級數常數項是 $\\frac{a_0}{2}=\\frac{1}{2}$！"},"babySteps":["$a_0=1,\\; a_n=0,\\; b_n=\\frac{1-(-1)^n}{n\\pi}$；$x=0$ 收斂至 $\\frac{0+1}{2}=\\frac{1}{2}$。"],"compactSteps":["$\\frac{1}{2}+\\frac{1}{\\pi}\\sum_{n=1}^\\infty\\frac{1-(-1)^n}{n}\\sin nx$；$x=0\\to\\frac{1}{2}$。"],"finalAnswer":"$\\frac{1}{2}+\\frac{1}{\\pi}\\sum_{n=1}^\\infty\\frac{1-(-1)^n}{n}\\sin nx$；$x=0$ 收斂至 $\\frac{1}{2}$","erratum":"","pitfalls":["⚠️ 常數項是 $\\frac{a_0}{2}$！"]},{"id":"emath-23","num":23,"priority":"⭐ A 級・Ch.12 應用","code":"Sec 12.2 #21","title":"利用傅立葉級數證明巴塞爾級數 π²/6 與交錯級數 π²/12","practiceTitle":"利用傅立葉級數證明巴塞爾級數 π²/6 與交錯級數 π²/12","tags":["⭐ A 級","Sec 12.2"],"en":"[Zill 6/e] Prove $\\pi^2/6$ and $\\pi^2/12$ series using Fourier series.","zh":"利用 $f(x)=0\\;(-\\pi<x<0),\\; x^2\\;(0\\le x<\\pi)$ 之傅立葉級數證明 $\\sum\\frac{1}{n^2}=\\frac{\\pi^2}{6}$ 與 $\\sum\\frac{(-1)^{n+1}}{n^2}=\\frac{\\pi^2}{12}$。","origSvg":"","assistSvg":"","keywords":["DI 表格算 a_n","代端點 x = π (跳躍點收斂 π²/2!)","代 x = 0 證 π²/12"],"hintBox":{"formulas":"$a_0=\\frac{\\pi^2}{3},\\; a_n=\\frac{2(-1)^n}{n^2}$","constants":"代 $x=\\pi,0$ 時 $\\sin nx=0$ 消掉 $b_n$","reminder":"端點 $x=\\pi$ 收斂值是平均 $\\frac{\\pi^2}{2}$ 不是 $\\pi^2$！"},"babySteps":["算得 $a_0/2=\\pi^2/6,\\; a_n=2(-1)^n/n^2$；代 $x=\\pi$（收斂 $\\pi^2/2$）得 $\\pi^2/6$；代 $x=0$（收斂 $0$）得 $\\pi^2/12$。"],"compactSteps":["代 $x=\\pi\\to\\pi^2/2$ 證 $\\pi^2/6$；代 $x=0\\to 0$ 證 $\\pi^2/12$。"],"finalAnswer":"$\\frac{\\pi^2}{6}=\\sum\\frac{1}{n^2},\\; \\frac{\\pi^2}{12}=\\sum\\frac{(-1)^{n+1}}{n^2}$","erratum":"","pitfalls":["⚠️ 端點 $x=\\pi$ 收斂至 $\\frac{\\pi^2}{2}$！"]},{"id":"emath-24","num":24,"priority":"⭐ A 級・Ch.12 證明","code":"Sec 12.2 #25","title":"均方根值 RMS(f) 與 Parseval 恆等式證明","practiceTitle":"均方根值 RMS(f) 與 Parseval 恆等式證明","tags":["⭐ A 級","Sec 12.2"],"en":"[Zill 6/e] Prove Parseval RMS identity on $(-p,p)$.","zh":"證明 $\\text{RMS}(f)=\\sqrt{(a_0/2)^2+\\frac{1}{2}\\sum_{n=1}^\\infty(a_n^2+b_n^2)}$。","origSvg":"","assistSvg":"","keywords":["正交性消去所有交叉項","除以總寬 2p → 交流項得 1/2"],"hintBox":{"formulas":"$\\int_{-p}^p 1\\,dx=2p,\\; \\int_{-p}^p\\cos^2=\\int_{-p}^p\\sin^2=p$","constants":"分母總寬是 $2p$","reminder":"必寫明正交消交叉項！"},"babySteps":["展開 $f^2$ 積分消交叉項，除 $2p$ 後開根號即證。"],"compactSteps":["除 $2p$ 得 $(a_0/2)^2+\\frac{1}{2}\\sum(a_n^2+b_n^2)$，開根號即證。"],"finalAnswer":"$\\text{RMS}(f)=\\sqrt{(a_0/2)^2+\\frac{1}{2}\\sum(a_n^2+b_n^2)}$","erratum":"","pitfalls":[]},{"id":"emath-25","num":25,"priority":"🔥 S 級・期末必考","code":"Sec 12.3 #13","title":"偶函數 |x| 於 (−π, π) 之傅立葉餘弦級數展開","practiceTitle":"偶函數 |x| 於 (−π, π) 之傅立葉餘弦級數展開","tags":["🔥 S 級","Sec 12.3"],"en":"[Zill 6/e] Expand even function $|x|$ on $(-\\pi,\\pi)$.","zh":"展開偶函數 $f(x)=|x|\\;(-\\pi<x<\\pi)$ 為餘弦級數。","origSvg":"","assistSvg":"","keywords":["偶函數 → b_n = 0","DI 表格算 ∫ x cos nx dx"],"hintBox":{"formulas":"$a_0=\\frac{2}{\\pi}\\int_0^\\pi x\\,dx=\\pi,\\; a_n=\\frac{2}{\\pi}\\int_0^\\pi x\\cos nx\\,dx$","constants":"$\\int x\\cos nx\\,dx=\\frac{x\\sin nx}{n}+\\frac{\\cos nx}{n^2}$","reminder":"寫回是 $\\cos nx$（不是 $\\cos n\\pi$！）"},"babySteps":["$a_0/2=\\pi/2$；DI 表格得 $a_n=\\frac{2}{n^2\\pi}[(-1)^n-1]$。"],"compactSteps":["$\\frac{\\pi}{2}+\\sum_{n=1}^\\infty\\frac{2}{n^2\\pi}[(-1)^n-1]\\cos nx$。"],"finalAnswer":"$\\frac{\\pi}{2}+\\sum_{n=1}^\\infty\\frac{2}{n^2\\pi}[(-1)^n-1]\\cos nx$","erratum":"","pitfalls":["⚠️ 結尾為 $\\cos nx$！"]},{"id":"emath-26","num":26,"priority":"🔥 S 級・期末必考","code":"Sec 12.3 #29","title":"三角波（0 < x < π）之半幅餘弦與半幅正弦展開","practiceTitle":"三角波（0 < x < π）之半幅餘弦與半幅正弦展開","tags":["🔥 S 級","Sec 12.3"],"en":"[Zill 6/e] Find half-range cosine and sine series of triangular wave on $(0,\\pi)$.","zh":"求三角波（$0\\sim\\pi/2$ 為 $x$、$\\pi/2\\sim\\pi$ 為 $\\pi-x$）之半幅餘弦與半幅正弦級數。","origSvg":"","assistSvg":"","keywords":["half-range L = π","中點 π/2 交叉項完美互消"],"hintBox":{"formulas":"$a_0$ 用三角形面積秒算；分段 DI 表格算 $a_n, b_n$","constants":"後段 $(\\pi-x)$ 微分是 $-1$！","reminder":"盯緊 DI 欄正負號！"},"babySteps":["$a_0/2=\\pi/4$；分段 DI 互消得 $a_n=\\frac{2}{n^2\\pi}[2\\cos\\frac{n\\pi}{2}+(-1)^{n+1}-1]$、$b_n=\\frac{4}{n^2\\pi}\\sin\\frac{n\\pi}{2}$。"],"compactSteps":["餘弦與正弦分別分段 DI 積分即可。"],"finalAnswer":"餘弦：$\\frac{\\pi}{4}+\\sum\\frac{2}{n^2\\pi}[2\\cos\\frac{n\\pi}{2}+(-1)^{n+1}-1]\\cos nx$ ｜ 正弦：$\\sum\\frac{4}{n^2\\pi}\\sin\\frac{n\\pi}{2}\\sin nx$","erratum":"","pitfalls":["⚠️ $(\\pi-x)'=-1$ 別漏負號！"]},{"id":"emath-27","num":27,"priority":"🔥 S 級・期末必考","code":"Sec 12.3 #45","title":"週期外力驅動無阻尼彈簧系統之穩態特解","practiceTitle":"週期外力驅動無阻尼彈簧系統之穩態特解","tags":["🔥 S 級","Sec 12.3"],"en":"[Zill 6/e] Find steady-state particular solution $x_p(t)$ of $\\frac{1}{4}x''+12x=f(t)$.","zh":"解 $\\frac{1}{4}x''+12x=f(t)$（$f(t)=2\\pi t-t^2$ 週期 $2\\pi$ 偶延拓）之穩態特解 $x_p(t)$。","origSvg":"","assistSvg":"","keywords":["先展開 f(t) 餘弦級數","設同形 x_p 代回比係數"],"hintBox":{"formulas":"$x_p=\\frac{A_0}{2}+\\sum A_n\\cos nt \\implies x_p''=\\sum(-n^2A_n)\\cos nt$","constants":"$a_0/2=\\frac{2}{3}\\pi^2,\\; a_n=-\\frac{4}{n^2}$","reminder":"寫回常數項是 $\\frac{A_0}{2}=\\frac{\\pi^2}{18}$！"},"babySteps":["展開外力得 $\\frac{2}{3}\\pi^2-4\\sum\\frac{\\cos nt}{n^2}$；代回 ODE 比係數得 $\\frac{A_0}{2}=\\frac{\\pi^2}{18},\\; A_n=\\frac{16}{n^2(n^2-48)}$。"],"compactSteps":["比係數秒得 $x_p=\\frac{\\pi^2}{18}+16\\sum_{n=1}^\\infty\\frac{\\cos nt}{n^2(n^2-48)}$。"],"finalAnswer":"$x_p(t)=\\frac{\\pi^2}{18}+16\\sum_{n=1}^\\infty\\frac{1}{n^2(n^2-48)}\\cos nt$","erratum":"","pitfalls":["⚠️ 常數項別忘除以 2！"]},{"id":"emath-28","num":28,"priority":"🔥 S 級・期末必考","code":"Sec 12.4 #1","title":"方波於 (−2, 2) 之複數傅立葉級數展開","practiceTitle":"方波於 (−2, 2) 之複數傅立葉級數展開","tags":["🔥 S 級","Sec 12.4"],"en":"[Zill 6/e] Find the complex Fourier series of square wave on $(-2,2)$.","zh":"求 $f(x)=-1\\;(-2<x<0),\\; 1\\;(0<x<2)$ 的複數傅立葉級數。","origSvg":"","assistSvg":"","keywords":["p = 2, 2p = 4","c_n 積分負指數、展開正指數"],"hintBox":{"formulas":"$c_n=\\frac{1}{2p}\\int_{-p}^p f(x)e^{-in\\pi x/p}dx$","constants":"$e^{\\pm in\\pi}=(-1)^n,\\; 1/(-i)=+i$","reminder":"記得標註 $n\\ne 0$！"},"babySteps":["$c_0=0$；$c_n=\\frac{1-(-1)^n}{in\\pi}\\;(n\\ne 0)$。"],"compactSteps":["$f(x)=\\sum_{n=-\\infty,n\\ne 0}^\\infty\\frac{1-(-1)^n}{in\\pi}e^{in\\pi x/2}$。"],"finalAnswer":"$\\sum_{n=-\\infty,n\\ne 0}^\\infty\\frac{1-(-1)^n}{in\\pi}e^{in\\pi x/2}$","erratum":"","pitfalls":["⚠️ 積分負指數、展開正指數！"]},{"id":"emath-29","num":29,"priority":"🔥 S 級・期末必考","code":"Sec 12.4 #11","title":"實係數 (a_n, b_n) 與複係數 c_n 換算證明及實戰","practiceTitle":"實係數 (a_n, b_n) 與複係數 c_n 換算證明及實戰","tags":["🔥 S 級","Sec 12.4"],"en":"[Zill 6/e] Prove conversion and find real Fourier series of $e^{-x}$ on $(-\\pi,\\pi)$.","zh":"(a) 證 $a_n=c_n+c_{-n},\\; b_n=i(c_n-c_{-n})$；(b) 由 $c_n=(-1)^n\\frac{\\sinh\\pi}{\\pi}\\frac{1-in}{n^2+1}$ 求 $e^{-x}$ 實數傅立葉級數。","origSvg":"","assistSvg":"","keywords":["c_n 與 c_{-n} 相加減","常數項 a₀/2 = c₀"],"hintBox":{"formulas":"$c_{\\pm n}=\\frac{a_n\\mp ib_n}{2}$","constants":"$i(-i)=+1$","reminder":"常數項是 $c_0$（不要乘 2！）"},"babySteps":["(a) 兩式相加減即證；(b) $c_0=\\frac{\\sinh\\pi}{\\pi},\\; a_n=\\frac{2(-1)^n\\sinh\\pi}{\\pi(n^2+1)},\\; b_n=\\frac{2(-1)^n n\\sinh\\pi}{\\pi(n^2+1)}$。"],"compactSteps":["代入 $c_n\\pm c_{-n}$ 立即化實。"],"finalAnswer":"$\\frac{\\sinh\\pi}{\\pi}+\\frac{2\\sinh\\pi}{\\pi}\\sum_{n=1}^\\infty[\\frac{(-1)^n}{n^2+1}\\cos nx+\\frac{n(-1)^n}{n^2+1}\\sin nx]$","erratum":"","pitfalls":["⚠️ 常數項為 $c_0$！"]},{"id":"emath-30","num":30,"priority":"⭐ A 級・Ch.12 應用","code":"Sec 12.4 #12","title":"由奇函數複數傅立葉級數轉成實數正弦級數","practiceTitle":"由奇函數複數傅立葉級數轉成實數正弦級數","tags":["⭐ A 級","Sec 12.4"],"en":"[Zill 6/e] Use Problem 11 to convert complex series of #28 to sine series.","zh":"承 #28 奇方波，用 #29 換算公式直接由 $c_n$ 求其實數正弦級數。","origSvg":"","assistSvg":"","keywords":["奇函數 → b_n = 2i c_n","半週期 p = 2 → sin(nπx/2)"],"hintBox":{"formulas":"$b_n=2ic_n$","constants":"分子分母 $i$ 完美消光","reminder":"角頻率是 $\\frac{n\\pi}{2}x$ 不是 $nx$！"},"babySteps":["$b_n=2i\\cdot\\frac{1-(-1)^n}{in\\pi}=\\frac{2[1-(-1)^n]}{n\\pi}$。"],"compactSteps":["$f(x)=\\sum_{n=1}^\\infty\\frac{2[1-(-1)^n]}{n\\pi}\\sin\\frac{n\\pi}{2}x$。"],"finalAnswer":"$\\sum_{n=1}^\\infty\\frac{2[1-(-1)^n]}{n\\pi}\\sin\\frac{n\\pi}{2}x$","erratum":"","pitfalls":["⚠️ 記得 $p=2$！"]}]},{"id":"ch19","badge":"Ch.19 複變級數 (6題)","title":"考區三：Ch.19 複變數級數與泰勒展開（HW19 全 6 題獨立展開）","problems":[{"id":"emath-31","num":31,"priority":"⭐ A 級・Ch.19 基礎","code":"Sec 19.1 #11 (⚠️ 勘誤)","title":"拆解實部與虛部證明複數數列收斂並求極限","practiceTitle":"拆解實部與虛部證明複數數列收斂並求極限","tags":["⭐ A 級","Sec 19.1"],"en":"[Zill 6/e] Prove convergence of $z_n=(4n+3ni)/(2n+i)$ via Re & Im.","zh":"分算 $\\lim\\text{Re}(z_n)$ 與 $\\lim\\text{Im}(z_n)$ 證 $z_n=\\frac{4n+3ni}{2n+i}$ 收斂並求極限。","origSvg":"","assistSvg":"","keywords":["上下同乘共軛 (2n−i)","虛部不含 i！"],"hintBox":{"formulas":"$\\frac{1}{a+bi}=\\frac{a-bi}{a^2+b^2}$","constants":"$i^2=-1$","reminder":"$-3ni^2=+3n$ 符號別錯！"},"babySteps":["分母實數化得 $\\frac{(8n^2+3n)+i(6n^2-4n)}{4n^2+1}$，分別取極限得 $2$ 與 $\\frac{3}{2} \\implies L=2+\\frac{3}{2}i$。"],"compactSteps":["$\\lim\\text{Re}=2,\\; \\lim\\text{Im}=\\frac{3}{2} \\implies L=2+\\frac{3}{2}i$。"],"finalAnswer":"$L=2+\\frac{3}{2}i$","erratum":"⚠️ SOL19 p.1 實部漏係數 3 印成 $8n^2+n$，正解為 $8n^2+3n$！","pitfalls":[]},{"id":"emath-32","num":32,"priority":"⭐ A 級・Ch.19 基礎","code":"Sec 19.1 #13","title":"複數伸縮級數以部分和 S_n 證收斂與求和","practiceTitle":"複數伸縮級數以部分和 S_n 證收斂與求和","tags":["⭐ A 級","Sec 19.1"],"en":"[Zill 6/e] Show telescoping complex series converges and find sum.","zh":"以部分和 $S_n$ 證 $\\sum_{k=1}^\\infty(\\frac{1}{k+2i}-\\frac{1}{k+1+2i})$ 收斂並求和。","origSvg":"","assistSvg":"","keywords":["伸縮對消只剩首減尾","分母實數化"],"hintBox":{"formulas":"$S_n=\\frac{1}{1+2i}-\\frac{1}{n+1+2i}$","constants":"$\\frac{1}{1+2i}=\\frac{1-2i}{5}$","reminder":"答案必化標準 $a+bi$！"},"babySteps":["取 $n\\to\\infty$ 得 $\\frac{1}{1+2i}=\\frac{1}{5}-\\frac{2}{5}i$。"],"compactSteps":["$S_n\\to\\frac{1}{1+2i}=\\frac{1}{5}-\\frac{2}{5}i$。"],"finalAnswer":"$\\frac{1}{5}-\\frac{2}{5}i$","erratum":"","pitfalls":[]},{"id":"emath-33","num":33,"priority":"🔥 S 級・期末必考","code":"Sec 19.1 #25","title":"複數冪級數以根檢法求收斂半徑與收斂圓","practiceTitle":"複數冪級數以根檢法求收斂半徑與收斂圓","tags":["🔥 S 級","Sec 19.1"],"en":"[Zill 6/e] Find radius & circle of convergence of $\\sum(1+3i)^k(z-i)^k$.","zh":"求 $\\sum_{k=1}^\\infty(1+3i)^k(z-i)^k$ 之收斂半徑 $R$ 與收斂圓。","origSvg":"","assistSvg":"","keywords":["係數 k 次方 → 根檢法秒殺","模長 |a+bi| = √(a²+b²) 加號！"],"hintBox":{"formulas":"$R=1/\\lim\\sqrt[n]{|a_n|}=1/|1+3i|$","constants":"$|1+3i|=\\sqrt{1^2+3^2}=\\sqrt{10}$","reminder":"收斂圓別漏圓心 $z_0=i$！"},"babySteps":["$L=|1+3i|=\\sqrt{10} \\implies R=\\frac{1}{\\sqrt{10}}$，收斂圓 $|z-i|=\\frac{1}{\\sqrt{10}}$。"],"compactSteps":["$R=\\frac{1}{\\sqrt{10}}$，$|z-i|=\\frac{1}{\\sqrt{10}}$。"],"finalAnswer":"$R=\\frac{1}{\\sqrt{10}}$；$|z-i|=\\frac{1}{\\sqrt{10}}$","erratum":"","pitfalls":["⚠️ 模長是 $1^2+3^2=10$，不是 $1-9$！"]},{"id":"emath-34","num":34,"priority":"🔥 S 級・期末必考","code":"Sec 19.2 #15","title":"函數 1/(3−z) 以 z₀=2i 為中心之泰勒級數展開","practiceTitle":"函數 1/(3−z) 以 z₀=2i 為中心之泰勒級數展開","tags":["🔥 S 級","Sec 19.2"],"en":"[Zill 6/e] Expand $1/(3-z)$ centered at $z_0=2i$ and give $R$.","zh":"將 $f(z)=\\frac{1}{3-z}$ 以 $z_0=2i$ 展開為泰勒級數並求 $R$。","origSvg":"","assistSvg":"","keywords":["硬湊 (z−2i)","1/(1−w) 幾何級數三部曲","R = 到奇異點 z=3 的距離"],"hintBox":{"formulas":"$\\frac{1}{3-z}=\\frac{1}{3-2i}\\cdot\\frac{1}{1-\\frac{z-2i}{3-2i}}$","constants":"$R=|3-2i|=\\sqrt{13}$","reminder":"總分母次方是 $(3-2i)^{k+1}$！"},"babySteps":["展開得 $\\sum_{k=0}^\\infty\\frac{(z-2i)^k}{(3-2i)^{k+1}}$；收斂半徑 $R=|3-2i|=\\sqrt{13}$。"],"compactSteps":["$\\sum_{k=0}^\\infty\\frac{(z-2i)^k}{(3-2i)^{k+1}}$，$R=\\sqrt{13}$。"],"finalAnswer":"$\\sum_{k=0}^\\infty\\frac{(z-2i)^k}{(3-2i)^{k+1}}$；$R=\\sqrt{13}$","erratum":"","pitfalls":["⚠️ 分母次方為 $k+1$！"]},{"id":"emath-35","num":35,"priority":"🔥 S 級・期末必考","code":"Sec 19.2 #25 (⚠️ 分子為 i!)","title":"利用部分分式求 i/((z−i)(z−2i)) 之馬克勞林級數","practiceTitle":"利用部分分式求 i/((z−i)(z−2i)) 之馬克勞林級數","tags":["🔥 S 級","Sec 19.2"],"en":"[Zill 6/e] Use partial fractions to find Maclaurin series of $i/((z-i)(z-2i))$ and $R$.","zh":"用部分分式求 $f(z)=\\frac{i}{(z-i)(z-2i)}$ 之馬克勞林級數與 $R$。","origSvg":"","assistSvg":"","keywords":["遮蓋法先拆兩項","各化 1/(1−w) 再合併","R = min(1, 2) = 1"],"hintBox":{"formulas":"$\\frac{i}{(z-i)(z-2i)}=\\frac{1}{z-2i}-\\frac{1}{z-i}$","constants":"$1/i=-i$；代 $z=0$ 驗首項 $=f(0)$","reminder":"看清分子是 $i$ 還是 $1$！"},"babySteps":["分開展開合併得 $-\\frac{1}{2}i-\\frac{3}{4}z+\\frac{7}{8}iz^2+\\frac{15}{16}z^3+\\cdots$；$R=\\min(1,2)=1$。"],"compactSteps":["遮蓋拆分展開合併，代 $z=0$ 驗 $-\\frac{1}{2}i$。"],"finalAnswer":"$-\\frac{1}{2}i-\\frac{3}{4}z+\\frac{7}{8}iz^2+\\frac{15}{16}z^3+\\cdots$；$R=1$","erratum":"⚠️ Zill 6/e 原題分子為 $i$，SOL19 題頭誤印成 $1$！","pitfalls":["🔴 代 $z=0$ 驗第一項！"]},{"id":"emath-36","num":36,"priority":"⭐ A 級・Ch.19 證明","code":"Sec 19.2 #36","title":"以馬克勞林級數證明複變數歐拉公式","practiceTitle":"以馬克勞林級數證明複變數歐拉公式","tags":["⭐ A 級","Sec 19.2"],"en":"[Zill 6/e] Prove Euler's formula $e^{iz}=\\cos z+i\\sin z$ using Maclaurin series.","zh":"用 $e^z, \\cos z, \\sin z$ 馬克勞林級數證明歐拉公式 $e^{iz}=\\cos z+i\\sin z$。","origSvg":"","assistSvg":"","keywords":["令 w = iz 代入 e^w","偶次配 cos、奇次提 i 配 sin"],"hintBox":{"formulas":"$e^w=\\sum\\frac{w^k}{k!}$","constants":"$i^2=-1, i^3=-i, i^4=1$","reminder":"寫出前 6 項清楚分組即滿分！"},"babySteps":["代入 $w=iz$ 展開前 6 項，偶次實項＝$\\cos z$、奇次提 $i$＝$i\\sin z$ 得證。"],"compactSteps":["展開至 $z^5/5!$ 實虛分組得證。"],"finalAnswer":"$e^{iz}=\\cos z+i\\sin z$（得證）","erratum":"","pitfalls":[]}]}],"vocab45":[],"sentences14":[]};
+const STORE_KEY = 'ee_study_v1_' + DATA.id;
+const MAX_IMPORT_BYTES = 262144;
+
+function el(tag, cls, txt) { const n = document.createElement(tag); if (cls) n.className = cls; if (txt !== undefined) n.textContent = txt; return n; }
+
+const MATH_SYM = {"alpha":"α","Gamma":"Γ","ast":"∗","Longleftrightarrow":"⟺","implies":"⇒","iff":"⇔","Xi":"Ξ","beta":"β","gamma":"γ","delta":"δ","Delta":"Δ","epsilon":"ε","varepsilon":"ε","zeta":"ζ","eta":"η","theta":"θ","lambda":"λ","mu":"μ","pi":"π","rho":"ρ","sigma":"σ","tau":"τ","phi":"φ","varphi":"φ","Phi":"Φ","omega":"ω","Omega":"Ω","Lambda":"Λ","infty":"∞","nabla":"∇","partial":"∂","cdot":"·","times":"×","div":"÷","pm":"±","mp":"∓","approx":"≈","propto":"∝","equiv":"≡","neq":"≠","le":"≤","ge":"≥","ll":"≪","gg":"≫","to":"→","Rightarrow":"⇒","implies":"⇒","Leftrightarrow":"⇔","iff":"⇔","perp":"⊥","parallel":"∥","ell":"ℓ","hbar":"ℏ","angle":"∠","circ":"°","deg":"°","ddots":"⋯","cdots":"⋯","ldots":"…","in":"∈","sim":"∼","leftrightarrow":"↔","quad":" ","qquad":"  ","sin":"sin","cos":"cos","tan":"tan","csc":"csc","sec":"sec","cot":"cot","sinh":"sinh","cosh":"cosh","tanh":"tanh","ln":"ln","log":"log","exp":"exp","det":"det","adj":"adj","tr":"tr","diag":"diag","Re":"Re","Im":"Im","max":"max","min":"min","mathcal":"","xrightarrow":"→","therefore":"∴","because":"∵","otimes":"⊗","odot":"⊙","rightarrow":"→"};
+const MATH_UP = new Set(["sin","cos","tan","csc","sec","cot","sinh","cosh","tanh","ln","log","exp","det","adj","tr","diag","Re","Im","max","min"]);
+const BIN_OPS = new Set(['cdot','times','div','pm','mp','approx','propto','equiv','neq','le','ge','ll','gg','to','rightarrow','Rightarrow','implies','Leftrightarrow','iff','leftrightarrow','perp','parallel','in','sim']);
+
+function mReadGroup(str, pos) {
+  while (pos < str.length && str[pos] === ' ') pos++;
+  if (pos >= str.length) return { content: '', next: pos };
+  if (str[pos] === '{') {
+    let d = 0, i = pos;
+    for (; i < str.length; i++) {
+      if (str[i] === '{') d++;
+      else if (str[i] === '}') { d--; if (d === 0) return { content: str.slice(pos + 1, i), next: i + 1 }; }
+    }
+    return { content: str.slice(pos + 1), next: str.length };
+  }
+  if (str[pos] === '\\') {
+    const m = str.slice(pos).match(/^\\[A-Za-z]+/);
+    if (m) return { content: m[0], next: pos + m[0].length };
+  }
+  return { content: str[pos], next: pos + 1 };
+}
+function mParse(src) {
+  const nodes = []; let i = 0; const n = src.length;
+  function attach(base) {
+    let sub = null, sup = null;
+    while (i < n) {
+      let j = i; while (j < n && src[j] === ' ') j++;
+      if (j < n && src[j] === '_' && !sub) { i = j + 1; const g = mReadGroup(src, i); i = g.next; sub = mParse(g.content); }
+      else if (j < n && src[j] === '^' && !sup) { i = j + 1; const g = mReadGroup(src, i); i = g.next; sup = mParse(g.content); }
+      else break;
+    }
+    return (sub || sup) ? { type: 'script', base, sub, sup } : base;
+  }
+  while (i < n) {
+    const ch = src[i];
+    if (ch === ' ' || ch === '\t' || ch === '\n') { i++; continue; }
+    if (ch === '\\') {
+      if (src[i + 1] === '!') { i += 2; continue; }
+      if (src[i + 1] === ',' || src[i + 1] === ';' || src[i + 1] === ' ') { nodes.push({ type: 'space' }); i += 2; continue; }
+      if (src[i + 1] === '%') { nodes.push({ type: 'op', text: '%' }); i += 2; continue; }
+      if (src[i + 1] === '{' || src[i + 1] === '}') { nodes.push(attach({ type: 'delim', text: src[i + 1] })); i += 2; continue; }
+      const m = src.slice(i + 1).match(/^[A-Za-z]+/);
+      if (!m) { nodes.push({ type: 'op', text: src[i + 1] || '' }); i += 2; continue; }
+      const cmd = m[0]; i += 1 + cmd.length;
+      if (cmd === 'frac' || cmd === 'dfrac' || cmd === 'tfrac') { const g1 = mReadGroup(src, i); i = g1.next; const g2 = mReadGroup(src, i); i = g2.next; nodes.push(attach({ type: 'frac', num: mParse(g1.content), den: mParse(g2.content) })); }
+      else if (cmd === 'underbrace') { const g = mReadGroup(src, i); i = g.next; nodes.push(attach({ type: 'group', body: mParse(g.content) })); }
+      else if (cmd === 'sqrt') { const g = mReadGroup(src, i); i = g.next; nodes.push(attach({ type: 'sqrt', body: mParse(g.content) })); }
+      else if (cmd === 'mat') { const g = mReadGroup(src, i); i = g.next; const rows = g.content.split('\\\\').map((r) => r.split('&').map((c) => mParse(c.trim()))); nodes.push(attach({ type: 'mat', rows })); }
+      else if (cmd === 'int' || cmd === 'oint' || cmd === 'sum') {
+        let lo = null, hi = null;
+        while (i < n) {
+          let j = i; while (j < n && src[j] === ' ') j++;
+          if (src[j] === '_' && !lo) { i = j + 1; const g = mReadGroup(src, i); i = g.next; lo = mParse(g.content); }
+          else if (src[j] === '^' && !hi) { i = j + 1; const g = mReadGroup(src, i); i = g.next; hi = mParse(g.content); }
+          else break;
+        }
+        nodes.push({ type: 'bigop', sym: cmd === 'int' ? '∫' : cmd === 'oint' ? '∮' : '∑', lo, hi });
+      } else if (cmd === 'lim') {
+        let lo = null, j = i; while (j < n && src[j] === ' ') j++;
+        if (src[j] === '_') { i = j + 1; const g = mReadGroup(src, i); i = g.next; lo = mParse(g.content); }
+        nodes.push({ type: 'lim', lo });
+      } else if (cmd === 'hat' || cmd === 'vec' || cmd === 'dot' || cmd === 'tilde' || cmd === 'bar') {
+        const g = mReadGroup(src, i); i = g.next; nodes.push(attach({ type: 'accent', kind: cmd, body: mParse(g.content) }));
+      } else if (cmd === 'mathbf' || cmd === 'bm' || cmd === 'boldsymbol') {
+        const g = mReadGroup(src, i); i = g.next; nodes.push(attach({ type: 'bold', body: mParse(g.content) }));
+      } else if (cmd === 'text' || cmd === 'mathrm' || cmd === 'mathcal') {
+        const g = mReadGroup(src, i); i = g.next; nodes.push(attach({ type: 'text', text: cmd === 'mathcal' ? (g.content === 'L' ? '𝓛' : g.content === 'U' ? '𝓤' : g.content) : g.content }));
+      } else if (cmd === 'xrightarrow') {
+        const g = mReadGroup(src, i); i = g.next; nodes.push({ type: 'lim', lo: mParse(g.content), arrow: true });
+      } else if (cmd === 'left' || cmd === 'right' || cmd === 'Big' || cmd === 'big') {
+        let dl = src[i] || '';
+        if (dl === '\\' && (src[i + 1] === '{' || src[i + 1] === '}')) { dl = src[i + 1]; i += 2; } else { i++; }
+        if (dl && dl !== '.') nodes.push(attach({ type: 'delim', text: dl }));
+      } else if (MATH_UP.has(cmd)) { nodes.push(attach({ type: 'func', text: MATH_SYM[cmd] })); }
+      else if (MATH_SYM[cmd]) { nodes.push(attach({ type: BIN_OPS.has(cmd) ? 'binop' : 'sym', text: MATH_SYM[cmd] })); }
+      else { nodes.push(attach({ type: 'text', text: cmd })); }
+      continue;
+    }
+    if (ch === '{') { const g = mReadGroup(src, i); i = g.next; nodes.push(attach({ type: 'group', body: mParse(g.content) })); continue; }
+    if (/[0-9]/.test(ch)) { const m = src.slice(i).match(/^[0-9]+(\.[0-9]+)?/); i += m[0].length; nodes.push(attach({ type: 'num', text: m[0] })); continue; }
+    if (/[A-Za-z]/.test(ch)) { i++; nodes.push(attach({ type: 'var', text: ch })); continue; }
+    if ('=+-<>'.includes(ch)) { i++; nodes.push({ type: 'binop', text: ch === '-' ? '−' : ch }); continue; }
+    if (ch === "'") { i++; nodes.push({ type: 'prime', text: '′' }); continue; }
+    i++; nodes.push(attach({ type: 'op', text: ch }));
+  }
+  return nodes;
+}
+function mBuildDOM(nodes) {
+  const frag = document.createDocumentFragment();
+  nodes.forEach((nd) => {
+    if (nd.type === 'space') frag.appendChild(el('span', 'm-sp'));
+    else if (nd.type === 'num') frag.appendChild(el('span', 'm-num', nd.text));
+    else if (nd.type === 'var') frag.appendChild(el('var', 'm-var', nd.text));
+    else if (nd.type === 'sym') frag.appendChild(el('span', 'm-sym', nd.text));
+    else if (nd.type === 'func') frag.appendChild(el('span', 'm-func', nd.text));
+    else if (nd.type === 'text') frag.appendChild(el('span', 'm-txt', nd.text));
+    else if (nd.type === 'op') frag.appendChild(el('span', 'm-op', nd.text));
+    else if (nd.type === 'delim') frag.appendChild(el('span', 'm-delim', nd.text));
+    else if (nd.type === 'prime') frag.appendChild(el('span', 'm-prime', '′'));
+    else if (nd.type === 'binop') frag.appendChild(el('span', 'm-bin', nd.text));
+    else if (nd.type === 'group') frag.appendChild(mBuildDOM(nd.body));
+    else if (nd.type === 'bold') { const s = el('span', 'm-bf'); s.appendChild(mBuildDOM(nd.body)); frag.appendChild(s); }
+    else if (nd.type === 'accent') {
+      const mk = nd.kind === 'hat' ? '^' : nd.kind === 'dot' ? '˙' : nd.kind === 'tilde' ? '~' : nd.kind === 'vec' ? '→' : '¯';
+      const w = el('span', 'm-acc m-acc-' + nd.kind);
+      w.appendChild(el('span', 'm-acc-mark', mk));
+      const b = el('span', 'm-acc-base'); b.appendChild(mBuildDOM(nd.body)); w.appendChild(b);
+      frag.appendChild(w);
+    } else if (nd.type === 'script') {
+      if (nd.sub && nd.sup) {
+        const w = el('span', 'm-sc-wrap'); w.appendChild(mBuildDOM([nd.base]));
+        const ss = el('span', 'm-subsup');
+        const sp = el('span', 'm-sup-s'); sp.appendChild(mBuildDOM(nd.sup));
+        const sb = el('span', 'm-sub-s'); sb.appendChild(mBuildDOM(nd.sub));
+        ss.appendChild(sp); ss.appendChild(sb); w.appendChild(ss); frag.appendChild(w);
+      } else {
+        frag.appendChild(mBuildDOM([nd.base]));
+        if (nd.sup) { const sp = el('sup', 'm-sup'); sp.appendChild(mBuildDOM(nd.sup)); frag.appendChild(sp); }
+        if (nd.sub) { const sb = el('sub', 'm-sub'); sb.appendChild(mBuildDOM(nd.sub)); frag.appendChild(sb); }
+      }
+    } else if (nd.type === 'frac') {
+      const f = el('span', 'm-frac');
+      const nb = el('span', 'm-num-box'); nb.appendChild(mBuildDOM(nd.num));
+      const db = el('span', 'm-den-box'); db.appendChild(mBuildDOM(nd.den));
+      f.appendChild(nb); f.appendChild(db); frag.appendChild(f);
+    } else if (nd.type === 'sqrt') {
+      const r = el('span', 'm-sqrt'); r.appendChild(el('span', 'm-rad', '√'));
+      const b = el('span', 'm-rad-body'); b.appendChild(mBuildDOM(nd.body)); r.appendChild(b); frag.appendChild(r);
+    } else if (nd.type === 'mat') {
+      const m = el('span', 'm-mat'); m.appendChild(el('span', 'm-br-l'));
+      const tbl = document.createElement('table'); tbl.className = 'm-mat-tbl';
+      nd.rows.forEach((row) => {
+        const tr = document.createElement('tr');
+        row.forEach((cell) => { const td = document.createElement('td'); td.appendChild(mBuildDOM(cell)); tr.appendChild(td); });
+        tbl.appendChild(tr);
+      });
+      m.appendChild(tbl); m.appendChild(el('span', 'm-br-r')); frag.appendChild(m);
+    } else if (nd.type === 'bigop') {
+      const b = el('span', 'm-bigop');
+      b.appendChild(el('span', 'm-big-sym', nd.sym));
+      if (nd.lo || nd.hi) {
+        const l = el('span', 'm-big-lims');
+        const hi = el('span', 'm-big-hi'); if (nd.hi) hi.appendChild(mBuildDOM(nd.hi));
+        const lo = el('span', 'm-big-lo'); if (nd.lo) lo.appendChild(mBuildDOM(nd.lo));
+        l.appendChild(hi); l.appendChild(lo); b.appendChild(l);
+      }
+      frag.appendChild(b);
+    } else if (nd.type === 'lim') {
+      const lm = el('span', 'm-lim'); lm.appendChild(el('span', 'm-lim-w', nd.arrow ? '──→' : 'lim'));
+      if (nd.lo) { const lo = el('span', 'm-lim-lo'); lo.appendChild(mBuildDOM(nd.lo)); lm.appendChild(lo); }
+      frag.appendChild(lm);
+    }
+  });
+  return frag;
+}
+function renderRichText(container, str) {
+  if (!str) return;
+  const boldParts = String(str).split(/(\*\*[^*]+\*\*)/g);
+  boldParts.forEach((bp) => {
+    const isBold = bp.startsWith('**') && bp.endsWith('**');
+    const target = isBold ? el('strong', '') : container;
+    const inner = isBold ? bp.slice(2, -2) : bp;
+    const parts = inner.split(/(\$\$[\s\S]+?\$\$|\$[^$\n]+?\$)/g);
+    parts.forEach((p) => {
+      if (p.startsWith('$$') && p.endsWith('$$')) {
+        const b = el('div', 'math-block'); b.appendChild(mBuildDOM(mParse(p.slice(2, -2)))); target.appendChild(b);
+      } else if (p.startsWith('$') && p.endsWith('$')) {
+        const s = el('span', 'math-inline'); s.appendChild(mBuildDOM(mParse(p.slice(1, -1)))); target.appendChild(s);
+      } else if (p) {
+        const lines = p.split('\n');
+        lines.forEach((ln, idx) => {
+          if (idx > 0) target.appendChild(document.createElement('br'));
+          if (ln) {
+            ln.split(/(`[^`]+`)/g).forEach((seg) => {
+              if (seg.startsWith('`') && seg.endsWith('`')) target.appendChild(el('code', 'code-chip', seg.slice(1, -1)));
+              else if (seg) target.appendChild(document.createTextNode(seg));
+            });
+          }
+        });
+      }
+    });
+    if (isBold) container.appendChild(target);
+  });
+}
+function elRich(tag, cls, str) { const n = el(tag, cls); renderRichText(n, str); return n; }
+
+let memFallback = null;
+function loadState() {
+  const def = { schemaVersion: 1, topic: DATA.id, mastery: {}, notes: {}, mistakes: [] };
+  try { const raw = localStorage.getItem(STORE_KEY); return raw ? sanitizeImport(JSON.parse(raw), def) : (memFallback || def); }
+  catch (_) { return memFallback || def; }
+}
+function saveState(st) { memFallback = st; try { localStorage.setItem(STORE_KEY, JSON.stringify(st)); } catch (_) {} updateProgressSummary(); }
+function sanitizeImport(obj, base) {
+  if (!obj || typeof obj !== 'object') return base;
+  const out = { schemaVersion: 1, topic: DATA.id, mastery: { ...base.mastery }, notes: { ...base.notes }, mistakes: Array.isArray(base.mistakes) ? [...base.mistakes] : [] };
+  const bad = new Set(['__proto__', 'constructor', 'prototype']);
+  if (obj.mastery && typeof obj.mastery === 'object') Object.keys(obj.mastery).forEach((k) => { if (!bad.has(k) && ['good','mid','bad'].includes(obj.mastery[k])) out.mastery[k] = obj.mastery[k]; });
+  if (obj.notes && typeof obj.notes === 'object') Object.keys(obj.notes).forEach((k) => { if (!bad.has(k) && typeof obj.notes[k] === 'string') out.notes[k] = obj.notes[k].slice(0, 4000); });
+  if (Array.isArray(obj.mistakes)) { const s = new Set(out.mistakes); obj.mistakes.forEach((m) => { if (typeof m === 'string' && !bad.has(m)) s.add(m); }); out.mistakes = Array.from(s); }
+  return out;
+}
+
+let state = loadState(), viewMode = 'full', activeChapter = 'all', activePriority = 'all', activeMasteryFilter = 'all', activeNoteSlot = 'general', expandAllSol = false;
+
+function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(showToast._tid); showToast._tid = setTimeout(() => t.classList.remove('show'), 2400); }
+function copyText(txt, okMsg) {
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => showToast(okMsg)).catch(() => fallbackCopy(txt, okMsg));
+  else fallbackCopy(txt, okMsg);
+}
+function fallbackCopy(txt, okMsg) {
+  const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); showToast(okMsg); } catch (_) { showToast('請手動複製內容'); }
+  document.body.removeChild(ta);
+}
+function downloadFile(name, content, mime) {
+  try { const blob = new Blob([content], { type: mime }), a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); showToast('已匯出 ' + name); }
+  catch (_) { copyText(content, '下載受限，已改為複製到剪貼簿'); }
+}
+function updateProgressSummary() {
+  const allProbs = DATA.chapters.flatMap((c) => c.problems);
+  const done = allProbs.filter((p) => state.mastery[p.id] === 'good').length;
+  document.getElementById('progSummary').textContent = '熟悉 ' + done + '/' + allProbs.length + ' 題 ｜ 錯題本 ' + state.mistakes.length + ' 題';
+}
+function mountStaticSvg(container, svgMarkup) {
+  if (!svgMarkup) return;
+  const doc = new DOMParser().parseFromString('<div xmlns="http://www.w3.org/1999/xhtml">' + svgMarkup + '</div>', 'text/html');
+  Array.from(doc.body.firstChild.childNodes).forEach((n) => container.appendChild(document.importNode(n, true)));
+}
+
+function renderBank() {
+  const root = document.getElementById('tab-bank'); root.textContent = '';
+  const det = document.createElement('details'); det.className = 'info-banner';
+  const sum = document.createElement('summary'); sum.textContent = '📌 展開 90 秒公式總覽 ＋ S/A/B 急救順序 ＋ 勘誤總表（共 ' + DATA.errataSummary.length + ' 處核對）';
+  det.appendChild(sum);
+  DATA.priorityGuide.forEach((g) => det.appendChild(elRich('div', 'coord-row', '**' + g.tier + '**：' + g.desc)));
+  DATA.cheatSheet90s.forEach((c) => { const d = el('div', ''); d.style.marginTop = '8px'; d.appendChild(el('strong', '', c.title + '：')); renderRichText(d, c.formula); det.appendChild(d); });
+  DATA.errataSummary.forEach((e) => det.appendChild(elRich('div', 'err-banner', '⚠️ ' + e.id + '：' + e.right)));
+  root.appendChild(det);
+
+  const fBar = el('div', 'filter-bar');
+  [{ id: 'all', label: '全部章節 (36)' }, ...DATA.chapters.map((c) => ({ id: c.id, label: c.badge }))].forEach((o) => {
+    const b = el('button', 'chip' + (activeChapter === o.id ? ' active' : ''), o.label); b.type = 'button';
+    b.addEventListener('click', () => { activeChapter = o.id; renderBank(); }); fBar.appendChild(b);
+  });
+  const expBtn = el('button', 'chip' + (expandAllSol ? ' active' : ''), expandAllSol ? '🙈 全部防偷看摺疊' : '👁️ 全部展開詳解'); expBtn.type = 'button'; expBtn.id = 'expandAllSolBtn';
+  expBtn.addEventListener('click', () => { expandAllSol = !expandAllSol; renderBank(); });
+  fBar.appendChild(expBtn);
+  root.appendChild(fBar);
+
+  const pBar = el('div', 'filter-bar');
+  [['all', '全優先級'], ['S', '🔥 只看 S 級必考 (17題)'], ['A', '⭐ 只看 A 級基礎 (19題)']].forEach(([k, lbl]) => {
+    const b = el('button', 'chip' + (activePriority === k ? ' active' : ''), lbl); b.type = 'button';
+    b.addEventListener('click', () => { activePriority = k; renderBank(); }); pBar.appendChild(b);
+  });
+  [['all', '全部狀態'], ['bad', '🔥 必錯'], ['mid', '🤔 模糊'], ['good', '✅ 熟悉']].forEach(([k, lbl]) => {
+    const b = el('button', 'chip' + (activeMasteryFilter === k ? ' active' : ''), lbl); b.type = 'button';
+    b.addEventListener('click', () => { activeMasteryFilter = k; renderBank(); }); pBar.appendChild(b);
+  });
+  root.appendChild(pBar);
+
+  DATA.chapters.forEach((ch) => {
+    if (activeChapter !== 'all' && activeChapter !== ch.id) return;
+    ch.problems.forEach((p) => {
+      if (activePriority === 'S' && !p.priority.includes('S 級')) return;
+      if (activePriority === 'A' && !p.priority.includes('A 級')) return;
+      if (activePriority === 'B' && !p.priority.includes('B 級')) return;
+      const m = state.mastery[p.id] || '';
+      if (activeMasteryFilter !== 'all' && m !== activeMasteryFilter) return;
+
+      const card = el('article', 'prob-card');
+      const head = el('div', 'prob-head');
+      const fullTitle = '#' + String(p.num).padStart(2,'0') + '｜' + p.code + ' — ' + p.title;
+      const cleanTitle = '#' + String(p.num).padStart(2,'0') + '｜' + (p.code || '').replace(/\s*\(⚠️[^)]*\)/g, '') + ' — ' + (p.practiceTitle || p.title);
+      const titleEl = el('h2', 'prob-title', expandAllSol ? fullTitle : cleanTitle); head.appendChild(titleEl);
+      const meta = el('div', 'prob-meta');
+      p.tags.forEach((tg, idx) => {
+        const cls = idx === 0 ? (p.priority.includes('S 級') ? 'tag-pill tag-s' : p.priority.includes('A 級') ? 'tag-pill tag-a' : 'tag-pill') : 'tag-pill';
+        meta.appendChild(el('span', cls, tg));
+      });
+      head.appendChild(meta); card.appendChild(head);
+
+      const orig = el('div', 'orig-sec');
+      orig.appendChild(el('div', 'sec-tag', '📌 原題與純淨原圖（100% 原樣保留・零提前解題提示）'));
+      orig.appendChild(elRich('div', 'orig-en', p.en));
+      orig.appendChild(elRich('div', 'orig-zh', '【中文對照】' + p.zh));
+      if (p.origSvg) { const sh = el('div', 'svg-holder'); mountStaticSvg(sh, p.origSvg); orig.appendChild(sh); }
+      card.appendChild(orig);
+      if (p.keywords && p.keywords.length) {
+        const kb = el('div', 'kw-bar');
+        kb.appendChild(el('span', 'kw-lbl', '② 🔑 重點 Keyword：'));
+        p.keywords.forEach((kw) => kb.appendChild(elRich('span', 'kw-chip', kw)));
+        card.appendChild(kb);
+      }
+      if (p.hintBox) {
+        const hb = document.createElement('details'); hb.className = 'hint-scaf'; hb.open = true;
+        const hs = document.createElement('summary'); hs.textContent = '③ 💡 提醒公式、常數與防呆支架（只給工具不劇透答案，可點此收合挑戰純裸寫！）';
+        hb.appendChild(hs);
+        hb.appendChild(elRich('div', 'hint-scaf-row', '**• 核心公式**：' + p.hintBox.formulas));
+        hb.appendChild(elRich('div', 'hint-scaf-row', '**• 常用常數／技巧**：' + p.hintBox.constants));
+        hb.appendChild(elRich('div', 'hint-scaf-row', '**• 考場防雷**：' + p.hintBox.reminder));
+        card.appendChild(hb);
+      }
+
+      const acts = el('div', 'prob-actions');
+      const toggleSol = el('button', 'btn-sm active sol-toggle', expandAllSol ? '🙈 收合詳解 ▲' : '👁️ 先自己算完 → 點擊展開詳解與標準答案 ▼'); toggleSol.type = 'button'; toggleSol.setAttribute('aria-expanded', 'false');
+      const mGroup = el('div', 'mastery-group');
+      [['good', '✅ 熟悉'], ['mid', '🤔 模糊'], ['bad', '🔥 必錯']].forEach(([val, lbl]) => {
+        const mb = el('button', 'm-btn' + (m === val ? ' sel-' + val : ''), lbl); mb.type = 'button';
+        mb.addEventListener('click', () => {
+          state.mastery[p.id] = val;
+          if (val === 'bad' && !state.mistakes.includes(p.id)) state.mistakes.push(p.id);
+          if (val === 'good') state.mistakes = state.mistakes.filter((x) => x !== p.id);
+          saveState(state); renderBank();
+        });
+        mGroup.appendChild(mb);
+      });
+      const nBtn = el('button', 'm-btn', state.notes[p.id] ? '📝 有筆記' : '📝 記筆記'); nBtn.type = 'button';
+      nBtn.addEventListener('click', () => openNoteSlot(p.id, p.code + ' 筆記')); mGroup.appendChild(nBtn);
+      acts.appendChild(toggleSol); acts.appendChild(mGroup); card.appendChild(acts);
+
+      const sol = el('div', 'sol-panel'); sol.hidden = !expandAllSol;
+      toggleSol.addEventListener('click', () => { sol.hidden = !sol.hidden; toggleSol.setAttribute('aria-expanded', String(!sol.hidden)); toggleSol.textContent = sol.hidden ? '👁️ 先自己算完 → 點擊展開詳解與標準答案 ▼' : '🙈 收合詳解 ▲'; if (typeof titleEl !== 'undefined') titleEl.textContent = sol.hidden ? cleanTitle : fullTitle; });
+      sol.appendChild(el('div', 'sec-tag', viewMode === 'full' ? '📘 白紙保母級完全不跳步詳算' : '⚡ 考場滿分精簡骨架'));
+      const ol = el('ol', 'step-ol');
+      (viewMode === 'full' ? p.babySteps : p.compactSteps).forEach((st) => ol.appendChild(elRich('li', '', st)));
+      sol.appendChild(ol);
+      if (viewMode === 'full' && p.assistSvg) { const aw = el('div', 'assist-wrap'); aw.appendChild(el('div', 'sec-tag', '🔎 【解題輔助標註圖】（與原題附圖完全分離）')); mountStaticSvg(aw, p.assistSvg); sol.appendChild(aw); }
+      const ans = elRich('div', 'ans-red maskable', '🎯 標準答案：' + p.finalAnswer);
+      ans.addEventListener('click', () => ans.classList.toggle('peeked')); sol.appendChild(ans);
+      if (p.erratum) sol.appendChild(elRich('div', 'err-banner', p.erratum));
+      (p.pitfalls || []).forEach((pf) => sol.appendChild(elRich('div', 'pit-banner', pf)));
+      card.appendChild(sol); root.appendChild(card);
+    });
+  });
+}
+
+let activeSymCat = 'all';
+function renderSymbols() {
+  const root = document.getElementById('tab-symbols'); root.textContent = '';
+  const intro = el('div', 'info-banner');
+  intro.appendChild(elRich('div', '', '**🔤 工程數學符號大字典（Ch.4 / Ch.12 / Ch.19 必查！）** — 看到題目裡任何希臘字母、向量帽或大寫/小寫分不清楚時，直接點分類秒查白話物理意義與單位！'));
+  root.appendChild(intro);
+
+  const bar = el('div', 'filter-bar');
+  [{ id: 'all', lbl: '全部符號' }, ...DATA.symbolDict.map((g, i) => ({ id: String(i), lbl: g.cat }))].forEach((o) => {
+    const b = el('button', 'chip' + (activeSymCat === o.id ? ' active' : ''), o.lbl); b.type = 'button';
+    b.addEventListener('click', () => { activeSymCat = o.id; renderSymbols(); }); bar.appendChild(b);
+  });
+  root.appendChild(bar);
+
+  DATA.symbolDict.forEach((grp, idx) => {
+    if (activeSymCat !== 'all' && activeSymCat !== String(idx)) return;
+    const panel = el('div', 'tool-panel');
+    panel.appendChild(el('h3', 'panel-h3', grp.cat));
+    grp.rows.forEach((r) => {
+      const sc = el('div', 'sym-card');
+      const top = el('div', 'sym-top');
+      top.appendChild(elRich('strong', '', r.sym));
+      top.appendChild(el('span', '', '— ' + r.name));
+      const u = el('span', 'sym-unit'); renderRichText(u, '單位：' + r.unit); top.appendChild(u);
+      sc.appendChild(top);
+      sc.appendChild(elRich('div', '', r.meaning));
+      panel.appendChild(sc);
+    });
+    root.appendChild(panel);
+  });
+}
+
+let flashDeck = [], flashIdx = 0, flashFlipped = false;
+function initFlashDeck(count = 5) { flashDeck = [...DATA.flashcards].sort(() => Math.random() - 0.5).slice(0, Math.min(count, DATA.flashcards.length)); flashIdx = 0; flashFlipped = false; renderFlash(); }
+function renderFlash() {
+  const root = document.getElementById('tab-flash'); root.textContent = '';
+  const wrap = el('div', 'flash-wrap'), top = el('div', 'inline-actions'); top.style.justifyContent = 'center';
+  const b5 = el('button', 'btn-sm active', '⚡ 抽 5 張（5 分鐘通勤）'); b5.addEventListener('click', () => initFlashDeck(5));
+  const b15 = el('button', 'btn-sm', '抽 15 張加練'); b15.addEventListener('click', () => initFlashDeck(15));
+  top.appendChild(b5); top.appendChild(b15); wrap.appendChild(top);
+  if (!flashDeck.length) initFlashDeck(5);
+  const c = flashDeck[flashIdx];
+  wrap.appendChild(el('div', 'sec-tag', '進度：第 ' + (flashIdx + 1) + ' / ' + flashDeck.length + ' 張（點擊卡片翻面）'));
+  const card = el('div', 'flash-card'); card.setAttribute('role', 'button'); card.tabIndex = 0;
+  card.appendChild(el('span', 'flash-cat', c.cat));
+  card.appendChild(elRich('div', 'flash-text', flashFlipped ? c.back : c.front));
+  card.appendChild(el('div', 'flash-hint', flashFlipped ? '👆 再點一次翻回題目' : '👆 點一下揭曉答案'));
+  const flip = () => { flashFlipped = !flashFlipped; renderFlash(); };
+  card.addEventListener('click', flip); card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
+  wrap.appendChild(card);
+  const rate = el('div', 'flash-rate');
+  [['good', '✅ 熟悉下一張'], ['mid', '🤔 模糊下一張'], ['bad', '🔥 必錯收錄']].forEach(([val, lbl]) => {
+    const rb = el('button', 'm-btn', lbl);
+    rb.addEventListener('click', () => { state.mastery['fc_' + c.front.slice(0, 18)] = val; saveState(state); flashIdx = (flashIdx + 1) % flashDeck.length; flashFlipped = false; showToast(val === 'bad' ? '已標記必錯加強！' : '已紀錄熟練度'); renderFlash(); });
+    rate.appendChild(rb);
+  });
+  wrap.appendChild(rate); root.appendChild(wrap);
+}
+
+let quizItems = [], quizPicked = {}, quizSubmitted = false, quizSec = 0, quizTimerId = null;
+function formatSec(s) { return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+function startQuiz(minutes, onlyMistakes) {
+  clearInterval(quizTimerId);
+  const base = onlyMistakes ? DATA.quiz.filter((q) => state.mistakes.includes(q.id)) : DATA.quiz;
+  quizItems = (base.length ? base : DATA.quiz).slice().sort(() => Math.random() - 0.5);
+  quizPicked = {}; quizSubmitted = false; quizSec = minutes * 60;
+  if (minutes > 0) quizTimerId = setInterval(() => { quizSec--; const tp = document.getElementById('quizTimer'); if (tp) tp.textContent = '⏱️ ' + formatSec(Math.max(0, quizSec)); if (quizSec <= 0) { clearInterval(quizTimerId); submitQuiz(); } }, 1000);
+  renderQuiz();
+}
+function submitQuiz() {
+  clearInterval(quizTimerId); quizSubmitted = true; let score = 0;
+  quizItems.forEach((q) => { if (quizPicked[q.id] === q.ans) { score++; state.mistakes = state.mistakes.filter((x) => x !== q.id); } else if (!state.mistakes.includes(q.id)) state.mistakes.push(q.id); });
+  saveState(state); showToast('得分：' + score + ' / ' + quizItems.length + '（錯題已自動收進錯題本！）'); renderQuiz();
+}
+function renderQuiz() {
+  const root = document.getElementById('tab-quiz'); root.textContent = '';
+  if (!quizItems.length) quizItems = DATA.quiz.slice();
+  const head = el('div', 'quiz-head'), btns = el('div', 'inline-actions');
+  [['不限時重抽', 0, false], ['30分模考', 30, false], ['60分模考', 60, false], ['🔥 只練錯題本', 0, true]].forEach(([lbl, m, onlyM]) => {
+    const b = el('button', 'btn-sm', lbl); b.addEventListener('click', () => startQuiz(m, onlyM)); btns.appendChild(b);
+  });
+  head.appendChild(btns);
+  const tp = el('div', 'timer-pill mono', quizSec > 0 ? '⏱️ ' + formatSec(quizSec) : '⏱️ 自由練習'); tp.id = 'quizTimer'; head.appendChild(tp); root.appendChild(head);
+  quizItems.forEach((q, idx) => {
+    const qc = el('div', 'q-card');
+    qc.appendChild(el('div', 'sec-tag', '第 ' + (idx + 1) + ' 題 ｜ ' + q.level));
+    qc.appendChild(elRich('div', 'orig-en', q.q));
+    q.opts.forEach((op, oi) => {
+      let cls = 'opt-btn';
+      if (!quizSubmitted && quizPicked[q.id] === oi) cls += ' picked';
+      if (quizSubmitted) { if (oi === q.ans) cls += ' correct'; else if (quizPicked[q.id] === oi) cls += ' wrong'; }
+      const ob = elRich('button', cls, String.fromCharCode(65 + oi) + '. ' + op); ob.type = 'button'; ob.disabled = quizSubmitted;
+      ob.addEventListener('click', () => { quizPicked[q.id] = oi; renderQuiz(); }); qc.appendChild(ob);
+    });
+    if (quizSubmitted) qc.appendChild(elRich('div', 'err-banner', '📖 詳解：' + q.exp));
+    root.appendChild(qc);
+  });
+  if (!quizSubmitted) { const sub = el('button', 'btn-toggle active', '✅ 交卷批改並自動歸檔錯題'); sub.style.width = '100%'; sub.addEventListener('click', submitQuiz); root.appendChild(sub); }
+}
+
+function renderTools(root) {
+  root.textContent = '';
+
+  const card0 = el('div', 'tool-panel');
+  card0.appendChild(elRich('h3', 'panel-h3', '🌀 工具 0（Ch.19 必考）：複變 1/(a − z) 泰勒展開與奇異點收斂半徑計算器'));
+  const presets = [
+    ['📌 19.2 #15：1/(3−z) @ z₀=2i', [3, 0, 0, 2]],
+    ['📌 19.2 #25a：1/(z−2i) @ z₀=0', [0, 2, 0, 0]],
+    ['📌 19.2 #25b：1/(z−i) @ z₀=0', [0, 1, 0, 0]]
+  ];
+  const pRow = el('div', 'inline-actions');
+  const fRow = el('div', 'inline-actions');
+  const fields = [['奇異點 Re(a)', 3], ['奇異點 Im(a)', 0], ['中心 Re(z₀)', 0], ['中心 Im(z₀)', 2]];
+  const inps = fields.map(([lbl, def]) => {
+    const box = el('label', 'btn-sm'); box.style.display = 'inline-flex'; box.style.alignItems = 'center'; box.style.gap = '4px';
+    box.appendChild(document.createTextNode(lbl + ': '));
+    const inp = document.createElement('input'); inp.type = 'number'; inp.step = 'any'; inp.value = String(def);
+    inp.style.width = '58px'; inp.style.padding = '2px 4px'; inp.style.border = '1px solid #cbd5e1'; inp.style.borderRadius = '4px';
+    inp.addEventListener('input', calcTaylor);
+    box.appendChild(inp); fRow.appendChild(box); return inp;
+  });
+  presets.forEach(([nm, vals]) => {
+    const b = el('button', 'btn-sm', nm); b.type = 'button';
+    b.addEventListener('click', () => { vals.forEach((v, i) => { inps[i].value = String(v); }); calcTaylor(); });
+    pRow.appendChild(b);
+  });
+  const outB = el('div', ''); outB.style.marginTop = '8px';
+  card0.appendChild(pRow); card0.appendChild(fRow); card0.appendChild(outB); root.appendChild(card0);
+  function fmtC(re, im) {
+    const r = Math.abs(re) < 1e-9 ? 0 : Number(re.toFixed(3));
+    const m = Math.abs(im) < 1e-9 ? 0 : Number(im.toFixed(3));
+    if (m === 0) return String(r);
+    if (r === 0) return (m === 1 ? '' : m === -1 ? '−' : m) + 'i';
+    return r + (m > 0 ? ' + ' : ' − ') + (Math.abs(m) === 1 ? '' : Math.abs(m)) + 'i';
+  }
+  function calcTaylor() {
+    outB.textContent = '';
+    const [ar, ai, zr, zi] = inps.map(x => parseFloat(x.value) || 0);
+    const dr = ar - zr, di = ai - zi;
+    const r2 = dr * dr + di * di;
+    const addL = (k, v) => { const d = el('div', 'coord-row'); d.appendChild(el('strong', '', k + '：')); d.appendChild(el('span', '', v)); outB.appendChild(d); };
+    if (r2 < 1e-12) { addL('提示', '展開中心不可與奇異點重合！'); return; }
+    addL('奇異點到中心向量 (a − z₀)', fmtC(dr, di));
+    addL('🎯 收斂半徑 R = |a − z₀|', '√(' + Number(r2.toFixed(3)) + ') ≈ ' + Math.sqrt(r2).toFixed(4));
+    addL('展開通式 1/(a − z)', 'Σ (z − (' + fmtC(zr, zi) + '))^k / (' + fmtC(dr, di) + ')^(k+1)');
+    addL('✅ 3 秒驗算首項 f(z₀)', '1 / (' + fmtC(dr, di) + ') = ' + fmtC(dr / r2, -di / r2));
+  }
+  calcTaylor();
+
+  const card1 = el('div', 'tool-panel');
+  card1.appendChild(elRich('h3', 'panel-h3', '✍️ 工具 1：❌ 純手算拉氏／傅立葉／複變 5 大秒殺演練'));
+  [{"q":"算 $\\Gamma(7/2)$ 與 $24\\cdot\\Gamma(7/2)$（#03 Sec 4.1 #50）","hint":"剝洋蔥降階：$\\frac{5}{2}\\cdot\\frac{3}{2}\\cdot\\frac{1}{2}\\Gamma(1/2)$","ans":"$\\frac{15}{8}\\sqrt{\\pi}$，乘 24 約分得 $45\\sqrt{\\pi}$！"},{"q":"把 $-t\\mathcal{U}(t-1)$ 轉成拉普拉斯（#08 Sec 4.3 #65）","hint":"先硬湊 $(t-1)$：$-t = -(t-1) - 1$","ans":"$-\\frac{e^{-s}}{s^2} - \\frac{e^{-s}}{s}$（千萬別漏第二項！）"},{"q":"反轉 $\\frac{-16/9}{2s+1}$（#05 Sec 4.2 #41）","hint":"分母一定要先提係數 $2$ 變 $2(s+1/2)$！","ans":"$-\\frac{8}{9}e^{-t/2}$"},{"q":"算 $X_2(s)=\\frac{s^3+5s+2}{(s^2+1)(s^2+6)}$ 在 $s^2=-6$ 的部分分式分子（#17 抓包勘誤）","hint":"把 $s^3$ 改寫成 $s\\cdot s^2 = -6s$！","ans":"$\\frac{-6s+5s+2}{-6+1} = \\frac{-s+2}{-5} = \\frac{s-2}{5}$（負號！驗 $x_2'(0)=0$ ✓）"},{"q":"求 $\\frac{1}{1+2i}$ 的標準實虛部形式（#32 Sec 19.1 #13）","hint":"上下同乘共軛 $(1-2i)$，分母變 $1^2+2^2=5$","ans":"$\\frac{1}{5} - \\frac{2}{5}i$"}].forEach(dr => {
+    const box = el('div', 'sym-card'); box.appendChild(elRich('strong', '', dr.q));
+    const rev = el('div', ''); rev.style.display = 'none';
+    rev.appendChild(elRich('div', '', '💡 ' + dr.hint));
+    rev.appendChild(elRich('div', 'ans-red', '🎯 ' + dr.ans));
+    const b = el('button', 'btn-sm', '👁️ 展開純手算訣竅'); b.type = 'button';
+    b.addEventListener('click', () => { const o = rev.style.display !== 'none'; rev.style.display = o ? 'none' : 'block'; b.textContent = o ? '👁️ 展開純手算訣竅' : '🙈 收合'; });
+    box.appendChild(b); box.appendChild(rev); card1.appendChild(box);
+  });
+  root.appendChild(card1);
+
+  const card2 = el('div', 'tool-panel');
+  card2.appendChild(el('h3', 'panel-h3', '🧰 工具 2：白紙純手算先修 3 大急救卡'));
+  DATA.toolbox.forEach(tb => {
+    const box = el('div', 'sym-card');
+    box.appendChild(elRich('strong', '', tb.title));
+    box.appendChild(elRich('div', '', '💡 ' + tb.analogy));
+    box.appendChild(elRich('div', '', tb.formula));
+    box.appendChild(elRich('div', 'err-banner', tb.steps));
+    card2.appendChild(box);
+  });
+  root.appendChild(card2);
+}
+
+function openNoteSlot(slot, label) { activeNoteSlot = slot; document.getElementById('noteSlotTitle').textContent = label; document.getElementById('noteInput').value = state.notes[slot] || ''; document.getElementById('noteDrawer').classList.add('open'); }
+document.getElementById('noteFab').addEventListener('click', () => { const dr = document.getElementById('noteDrawer'); if (dr.classList.contains('open')) dr.classList.remove('open'); else openNoteSlot('general', DATA.name + ' 總筆記'); });
+document.getElementById('noteClose').addEventListener('click', () => document.getElementById('noteDrawer').classList.remove('open'));
+document.getElementById('noteInput').addEventListener('input', (e) => { state.notes[activeNoteSlot] = e.target.value; saveState(state); });
+document.getElementById('btnCopyNote').addEventListener('click', () => copyText(state.notes[activeNoteSlot] || '', '已複製本則筆記'));
+document.getElementById('btnExportJson').addEventListener('click', () => downloadFile(DATA.slug + '_notes.json', JSON.stringify({ ...state, exportedAt: new Date().toISOString() }, null, 2), 'application/json'));
+document.getElementById('btnExportMd').addEventListener('click', () => {
+  const lines = ['# ' + DATA.name + ' 複習筆記', ''];
+  Object.keys(state.notes).forEach((k) => { if (state.notes[k]) lines.push('## [SLOT:' + k + ']', state.notes[k], ''); });
+  downloadFile(DATA.slug + '_notes.md', lines.join('\n'), 'text/markdown');
+});
+document.getElementById('btnSyncOpen').addEventListener('click', () => { document.getElementById('syncText').value = JSON.stringify({ ...state, exportedAt: new Date().toISOString() }); document.getElementById('syncModal').classList.add('open'); });
+document.getElementById('btnCloseSync').addEventListener('click', () => document.getElementById('syncModal').classList.remove('open'));
+document.getElementById('btnCopySync').addEventListener('click', () => copyText(document.getElementById('syncText').value, '已複製同步碼！貼到另一台裝置即可合併'));
+document.getElementById('btnApplySync').addEventListener('click', () => {
+  const txt = document.getElementById('syncText').value.trim();
+  if (!txt || txt.length > MAX_IMPORT_BYTES) { showToast('同步內容無效或超過上限'); return; }
+  try {
+    const parsed = JSON.parse(txt);
+    if (parsed.schemaVersion !== 1 || parsed.topic !== DATA.id) { showToast('匯入失敗：科目或 schemaVersion 不符'); return; }
+    state = sanitizeImport(parsed, state); saveState(state); renderBank(); renderQuiz();
+    document.getElementById('syncModal').classList.remove('open'); showToast('✅ 已安全合併進度與筆記！');
+  } catch (_) { showToast('JSON 格式解析失敗'); }
+});
+document.getElementById('btnFull').addEventListener('click', () => { viewMode = 'full'; document.getElementById('btnFull').classList.add('active'); document.getElementById('btnCompact').classList.remove('active'); renderBank(); });
+document.getElementById('btnCompact').addEventListener('click', () => { viewMode = 'compact'; document.getElementById('btnCompact').classList.add('active'); document.getElementById('btnFull').classList.remove('active'); renderBank(); });
+document.getElementById('btnMask').addEventListener('click', () => { const on = document.body.classList.toggle('mask-on'); const b = document.getElementById('btnMask'); b.classList.toggle('active', on); b.textContent = '🙈 考前遮蔽：' + (on ? '開（點擊揭曉）' : '關'); });
+document.querySelectorAll('.tab-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const target = btn.getAttribute('data-tab');
+    document.querySelectorAll('.tab-btn').forEach((x) => x.classList.toggle('active', x === btn));
+    document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('active', p.id === 'tab-' + target));
+    if (target === 'symbols') renderSymbols();
+    if (target === 'flash') renderFlash();
+    if (target === 'quiz') renderQuiz();
+    if (target === 'tools') renderTools(document.getElementById('tab-tools'));
+  });
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { document.getElementById('noteDrawer').classList.remove('open'); document.getElementById('syncModal').classList.remove('open'); } });
+
+updateProgressSummary(); renderBank(); renderSymbols(); renderTools(document.getElementById('tab-tools'));
+</script>
+</body>
+</html>
